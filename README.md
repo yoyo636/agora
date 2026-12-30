@@ -11,11 +11,36 @@
   <a href="https://github.com/yoyo636/agora/releases"><img src="https://img.shields.io/github/v/release/yoyo636/agora?color=b3432e" alt="release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-1b1310" alt="license"></a>
   <img src="https://img.shields.io/badge/python-3.9%2B-3a6ea5" alt="python">
+  <a href="https://github.com/yoyo636/agora/stargazers"><img src="https://img.shields.io/github/stars/yoyo636/agora?style=social" alt="stars"></a>
 </p>
 
 <p align="center">
-  <b>English</b> · <a href="README.zh-CN.md">简体中文</a> · <a href="https://yoyo636.github.io/agora/">Website</a>
+  <b>English</b> · <a href="README.zh-CN.md">简体中文</a> · <a href="https://yoyo636.github.io/agora/">Website</a> · <a href="docs/BENCHMARKS.md">Benchmarks</a> · <a href="https://github.com/yoyo636/agora/discussions">Discussions</a>
 </p>
+
+**Agora is an MIT-licensed terminal coding agent** (Python 3.9+, zero core dependencies) that **forges new tools when it lacks one**, tests them into reusable skills, and **adapts its tool schemas and loop discipline to model capability** (`--model-tier auto`). Works with local Ollama and OpenAI-compatible endpoints, with specialist support for backend code, Blender and Godot.
+
+```bash
+uv tool install "git+https://github.com/yoyo636/agora"   # or: pipx install "git+https://github.com/yoyo636/agora"
+```
+
+![Agora terminal demo](assets/demo.gif)
+
+### Same-model A/B vs Claude Code `2.1.178` (directional, n=1 per task)
+
+Same model (`sensenova-6.9-flash`), thinking budget (`8000`), context (`200k`), max output (`16384`), fresh workspaces and hidden oracle. Wins and losses are both published in [docs/BENCHMARKS.md](docs/BENCHMARKS.md).
+
+| Metric | Agora (baseline) | Agora (`--model-tier`) | Claude Code |
+|---|---|---|---|
+| Clean finish (verified, no cap/timeout) | 5/6 | **6/6** | 6/6 |
+| Tool calls (6 tasks) | 236 | 79 | 76 |
+| Sum of task runtimes | 1321.1s | **748.7s** | 1616.4s |
+| Hidden oracle pass | 6/6 | 5/6* | 6/6 |
+| Est. token cost (¥1 / ¥0.1 / ¥4 per M) | — | **¥0.474** | ¥2.654 |
+
+\* Pre-playbook-fix `b03` moved object origin into mesh vertices; after fixing the Blender playbook `b03` passed in 88.4s / 9 rounds ([details](docs/BENCHMARKS.md)). Cost uses list prices on a gateway where Claude's `cache_read_input_tokens` was 0 — treat ¥ as an order-of-magnitude comparison on this endpoint, not a universal ratio. **n=1 per task: directional evidence, not statistical proof.**
+
+If Agora is useful or interesting to you, a ⭐ helps other developers find it — and honest benchmark reports are very welcome via the [Benchmark report template](https://github.com/yoyo636/agora/issues/new?template=benchmark.yml).
 
 An agent whose capabilities compound — and that grows into a community.
 
@@ -168,8 +193,6 @@ agora --help
 agora ui --plain        # line mode, no extra dependencies
 agora status
 ```
-
-![Agora terminal demo](assets/demo.gif)
 
 Or skip installing and run straight from a clone (replace `agora` below with `python3 -m agora.cli`):
 

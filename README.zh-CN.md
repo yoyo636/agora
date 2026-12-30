@@ -11,11 +11,36 @@
   <a href="https://github.com/yoyo636/agora/releases"><img src="https://img.shields.io/github/v/release/yoyo636/agora?color=b3432e" alt="release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-1b1310" alt="license"></a>
   <img src="https://img.shields.io/badge/python-3.9%2B-3a6ea5" alt="python">
+  <a href="https://github.com/yoyo636/agora/stargazers"><img src="https://img.shields.io/github/stars/yoyo636/agora?style=social" alt="stars"></a>
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> · <b>简体中文</b> · <a href="https://yoyo636.github.io/agora/">官网</a>
+  <a href="README.md">English</a> · <b>简体中文</b> · <a href="https://yoyo636.github.io/agora/">官网</a> · <a href="docs/BENCHMARKS.md">基准报告</a> · <a href="https://github.com/yoyo636/agora/discussions">讨论区</a>
 </p>
+
+**Agora 是一个 MIT 开源的终端编码 Agent**（Python 3.9+，核心零第三方依赖）：遇到不会的事**现场锻造新工具**，过自测与回归后沉淀为可复用技能；按模型算力强弱（`--model-tier auto`）**自动调整工具挂载量与纠偏策略**。支持本地 Ollama 和任意 OpenAI 兼容端点，专项强化后端代码、Blender 建模与 Godot 游戏。
+
+```bash
+uv tool install "git+https://github.com/yoyo636/agora"   # 或 pipx install "git+https://github.com/yoyo636/agora"
+```
+
+![Agora 终端演示：失败测试 → 修改 → 复跑通过 → Verified](assets/demo.gif)
+
+### 同模型配对 A/B 对比 Claude Code `2.1.178`（每题 n=1，方向性证据）
+
+完全相同的模型（`sensenova-6.9-flash`）、thinking budget（`8000`）、上下文（`200k`）、最大输出（`16384`），独立工作区 + 隐藏 oracle，输赢和原始数据全部公开在 [docs/BENCHMARKS.md](docs/BENCHMARKS.md)。
+
+| 指标 | Agora（优化前） | Agora（开启三档画像） | Claude Code |
+|---|---|---|---|
+| 干净交卷（已验证且未撞上限/超时） | 5/6 | **6/6** | 6/6 |
+| 工具调用总次数（6 题） | 236 | 79 | 76 |
+| 单题耗时求和 | 1321.1s | **748.7s** | 1616.4s |
+| 隐藏 oracle 通过 | 6/6 | 5/6* | 6/6 |
+| 估算 token 费用（按 ¥1 / ¥0.1 / ¥4 每百万） | — | **¥0.474** | ¥2.654 |
+
+\* 配对当时 `b03` 因 Blender playbook 误导把位移烘进了顶点（oracle 未过）；修正 playbook 后 `b03` 单独复测 **88.4s / 9 轮通过**（见[基准报告](docs/BENCHMARKS.md)）。费用按该网关刊例价估算，Claude 侧该端点 `cache_read_input_tokens=0`，¥ 数值仅作同端点量级参考而非通用倍率。**每题 n=1，是方向性证据而非统计显著证明。**
+
+如果 Agora 对你有用或有趣，欢迎点一颗 ⭐ 让更多开发者看到；也非常欢迎按 [Benchmark 模板](https://github.com/yoyo636/agora/issues/new?template=benchmark.yml) 提交复测结果（无论输赢）。
 
 一个会复利、能自己长出新能力、最终长成社区的 agent。
 
@@ -170,8 +195,6 @@ agora --help
 agora ui --plain        # 纯行模式，零额外依赖
 agora status
 ```
-
-![Agora 终端演示：失败测试 → 修改 → 复跑通过 → Verified](assets/demo.gif)
 
 也可以不安装，直接 clone 仓库运行（此时把下面的 `agora` 换成 `python3 -m agora.cli`）：
 
