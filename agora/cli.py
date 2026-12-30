@@ -339,24 +339,58 @@ def cmd_code(args: argparse.Namespace) -> int:
         domain = infer_domain(cwd)
         if domain and args.verbose:
             print("[domain] inferred %r from the workspace; pass --domain none to disable" % domain, flush=True)
+    from .core.domains import resolve_domain
+    from .core.modeltuning import load_cached_probe, resolve_profile, run_micro_probe, save_cached_probe
 
+    pack = resolve_domain(domain) if domain and domain != "none" else None
+    canon_domain = pack.id if pack else ""
+    tier_arg = getattr(args, "model_tier", "auto") or "auto"
+    profile = None
+    probe_score = None
+    if tier_arg not in ("off", "none"):
+        if getattr(args, "probe_model", False):
+            cached = load_cached_probe(Path(agent.home), model, client.base_url)
+            if cached is not None:
+                probe_score = float(cached.get("score", 0))
+            else:
+                pr = run_micro_probe(client)
+                probe_score = float(pr.get("score", 0))
+                save_cached_probe(Path(agent.home), model, client.base_url, pr)
+                print("[model-tier] live micro-probe score=%.0f (%.2fs)" % (probe_score, pr.get("seconds", 0)), file=sys.stderr, flush=True)
+        profile = resolve_profile(model, tier=tier_arg, domain=canon_domain, probe_score=probe_score)
+
+    user_temp = getattr(args, "temperature", None)
+    effective_temp = user_temp if user_temp is not None else (profile.temperature if profile else 0.2)
+    effective_iters = args.max_iterations if args.max_iterations is not None else (profile.max_iterations if profile else 60)
     config = KernelConfig(
         working_dir=cwd,
         model=model,
         base_url=client.base_url,
-        max_iterations=args.max_iterations,
+        max_iterations=effective_iters,
         parallel_reads=not args.no_parallel,
-        system=agent.kernel_system_prompt(SYSTEM_PROMPT, domain=domain),
+        system=agent.kernel_system_prompt(SYSTEM_PROMPT, domain=domain if domain != "none" else ""),
         max_output_tokens=getattr(args, "max_tokens", 4096) or 4096,
         context_tokens=getattr(args, "context_tokens", 0) or 0,
         snapshot=not getattr(args, "no_snapshot", False),
         session_id=session_id,
+        model_tier=tier_arg,
+        domain=canon_domain,
+        temperature=effective_temp,
+        temperature_explicit=(user_temp is not None),
+        probe_score=probe_score,
     )
     kernel = Kernel(agent=agent, config=config, client=client, session_file=session_path, extra_tools=domain_tools(domain))
     if session_path is not None:
         restored = kernel.load_session(session_path)
         print("续跑会话 %s（恢复 %d 条消息）" % (kernel.session_id, restored))
 
+    tier_name = kernel.profile.tier if kernel.profile else "off"
+    print(
+        "[model-tier] tier=%s (source=%s) active_tools=%d deferred_tools=%d temp=%.2f max_iter=%d"
+        % (tier_name, kernel.profile.source if kernel.profile else "off", len(kernel.tools), len(kernel._deferred), config.temperature, config.max_iterations),
+        file=sys.stderr,
+        flush=True,
+    )
     if args.verbose:
         def _print_step_live(step):
             mark = "ok " if step.ok else "ERR"
@@ -499,6 +533,54 @@ def cmd_domains(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_model_tier(args: argparse.Namespace) -> int:
+    """Show which optimization tier a model gets and which tools it exposes by default."""
+    from .core.chat import pick_model
+    from .core.domains import resolve_domain
+    from .core.domaintools import domain_tools
+    from .core.kernel import Kernel, KernelConfig
+    from .core.chat import ScriptedChatClient
+
+    model = args.model or pick_model()
+    pack = resolve_domain(args.domain) if args.domain and args.domain != "none" else None
+    canon = pack.id if pack else ""
+    kernel = Kernel(
+        config=KernelConfig(
+            model=model,
+            model_tier=args.model_tier if args.model_tier else "auto",
+            domain=canon,
+        ),
+        client=ScriptedChatClient([]),
+        extra_tools=domain_tools(canon),
+    )
+    active = [t.name for t in kernel.tools]
+    deferred = sorted(kernel._deferred)
+    info = {
+        "model": model,
+        "active_tool_count": len(active),
+        "active_tools": active,
+        "deferred_tool_count": len(deferred),
+        "deferred_tools": deferred,
+        "approx_tool_schema_tokens": kernel._tool_schema_tokens(),
+    }
+    if kernel.profile is not None:
+        info.update(kernel.profile.as_dict())
+    else:
+        info["tier"] = "off"
+    if args.json:
+        _dump(info)
+        return 0
+    print("model: %s -> tier=%s (source=%s)" % (model, info["tier"], info.get("source", "-")))
+    if info.get("reasons"):
+        print("reasons: " + "; ".join(info["reasons"]))
+    print("settings: temperature=%s max_iterations=%s max_nudges=%s plateau_grace=%s max_tool_result=%s chars" % (
+        info.get("temperature"), info.get("max_iterations"), info.get("max_nudges"), info.get("plateau_grace"), info.get("max_tool_result_chars")
+    ))
+    print("active tools (%d, ~%d schema tokens): %s" % (info["active_tool_count"], info["approx_tool_schema_tokens"], ", ".join(active)))
+    print("deferred tools (%d, reachable via ToolLoad or direct call): %s" % (len(deferred), ", ".join(deferred) if deferred else "(none)"))
+    return 0
+
+
 def cmd_policy(args: argparse.Namespace) -> int:
     agent = _agent(args)
     if args.set:
@@ -616,6 +698,13 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("name", nargs="?", default="")
     p.set_defaults(func=cmd_domains)
 
+    p = sub.add_parser("model-tier", help="show auto-detected model optimization tier and active tool set")
+    p.add_argument("model", nargs="?", default="")
+    p.add_argument("--domain", default="", help="optional domain pack id to preview domain tools")
+    p.add_argument("--model-tier", default="auto", choices=["auto", "strong", "medium", "weak", "off"])
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(func=cmd_model_tier)
+
 
     p = sub.add_parser("code", help="run the programming kernel on a task")
     p.add_argument("task", nargs="?", default="", help="what you want done (optional when --resume is given)")
@@ -634,7 +723,10 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--max-tokens", type=int, default=4096, help="max output tokens per LLM response")
     p.add_argument("--forge-model", default="", help="optional model used when Forge writes a new tool (defaults to --model)")
     p.add_argument("--share", action="store_true", help="offer tools forged in this session to the community market")
-    p.add_argument("--max-iterations", type=int, default=60)
+    p.add_argument("--max-iterations", type=int, default=None, help="hard iteration cap (default comes from model tier profile)")
+    p.add_argument("--model-tier", default="auto", choices=["auto", "strong", "medium", "weak", "off"], help="model optimization profile: auto-detect (default) or force strong/medium/weak, or off for legacy behaviour")
+    p.add_argument("--probe-model", action="store_true", help="run a cached 2-question live micro-probe to refine auto model tier detection")
+    p.add_argument("--temperature", type=float, default=None, help="sampling temperature override (default comes from model tier profile, or 0.2 when off)")
     p.add_argument("--no-parallel", action="store_true")
     p.add_argument("--resume", default="", help="resume an existing session id or path to its sessions/<id>.jsonl file")
     p.add_argument("--no-snapshot", action="store_true", help="disable pre-run workspace snapshot and rollback safety")

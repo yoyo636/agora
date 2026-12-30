@@ -66,8 +66,10 @@ _register(
 3. Prefer the data API (`bpy.data.*`, `bmesh`, `mesh.from_pydata`) over GUI-only `bpy.ops`.
    When an operator needs a selection / active object / mode, set them explicitly or wrap the
    call in `bpy.context.temp_override(...)`; never assume the default context.
-4. Name objects deliberately, link them into the scene collection, and bake transforms:
-   scale (1, 1, 1), rotation 0, location applied unless the brief asks for a live transform.
+4. Name objects deliberately, link them into the scene collection, and keep clean transforms:
+   scale (1, 1, 1) (apply scale only) and rotation 0, with `obj.location` set to the exact world
+   position given in the brief. NEVER apply location (that bakes offsets into mesh vertices and
+   zeroes `obj.location`, which inspectors check); move vertices via `obj.location` instead.
    Bounding boxes are measured in world space.
 5. Mesh hygiene before export: `mesh.validate()`, normals recalculated outward, closed solids
    with zero non-manifold edges, no loose vertices, and respect any triangle budget.

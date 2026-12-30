@@ -39,6 +39,8 @@ from typing import Any, Callable, Dict, List, Optional
 from .chat import AssistantTurn, ChatClient, ChatError, OpenAIChatClient, pick_model
 from .checkpoint import WorkspaceSnapshot
 from .devtools import TEST_FILE_RE, DevTool, ToolContext, build_tools
+from .extratools import extra_tools as builtin_extra_tools
+from .modeltuning import VERIFY_TOOLS, ModelProfile, resolve_profile
 from .runtime import runtime_tools, workspace_brief
 from .util import append_jsonl, ensure_dir, new_id, now
 
@@ -97,8 +99,8 @@ PROMISE_RE = re.compile(
     re.IGNORECASE,
 )
 CHANGE_RE = re.compile(r"fix|repair|implement|add|write|create|refactor|change|修复|修改|改动|改写|实现|新增|添加|写入|编写|创建", re.IGNORECASE)
-CHANGE_TOOLS = ("Edit", "Write")
-PARALLEL_READ_TOOLS = ("Read", "Glob", "Grep")
+CHANGE_TOOLS = ("Edit", "Write", "MultiEdit")
+PARALLEL_READ_TOOLS = ("Read", "Glob", "Grep", "FindSymbol", "GitDiff", "JsonQuery")
 EXIT_RE = re.compile(r"\[exit (\d+)\]")
 
 
@@ -114,10 +116,28 @@ def _bash_ran(step: StepRecord) -> bool:
     return "timed out" in (step.output or step.error or "").lower()
 
 
+def _check_ran(step: StepRecord) -> bool:
+    """True when a verification step actually executed (not refused/not started)."""
+    if step.tool == "Bash":
+        return _bash_ran(step)
+    if step.tool == "TestRun":
+        return bool(EXIT_RE.search(step.output or "")) or "timed out" in (step.output or "").lower()
+    return True
+
+
+def _check_verified(step: StepRecord) -> bool:
+    if not step.ok or not _check_ran(step):
+        return False
+    if step.tool in ("Bash", "TestRun"):
+        code = _bash_exit_code(step)
+        return code is not None and code == 0
+    return True
+
+
 def _step_failed(step: StepRecord) -> bool:
     if not step.ok:
         return True
-    if step.tool == "Bash":
+    if step.tool in ("Bash", "TestRun"):
         code = _bash_exit_code(step)
         return code is None or code != 0
     return False
@@ -204,6 +224,10 @@ class KernelConfig:
     context_tokens: int = 0
     temperature: float = 0.2
     snapshot: bool = False
+    model_tier: str = ""  # "" = legacy/unprofiled; "auto"|"strong"|"medium"|"weak" enables profile
+    domain: str = ""
+    temperature_explicit: bool = False
+    probe_score: Optional[float] = None
 
 
 class Kernel:
@@ -219,17 +243,46 @@ class Kernel:
         self.agent = agent
         self.config = config or KernelConfig()
         self.config.working_dir = Path(self.config.working_dir).expanduser().resolve()
-        base_tools = list(tools) if tools is not None else build_tools() + runtime_tools()
-        for extra in extra_tools or []:
-            if extra.name not in {t.name for t in base_tools}:
-                base_tools.append(extra)
-        self.tools = base_tools
-        self.by_name = {t.name: t for t in self.tools}
         self.client = client or OpenAIChatClient(
             base_url=self.config.base_url,
             api_key=self.config.api_key,
             model=self.config.model or pick_model(self.config.model),
         )
+        model_id = self.config.model or getattr(self.client, "model", "") or ""
+        tier_opt = (self.config.model_tier or "").strip().lower()
+        self.profile: Optional[ModelProfile] = None
+        if tools is None and tier_opt and tier_opt not in ("off", "none"):
+            self.profile = resolve_profile(
+                model_id,
+                tier=tier_opt,
+                domain=self.config.domain,
+                probe_score=self.config.probe_score,
+            )
+            if not self.config.temperature_explicit:
+                self.config.temperature = self.profile.temperature
+        catalog = list(tools) if tools is not None else build_tools() + runtime_tools() + builtin_extra_tools()
+        for extra in extra_tools or []:
+            if extra.name not in {t.name for t in catalog}:
+                catalog.append(extra)
+        self._catalog_names = [t.name for t in catalog]
+        self._deferred: Dict[str, DevTool] = {}
+        self._tool_load_tool: Optional[DevTool] = None
+        self._verify_tools = tuple(dict.fromkeys(VERIFY_TOOLS))
+        self._max_nudges = MAX_NUDGES
+        self._max_tool_result = MAX_TOOL_RESULT
+        if self.profile is not None and tools is None:
+            active_names = set(self.profile.active_tool_names(self._catalog_names))
+            self.tools = [t for t in catalog if t.name in active_names]
+            self._deferred = {t.name: t for t in catalog if t.name not in active_names}
+            self._tool_load_tool = self._make_tool_load_tool()
+            self.tools.append(self._tool_load_tool)
+            self._max_nudges = self.profile.max_nudges
+            self._max_tool_result = self.profile.max_tool_result_chars
+        else:
+            self.tools = list(catalog)
+        self.by_name = {t.name: t for t in catalog}
+        if self._tool_load_tool is not None:
+            self.by_name[self._tool_load_tool.name] = self._tool_load_tool
         self.session_id = self.config.session_id or new_id("sess")
         self.session_file = session_file or (
             (Path(agent.home) / "sessions" / ("%s.jsonl" % self.session_id)) if agent else None
@@ -249,7 +302,10 @@ class Kernel:
         self._read_files = set()
         self._task_prompt = ""
         self._expose_agent_tools()
-        self.system = self._orient(self.config.system)
+        base_system = self.config.system
+        if self.profile is not None:
+            base_system = base_system + self.profile.system_overlay
+        self.system = self._orient(base_system)
         if self.agent is not None and hasattr(self.agent, "procedure_lessons"):
             lessons = self.agent.procedure_lessons()
             if lessons and lessons not in self.system:
@@ -356,6 +412,69 @@ class Kernel:
     @property
     def schemas(self) -> List[Dict[str, Any]]:
         return [t.as_openai_schema() for t in self.tools]
+
+    def _make_tool_load_tool(self) -> DevTool:
+        names = sorted(self._deferred)
+
+        def _handler(args: Dict[str, Any], ctx: ToolContext) -> str:
+            wanted = args.get("names") or []
+            if isinstance(wanted, str):
+                wanted = [wanted]
+            activated = self._activate_tools([str(n) for n in wanted])
+            missing = [str(n) for n in wanted if str(n) not in activated and str(n) not in self.by_name]
+            msg = "Enabled tools: %s" % (", ".join(activated) if activated else "(already active or none requested)")
+            if missing:
+                msg += "\nUnknown tool names (ignored): %s" % ", ".join(missing)
+            return msg
+
+        enum_vals = list(names)
+        return DevTool(
+            name="ToolLoad",
+            description="Load deferred tools into this session's active tool list by name. Only call for tools you will use right away.",
+            schema={
+                "type": "object",
+                "properties": {
+                    "names": {"type": "array", "items": {"type": "string", "enum": enum_vals}},
+                },
+                "required": ["names"],
+            },
+            handler=_handler,
+        )
+
+    def _activate_tools(self, names: List[str]) -> List[str]:
+        activated: List[str] = []
+        for name in names:
+            if name in self._deferred:
+                tool = self._deferred.pop(name)
+                self.tools.append(tool)
+                self.by_name[name] = tool
+                activated.append(name)
+        if activated and self._tool_load_tool is not None:
+            remaining = sorted(self._deferred)
+            items = self._tool_load_tool.schema["properties"]["names"]["items"]
+            if remaining:
+                items["enum"] = remaining
+            else:
+                items.pop("enum", None)
+        return activated
+
+    def _plateau_summary(self, result: KernelResult) -> str:
+        changed = []
+        for s in result.steps:
+            if s.tool in CHANGE_TOOLS and s.ok:
+                fp = str(s.args.get("file_path") or "")
+                if fp and fp not in changed:
+                    changed.append(fp)
+        checks = [s for s in result.steps if s.tool in self._verify_tools and _check_verified(s)]
+        last_check = checks[-1] if checks else None
+        parts = []
+        if changed:
+            parts.append("Modified %s." % ", ".join(changed[:8]))
+        if last_check is not None:
+            detail = _bash_exit_code(last_check) if last_check.tool in ("Bash", "TestRun") else 0
+            parts.append("Verified after the last edit with %s (exit %s)." % (last_check.tool, detail))
+        parts.append("Stopped verification once all stated checks passed (no further edits pending).")
+        return " ".join(parts)
 
     def _persist(self, entry: Dict[str, Any]) -> None:
         if not self.session_file:
@@ -478,6 +597,8 @@ class Kernel:
         self._repair_tool_pairing()
         if not resumed or prompt:
             self._add_message({"role": "user", "content": prompt})
+        plateau_edits = -1
+        plateau_turns = 0
 
         try:
             for iteration in range(self.config.max_iterations):
@@ -491,7 +612,7 @@ class Kernel:
 
                 if not turn.tool_calls:
                     nudge = self._nudge_for(turn.content, result)
-                    if nudge and self._nudges < MAX_NUDGES:
+                    if nudge and self._nudges < self._max_nudges:
                         self._nudges += 1
                         self._add_message({"role": "assistant", "content": turn.content})
                         self._add_message({"role": "user", "content": nudge})
@@ -547,8 +668,40 @@ class Kernel:
                     )
                 if self._needs_compaction():
                     self._compact(result)
+                if self.profile is not None and self.profile.plateau_grace > 0 and self._task_wants_change:
+                    edits_ok = sum(1 for s in result.steps if s.tool in CHANGE_TOOLS and s.ok)
+                    if edits_ok > 0 and self._verification_gap(result) == "":
+                        if edits_ok == plateau_edits:
+                            plateau_turns += 1
+                        else:
+                            plateau_edits = edits_ok
+                            plateau_turns = 0
+                        if plateau_turns >= self.profile.plateau_grace:
+                            result.text = self._plateau_summary(result)
+                            result.ok = True
+                            result.reason = "verified (stopped after verification plateau)"
+                            self._add_message({"role": "assistant", "content": result.text})
+                            break
+                        if plateau_turns == 1:
+                            self._add_message({
+                                "role": "user",
+                                "content": (
+                                    "All checks after your last edit already passed. Do not run more checks "
+                                    "or tweaks unless a check failed; give your final summary now."
+                                ),
+                            })
+                    else:
+                        plateau_turns = 0
+                        plateau_edits = -1
             else:
-                result.reason = "iteration limit reached"
+                if self._task_wants_change and self._verification_gap(result) == "" and any(
+                    s.tool in self._verify_tools and _check_verified(s) for s in result.steps
+                ):
+                    result.ok = True
+                    result.reason = "iteration limit reached with verified changes"
+                    result.text = self._plateau_summary(result)
+                else:
+                    result.reason = "iteration limit reached"
         except KeyboardInterrupt:
             result.ok = False
             result.reason = "interrupted by user"
@@ -685,15 +838,20 @@ class Kernel:
                     return "last Bash command timed out"
             return ""
         last_edit = edits[-1]
-        # A forked seam: a refused or never-started command is not a verification
-        # attempt, so look at the last Bash that actually ran after the edit.
-        later_bash = [s for s in result.steps[last_edit + 1:] if s.tool == "Bash" and _bash_ran(s)]
-        if not later_bash:
-            return "file changed after last edit was never verified by Bash"
-        code = _bash_exit_code(later_bash[-1])
-        if code != 0:
+        # Domain verification tools (BlenderRun/Inspect/Render, GodotCheck/Run) and
+        # TestRun are real evidence too, not only Bash. Refused commands do not count.
+        later_checks = [s for s in result.steps[last_edit + 1:] if s.tool in self._verify_tools and _check_ran(s)]
+        if not later_checks:
+            return "file changed after last edit was never verified by Bash or a domain verification tool"
+        last = later_checks[-1]
+        if _check_verified(last):
+            return ""
+        if last.tool == "Bash":
+            code = _bash_exit_code(last)
+            if code is None and "timed out" in (last.output or "").lower():
+                return "last Bash after last edit timed out"
             return "last Bash after last edit did not exit 0 (exit %s)" % code
-        return ""
+        return "last %s check after last edit failed" % last.tool
 
     # ------------------------------------------------------------------
     def _nudge_for(self, text: str, result: KernelResult) -> str:
@@ -720,18 +878,25 @@ class Kernel:
         if self._task_wants_change and not any(s.tool in CHANGE_TOOLS and s.ok for s in result.steps):
             return "No file has been changed yet. Apply the change with Edit or Write now."
         last_edit = max((i for i, s in enumerate(result.steps) if s.tool in CHANGE_TOOLS), default=-1)
-        if last_edit >= 0 and not any(s.tool == "Bash" and _bash_ran(s) for s in result.steps[last_edit + 1:]):
-            return "You changed a file but have not verified it. Run the project's checks with Bash."
-        bash_steps = [s for s in result.steps if s.tool == "Bash" and _bash_ran(s)]
-        if bash_steps:
-            match = EXIT_RE.search(bash_steps[-1].output or bash_steps[-1].error or "")
-            if match and int(match.group(1)) != 0:
-                excerpt = (bash_steps[-1].output or bash_steps[-1].error or "").strip()
-                excerpt = excerpt[-700:]
+        if last_edit >= 0 and not any(s.tool in self._verify_tools and _check_ran(s) for s in result.steps[last_edit + 1:]):
+            hint = self.profile.verify_hint if self.profile else "Bash"
+            return "You changed a file but have not verified it. Run a check (%s) now." % hint
+        check_steps = [s for s in result.steps if s.tool in self._verify_tools and _check_ran(s)]
+        if check_steps:
+            last_check = check_steps[-1]
+            if not _check_verified(last_check):
+                excerpt = (last_check.output or last_check.error or "").strip()[-700:]
+                if last_check.tool == "Bash":
+                    match = EXIT_RE.search(last_check.output or last_check.error or "")
+                    code = match.group(1) if match else "?"
+                    return (
+                        "Your last command failed (exit %s). Here is its output:\n%s\n"
+                        "Find the exact assertion that failed and fix the code it tests. "
+                        "If the test expectation is correct, do not change the test." % (code, excerpt)
+                    )
                 return (
-                    "Your last command failed (exit %s). Here is its output:\n%s\n"
-                    "Find the exact assertion that failed and fix the code it tests. "
-                    "If the test expectation is correct, do not change the test." % (match.group(1), excerpt)
+                    "Your last %s check failed. Here is its output:\n%s\n"
+                    "Fix the underlying code, then re-run that check once it can pass." % (last_check.tool, excerpt)
                 )
         return ""
 
@@ -757,8 +922,8 @@ class Kernel:
 
     def _tool_content(self, step: StepRecord) -> str:
         body = step.output or step.error or "(no output)"
-        if len(body) > MAX_TOOL_RESULT:
-            body = body[:MAX_TOOL_RESULT] + "\n...[truncated; %d chars total]" % len(body)
+        if len(body) > self._max_tool_result:
+            body = body[:self._max_tool_result] + "\n...[truncated; %d chars total]" % len(body)
         signature = (step.tool, json.dumps(step.args, sort_keys=True, ensure_ascii=False))
         repeats = self._seen_calls.get(signature, 0) + 1
         self._seen_calls[signature] = repeats
@@ -773,6 +938,8 @@ class Kernel:
     def _invoke(self, call) -> tuple:
         """Execute one tool without touching shared ledger/step state."""
         started = time.time()
+        if call.name in self._deferred:
+            self._activate_tools([call.name])
         tool = self.by_name.get(call.name)
         if tool is None:
             output = "Error: unknown tool '%s'. Available: %s" % (call.name, ", ".join(sorted(self.by_name)))
@@ -843,7 +1010,7 @@ class Kernel:
 
     def _read_before_edit(self, call) -> str:
         """Claude Code's rule: a file must be read before it is edited."""
-        if call.name not in ("Edit", "Write"):
+        if call.name not in CHANGE_TOOLS:
             return ""
         target = self.ctx.resolve(str(call.arguments.get("file_path", "")))
         if not target.exists():
@@ -902,6 +1069,9 @@ class Kernel:
         # Keep enough room for the output tokens plus tool schemas so neither
         # the model nor the server ever silently truncates the conversation.
         budget = self._context_budget()
+        if self.profile is not None and not self.config.context_tokens and not getattr(self.client, "num_ctx", 0):
+            ratio_budget = int(32768 * self.profile.compact_ratio)
+            budget = min(budget, max(8192, ratio_budget))
         reserve = self.config.max_output_tokens + self._tool_schema_tokens() + 256
         used = _estimate_tokens(self.messages, self.system) + self._tool_schema_tokens()
         return bool(budget and used > max(2048, budget - reserve))
