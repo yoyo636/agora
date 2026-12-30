@@ -6,7 +6,7 @@ import argparse
 import json
 import sys
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 from .core.agent import Agent
 from .core.grants import Grant
@@ -477,7 +477,7 @@ def cmd_ui(args: argparse.Namespace) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="agora", description="Agora：会复利、能自造工具、最终长成社区的 agent")
+    parser = argparse.ArgumentParser(prog="agora", description="Agora — an agent whose capabilities compound: self-forged tools, gilded lessons, a capital book.")
     parser.add_argument("--home", default="~/.agora", help="agent state directory")
     parser.add_argument("--name", default="agora", help="agent name")
     parser.add_argument("--llm", action="store_true", help="use a real model backend (kimi/ollama/WorkBuddy)")
@@ -632,7 +632,9 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def main(argv: List[str]) -> int:
+def main(argv: Optional[List[str]] = None) -> int:
+    # Console-script entry point (`agora`) calls main() with no arguments.
+    argv = list(sys.argv[1:] if argv is None else argv)
     # Pass `ui` arguments straight through so --model/--base-url/etc. never collide
     # with top-level argparse options.
     if argv and "ui" in argv[:4]:

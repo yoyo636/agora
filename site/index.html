@@ -299,6 +299,10 @@
     font-size:12.5px;letter-spacing:.04em;color:var(--muted);
   }
   .figterm figcaption b{font-family:var(--display);font-style:italic;font-weight:400;font-size:13px;letter-spacing:.08em;color:var(--ink)}
+  .figreal{max-width:980px;margin:clamp(34px,4vw,52px) auto 0}
+  .figreal img{display:block;width:100%;height:auto;border-radius:6px;border:1px solid var(--rule-soft);box-shadow:0 18px 40px -30px rgba(27,19,16,.5)}
+  .figreal figcaption{margin-top:14px;display:flex;gap:12px;align-items:baseline;font-family:var(--cn);font-size:12.5px;line-height:1.9;color:var(--muted)}
+  .figreal figcaption b{flex:none;font-family:var(--display);font-style:italic;font-weight:400;font-size:13px;letter-spacing:.08em;color:var(--ink)}
 
   .term-notes{
     display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
@@ -640,6 +644,14 @@
         </figcaption>
       </figure>
 
+      <figure class="figreal">
+        <img src="assets/demo.gif" alt="Agora 纯行模式真实录制：失败测试 → 修改 stats.py → 复跑通过 → Verified" loading="lazy" width="939" height="619">
+        <figcaption>
+          <b>Fig. 2</b>
+          <span>真实录制（约 15 秒）：纯行模式从失败测试到 <span class="cmd-inline">✓ Verified</span>，结束时顺手把这次失误点金成一条戒律。</span>
+        </figcaption>
+      </figure>
+
       <div class="term-notes">
         <div class="term-notes__head">
           <h3>在终端里，<br>用键盘完成全部工作。</h3>
@@ -675,7 +687,7 @@
         <li>
           <a href="https://github.com/yoyo636/agora/archive/refs/tags/v0.1.0.tar.gz" target="_blank" rel="noopener">
             <span class="dl-name">tar.gz</span>
-            <span class="dl-meta">agora-0.1.0.tar.gz · 约 120 KB</span>
+            <span class="dl-meta">源码包 · agora-0.1.0.tar.gz</span>
             <span class="dl-go" aria-hidden="true">↓</span>
           </a>
         </li>
@@ -683,6 +695,13 @@
           <a href="https://github.com/yoyo636/agora/archive/refs/tags/v0.1.0.zip" target="_blank" rel="noopener">
             <span class="dl-name">zip</span>
             <span class="dl-meta">agora-0.1.0.zip</span>
+            <span class="dl-go" aria-hidden="true">↓</span>
+          </a>
+        </li>
+        <li>
+          <a href="https://github.com/yoyo636/agora/releases/download/v0.1.0/agora_agent-0.1.0-py3-none-any.whl" target="_blank" rel="noopener">
+            <span class="dl-name">wheel</span>
+            <span class="dl-meta">agora_agent-0.1.0-py3-none-any.whl · pip install 即用</span>
             <span class="dl-go" aria-hidden="true">↓</span>
           </a>
         </li>
@@ -698,35 +717,35 @@
       <div class="get__cols">
         <div class="get__side">
           <b>v0.1.0 · MIT License · 2026-12-30</b>
-          <p>核心只用 Python 标准库，下载即用；全屏 TUI 额外需要 <span class="cmd-inline">textual</span>。</p>
+          <p>核心只用 Python 标准库，下载即用；一条 <span class="cmd-inline">uv tool install</span> 装成 <span class="cmd-inline">agora</span> 命令，全屏 TUI 额外需要 <span class="cmd-inline">textual</span>。</p>
           <p>默认连接本地 Ollama（<span class="cmd-inline">qwen2.5:3b</span>），也可用 <span class="cmd-inline">--base-url</span> 与 <span class="cmd-inline">--api-key</span> 接入任意 OpenAI 兼容模型。</p>
         </div>
 
-        <div class="cblock" aria-label="三条启动命令">
+        <div class="cblock" aria-label="四条启动命令">
           <div class="line">
-            <span class="p">$</span><span class="t">git clone https://github.com/yoyo636/agora.git</span><span class="c"># 克隆并进入目录</span>
-            <button class="copy" type="button" data-copy="git clone https://github.com/yoyo636/agora.git && cd agora" aria-label="复制克隆命令">
+            <span class="p">$</span><span class="t">uv tool install "git+https://github.com/yoyo636/agora"</span><span class="c"># 安装</span>
+            <button class="copy" type="button" data-copy="uv tool install &quot;git+https://github.com/yoyo636/agora&quot;" aria-label="复制安装命令">
               <svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 3.5v-1a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h1"/></svg>
               <svg class="tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5"/></svg>
             </button>
           </div>
           <div class="line">
-            <span class="p">$</span><span class="t">python3 demo/code_benchmark.py --scripted</span><span class="c"># 先看验证闭环</span>
+            <span class="p">$</span><span class="t">agora ui --plain</span><span class="c"># 纯行模式</span>
+            <button class="copy" type="button" data-copy="agora ui --plain" aria-label="复制纯行模式命令">
+              <svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 3.5v-1a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h1"/></svg>
+              <svg class="tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5"/></svg>
+            </button>
+          </div>
+          <div class="line">
+            <span class="p">$</span><span class="t">agora ui</span><span class="c"># 全屏 TUI</span>
+            <button class="copy" type="button" data-copy="agora ui" aria-label="复制全屏 TUI 命令">
+              <svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 3.5v-1a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h1"/></svg>
+              <svg class="tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5"/></svg>
+            </button>
+          </div>
+          <div class="line">
+            <span class="p">$</span><span class="t">python3 demo/code_benchmark.py --scripted</span><span class="c"># 离线演示</span>
             <button class="copy" type="button" data-copy="python3 demo/code_benchmark.py --scripted" aria-label="复制演示命令">
-              <svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 3.5v-1a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h1"/></svg>
-              <svg class="tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5"/></svg>
-            </button>
-          </div>
-          <div class="line">
-            <span class="p">$</span><span class="t">python3 -m agora.cli ui --plain</span><span class="c"># 纯行模式</span>
-            <button class="copy" type="button" data-copy="python3 -m agora.cli ui --plain" aria-label="复制纯行模式命令">
-              <svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 3.5v-1a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h1"/></svg>
-              <svg class="tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5"/></svg>
-            </button>
-          </div>
-          <div class="line">
-            <span class="p">$</span><span class="t">./.venv/bin/python -m agora.cli ui</span><span class="c"># 全屏 TUI</span>
-            <button class="copy" type="button" data-copy="./.venv/bin/python -m agora.cli ui" aria-label="复制全屏 TUI 命令">
               <svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 3.5v-1a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h1"/></svg>
               <svg class="tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5"/></svg>
             </button>

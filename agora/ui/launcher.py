@@ -109,7 +109,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         if not available:
             print(
                 "Full-screen TUI needs the optional 'textual' package.\n"
-                "Install it: python3 -m pip install -r requirements-tui.txt\n"
+                "Install it: pip install \"agora-agent[tui]\"  (or: pip install -r requirements-tui.txt)\n"
                 "Or run line mode instead: agora ui --plain",
                 file=sys.stderr,
             )

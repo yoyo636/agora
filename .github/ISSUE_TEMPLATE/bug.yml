@@ -1,0 +1,33 @@
+name: Bug report
+description: Something broke — a crash, a wrong result, or a confusing terminal message.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report. A minimal reproduction beats a long description.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Command you ran, what you expected, what you got instead.
+      placeholder: |
+        $ agora code "fix the failing tests" --cwd ~/proj --model qwen2.5:3b
+        Expected: ...
+        Actual: ...
+    validations:
+      required: true
+  - type: textarea
+    id: env
+    attributes:
+      label: Environment
+      description: OS, Python version, model/endpoint (never paste API keys).
+      placeholder: macOS 15, Python 3.11, Ollama qwen2.5:3b
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant output
+      description: Tool output, traceback, or the session file under `<home>/sessions/`.
+      render: text

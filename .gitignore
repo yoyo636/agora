@@ -5,3 +5,7 @@ sandbox/ws_*/
 .DS_Store
 
 .venv/
+
+dist/
+build/
+*.egg-info/

@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Show what you forged or gilded
+    url: https://github.com/yoyo636/agora/discussions
+    about: Share a tool Agora forged, a lesson it gilded, or ask a usage question.
+  - name: Website
+    url: https://yoyo636.github.io/agora/
+    about: What Agora is and how the compounding loop works.
