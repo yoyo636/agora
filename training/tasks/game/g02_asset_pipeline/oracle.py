@@ -25,6 +25,16 @@ def main() -> None:
     probe = root / "__arena_verify.gd"
     shutil.copy2(Path(__file__).parent / "verify.gd", probe)
     try:
+        # Godot imports res:// assets on first editor/headless import; without
+        # it an instanced GLB has no PackedScene to load even when the scene
+        # file is correct. Run the import pass the way an editor would.
+        subprocess.run(
+            [godot, "--headless", "--path", str(root), "--import"],
+            cwd=str(root),
+            capture_output=True,
+            text=True,
+            timeout=120,
+        )
         proc = subprocess.run(
             [godot, "--headless", "--path", str(root), "--script", "res://__arena_verify.gd"],
             cwd=str(root),

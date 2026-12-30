@@ -25,6 +25,7 @@ python3 training/harness.py selftest --domain blender
 python3 training/harness.py run --agent scripted --domain blender   # golden overlay, pipeline check
 python3 training/harness.py run --agent agora --domain backend --model <model>
 python3 training/harness.py run --agent claude --domain backend
+python3 training/harness.py learn --domain backend --rounds 3 --model <model>   # compounding rounds on one home
 python3 training/harness.py report training/results/<stamp>-<agent>.jsonl
 ```
 
@@ -49,12 +50,18 @@ Results are written to `training/results/<timestamp>-<agent>.jsonl` plus a `.md`
 | backend | `k02_atomic_transfers` | hard | 400/404/409 paths, 16x6 concurrent storm, conserved total, exact balances |
 | backend | `k03_authz_injection` | hard | Bearer auth, injection login 401, ownership on read/create/delete, DB intact |
 | backend | `k04_cursor_pagination` | core | composite index, limit/cursor validation, full walk, inserts mid-walk |
-| game | `g01_player_controller` | core | **draft** (needs Godot): input map, CharacterBody3D movement/jump by physics frames |
-| game | `g02_asset_pipeline` | core | **draft** (needs Godot): crate.glb instanced, mesh AABB, StaticBody3D box collider |
+| game | `g01_player_controller` | core | input map, CharacterBody3D movement/jump simulated over physics frames |
+| game | `g02_asset_pipeline` | core | Godot imports crate.glb, instanced mesh AABB, StaticBody3D box collider |
 
-Draft tasks are written and shipped with golden overlays, but have not been executed on a
-machine with Godot installed. Install it (`brew install --cask godot`) and run
-`selftest --domain game` before trusting or citing them.
+All 11 tasks are verified by `selftest`. The two Godot tasks were validated on Godot
+4.8-stable (macOS arm64); `g02` runs an import pass first, because Godot only generates
+its `.godot/imported` cache on import and an instanced GLB cannot load without it.
+
+When the agent runs a task it gets the arena's hidden checks only indirectly: the
+workspace contains `seed/`, while measurement happens through the domain tools
+(`BlenderInspect`, `BlenderRender`, `GodotCheck`, `HttpRequest`, `SqliteQuery`) or its
+own commands. `learn` runs several rounds against one persistent agent home and prints
+the pass rate per round plus the procedure skills carried between rounds.
 
 ## Adding a task
 

@@ -309,19 +309,29 @@ def cmd_code(args: argparse.Namespace) -> int:
             print("会话不存在：%s" % session_path)
             return 2
 
+    from .core.domaintools import domain_tools
+
+    domain = getattr(args, "domain", "") or ""
+    if not domain:
+        from .core.domains import infer_domain
+
+        domain = infer_domain(cwd)
+        if domain and args.verbose:
+            print("[domain] inferred %r from the workspace; pass --domain none to disable" % domain, flush=True)
+
     config = KernelConfig(
         working_dir=cwd,
         model=model,
         base_url=client.base_url,
         max_iterations=args.max_iterations,
         parallel_reads=not args.no_parallel,
-        system=agent.kernel_system_prompt(SYSTEM_PROMPT, domain=getattr(args, "domain", "")),
+        system=agent.kernel_system_prompt(SYSTEM_PROMPT, domain=domain),
         max_output_tokens=getattr(args, "max_tokens", 4096) or 4096,
         context_tokens=getattr(args, "context_tokens", 0) or 0,
         snapshot=not getattr(args, "no_snapshot", False),
         session_id=session_id,
     )
-    kernel = Kernel(agent=agent, config=config, client=client, session_file=session_path)
+    kernel = Kernel(agent=agent, config=config, client=client, session_file=session_path, extra_tools=domain_tools(domain))
     if session_path is not None:
         restored = kernel.load_session(session_path)
         print("续跑会话 %s（恢复 %d 条消息）" % (kernel.session_id, restored))

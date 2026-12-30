@@ -508,6 +508,102 @@ def cmd_run(args: argparse.Namespace) -> int:
     return 0 if summary["fail"] == 0 and summary["error"] == 0 else 1
 
 
+def learned_skills(home: Path) -> List[str]:
+    """Active procedures in an agent home (what the agent carries between rounds)."""
+    index_path = home / "skills" / "index.json"
+    if not index_path.exists():
+        return []
+    try:
+        index = json.loads(index_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    out: List[str] = []
+    for name, version in sorted((index.get("active") or {}).items()):
+        meta_path = home / "skills" / name / ("v%s.json" % version)
+        title = name
+        try:
+            meta = json.loads(meta_path.read_text(encoding="utf-8"))
+            title = (meta.get("entry") or {}).get("title") or name
+        except (OSError, ValueError):
+            pass
+        out.append("%s (%s)" % (name, title))
+    return out
+
+
+def cmd_learn(args: argparse.Namespace) -> int:
+    """Run the arena for several rounds against one persistent agent home.
+
+    Every round resets the tasks to their starter state; only the agent's home
+    (lessons distilled from failed steps) carries over. A rising pass rate
+    across rounds is the compounding claim made measurable.
+    """
+    tasks = load_tasks(domain=args.domain, task_id=args.task)
+    if not tasks:
+        print("no tasks matched")
+        return 1
+    home = Path(args.home).expanduser() if args.home else Path(tempfile.mkdtemp(prefix="agora-learn-home-"))
+    home.mkdir(parents=True, exist_ok=True)
+    runner = AgoraRunner(
+        model=args.model,
+        base_url=args.base_url,
+        api_key=args.api_key,
+        max_iterations=args.max_iterations,
+        home=str(home),
+        extra_args=args.agent_arg,
+    )
+    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+    stamp = _dt.datetime.now().strftime("%Y%m%d-%H%M%S")
+    results_path = RESULTS_DIR / ("learn-%s.jsonl" % stamp)
+    before = set(learned_skills(home))
+    all_records: List[Dict[str, Any]] = []
+    print("learning home: %s | rounds=%d | tasks=%d" % (home, args.rounds, len(tasks)), flush=True)
+    for round_no in range(1, args.rounds + 1):
+        records: List[Dict[str, Any]] = []
+        for task in tasks:
+            record = evaluate_task(task, runner, keep_workdir=args.keep_workdir)
+            record["round"] = round_no
+            records.append(record)
+            all_records.append(record)
+            print(
+                "r%d %-28s %-7s oracle=%-4s agent=%5.1fs"
+                % (round_no, task.id, record["status"], "ok" if record["oracle_ok"] else "fail", record.get("agent_seconds", 0.0)),
+                flush=True,
+            )
+            if record["status"] == "fail" and record.get("oracle_detail"):
+                print("    %s" % str(record["oracle_detail"])[:300], flush=True)
+        summary = summarize(records)
+        now_skills = set(learned_skills(home))
+        new_skills = sorted(now_skills - before)
+        print(
+            "--- round %d: pass=%d fail=%d skipped=%d pass_rate=%.2f | new lessons: %s"
+            % (round_no, summary["pass"], summary["fail"], summary["skipped"], summary["pass_rate"], ", ".join(new_skills) or "(none)"),
+            flush=True,
+        )
+    with results_path.open("w", encoding="utf-8") as handle:
+        for rec in all_records:
+            handle.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    lines = [
+        "# Learning report — %s" % stamp,
+        "",
+        "home: `%s`" % home,
+        "",
+        "| round | passed | failed | skipped | pass rate |",
+        "|---|---|---|---|---|",
+    ]
+    for round_no in range(1, args.rounds + 1):
+        rows = [r for r in all_records if r["round"] == round_no]
+        summary = summarize(rows)
+        scored = summary["pass"] + summary["fail"]
+        rate = ("%.0f%%" % (100.0 * summary["pass"] / scored)) if scored else "n/a"
+        lines.append("| %d | %d | %d | %d | %s |" % (round_no, summary["pass"], summary["fail"], summary["skipped"], rate))
+    lines += ["", "Lessons carried at the end:", ""]
+    lines += ["- %s" % skill for skill in learned_skills(home)] or ["- (none)"]
+    lines.append("")
+    results_path.with_suffix(".md").write_text("\n".join(lines), encoding="utf-8")
+    print("results: %s" % results_path)
+    return 0 if all(r["status"] in ("pass", "skipped") for r in all_records) else 1
+
+
 def cmd_report(args: argparse.Namespace) -> int:
     records = read_results(Path(args.results))
     print(render_markdown(records, Path(args.results).name))
@@ -541,6 +637,19 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--agent-arg", action="append", default=[], help="extra argv forwarded verbatim to the agent")
     p.add_argument("--keep-workdir", action="store_true")
     p.set_defaults(func=cmd_run)
+
+    p = sub.add_parser("learn", help="run the arena for several rounds against one persistent agent home")
+    p.add_argument("--domain", default="")
+    p.add_argument("--task", default="")
+    p.add_argument("--rounds", type=int, default=3)
+    p.add_argument("--model", default="")
+    p.add_argument("--base-url", default="")
+    p.add_argument("--api-key", default="")
+    p.add_argument("--home", default="")
+    p.add_argument("--max-iterations", type=int, default=60)
+    p.add_argument("--agent-arg", action="append", default=[])
+    p.add_argument("--keep-workdir", action="store_true")
+    p.set_defaults(func=cmd_learn)
 
     p = sub.add_parser("report", help="render a results file as markdown")
     p.add_argument("results")

@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import json
 import shutil
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -92,6 +94,30 @@ class ArenaContractTest(unittest.TestCase):
         markdown = harness.render_markdown(records, "demo")
         self.assertIn("| backend | 1 | 1 | 0 | 50% |", markdown)
         self.assertIn("t3", markdown)
+
+    def test_learn_command_lists_lessons_from_agent_home(self):
+        home = Path(tempfile.mkdtemp(prefix="agora-learn-test-"))
+        try:
+            index = home / "skills" / "index.json"
+            index.parent.mkdir(parents=True)
+            index.write_text(json.dumps({"active": {"repair_Edit": 2}}), encoding="utf-8")
+            (index.parent / "repair_Edit").mkdir()
+            (index.parent / "repair_Edit" / "v2.json").write_text(
+                json.dumps({"entry": {"title": "Edit is not a rewrite"}}), encoding="utf-8"
+            )
+            self.assertEqual(harness.learned_skills(home), ["repair_Edit (Edit is not a rewrite)"])
+            parser = harness.build_parser()
+            args = parser.parse_args(["learn", "--rounds", "2"])
+            self.assertEqual(args.func, harness.cmd_learn)
+            self.assertEqual(args.rounds, 2)
+        finally:
+            shutil.rmtree(home, ignore_errors=True)
+
+    def test_game_tasks_are_no_longer_drafts(self):
+        tasks = harness.load_tasks(domain="game")
+        self.assertEqual(len(tasks), 2)
+        for task in tasks:
+            self.assertFalse(task.draft, "%s must be promoted once its selftest passes" % task.id)
 
     def test_engine_requirements_match_available_tools(self):
         tasks = harness.load_tasks(domain="blender")

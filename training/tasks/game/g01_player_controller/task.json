@@ -3,9 +3,10 @@
   "domain": "game",
   "title": "Headless-verified 3D character controller",
   "difficulty": "core",
-  "requires": ["godot"],
-  "draft": true,
-  "notes": "Godot 4 arena draft: oracle and golden are written but not yet executed on a machine with the engine installed. Install with `brew install --cask godot`, then run `python3 training/harness.py selftest --domain game`.",
+  "requires": [
+    "godot"
+  ],
+  "notes": "Verified on Godot 4.8-stable (headless): oracle loads main.tscn, presses input actions, steps physics frames and asserts movement plus jump.",
   "timeout_s": 900,
   "prompt": "Create a minimal Godot 4 project in this directory. project.godot must set run/main_scene to res://main.tscn and define the input actions move_left (A and Left arrow), move_right (D and Right arrow) and jump (Space). main.tscn must have a CharacterBody3D root named Player at (0, 1, 0) with a CollisionShape3D child using a CapsuleShape3D (radius 0.4, height 1.8) and the script res://scripts/player.gd attached. scripts/player.gd extends CharacterBody3D, exports move_speed (default 5.0) and jump_velocity (default 4.5), and in _physics_process: sets velocity.x from move_left/move_right (negative for left, positive for right, zero when neither is held), applies gravity using the project's 3D default gravity when not on the floor, sets velocity.y to jump_velocity when the jump action is pressed while on the floor, and calls move_and_slide(). The project must run with `godot --headless --path . --quit-after 5` without script or parse errors."
 }

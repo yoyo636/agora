@@ -39,6 +39,7 @@ from typing import Any, Callable, Dict, List, Optional
 from .chat import AssistantTurn, ChatClient, ChatError, OpenAIChatClient, pick_model
 from .checkpoint import WorkspaceSnapshot
 from .devtools import TEST_FILE_RE, DevTool, ToolContext, build_tools
+from .runtime import runtime_tools, workspace_brief
 from .util import append_jsonl, ensure_dir, new_id, now
 
 SYSTEM_PROMPT = """You are Agora's agent working inside a real software project.
@@ -72,6 +73,11 @@ Rules of the workshop:
 - Destructive commands need the bronze seal. Call Talos to request it, or take
   a non-destructive route.
 - Use TodoWrite for anything longer than three steps, and keep it current.
+- A server or watcher must not block the shell: start it with ProcessStart, read its output with
+  ProcessLogs, probe it with HttpRequest, inspect stored state with SqliteQuery, and stop it with
+  ProcessStop when finished. A refused connection usually means the server was never started.
+- Trust measured state, not intention: after writing an artefact, re-open or re-measure it and report
+  the numbers you saw.
 
 When the task is done, answer plainly: what changed, what you verified, and
 what you deliberately left alone. No cheerleading, no summary of your own
@@ -99,6 +105,13 @@ EXIT_RE = re.compile(r"\[exit (\d+)\]")
 def _bash_exit_code(step: StepRecord) -> Optional[int]:
     match = EXIT_RE.search(step.output or "")
     return int(match.group(1)) if match else None
+
+
+def _bash_ran(step: StepRecord) -> bool:
+    """True when Bash actually executed: refused/timed-out calls carry no exit code."""
+    if _bash_exit_code(step) is not None:
+        return True
+    return "timed out" in (step.output or step.error or "").lower()
 
 
 def _step_failed(step: StepRecord) -> bool:
@@ -201,11 +214,16 @@ class Kernel:
         client: Optional[ChatClient] = None,
         tools: Optional[List[DevTool]] = None,
         session_file: Optional[Path] = None,
+        extra_tools: Optional[List[DevTool]] = None,
     ):
         self.agent = agent
         self.config = config or KernelConfig()
         self.config.working_dir = Path(self.config.working_dir).expanduser().resolve()
-        self.tools = tools if tools is not None else build_tools()
+        base_tools = list(tools) if tools is not None else build_tools() + runtime_tools()
+        for extra in extra_tools or []:
+            if extra.name not in {t.name for t in base_tools}:
+                base_tools.append(extra)
+        self.tools = base_tools
         self.by_name = {t.name: t for t in self.tools}
         self.client = client or OpenAIChatClient(
             base_url=self.config.base_url,
@@ -328,7 +346,11 @@ class Kernel:
         shown = ", ".join(names[:60])
         if len(names) > 60:
             shown += " ... (+%d more)" % (len(names) - 60)
-        return system + "\n\nWorkspace: %s\nTop-level entries: %s" % (self.config.working_dir, shown)
+        system += "\n\nWorkspace: %s\nTop-level entries: %s" % (self.config.working_dir, shown)
+        brief = workspace_brief(self.config.working_dir)
+        if brief:
+            system += "\n\n" + brief
+        return system
 
     # ------------------------------------------------------------------
     @property
@@ -534,6 +556,7 @@ class Kernel:
             result.ok = False
             result.reason = "llm_error: %s" % str(exc)[:300]
 
+        self._cleanup_processes()
         self._repair_tool_pairing()
         result.todos = list(self.ctx.todos)
         self._record_procedure_reuse(result)
@@ -556,6 +579,16 @@ class Kernel:
                 {"ok": result.ok, "iterations": result.iterations, "tool_calls": result.tool_calls, "reason": result.reason},
             )
         return result
+
+    def _cleanup_processes(self) -> None:
+        """Background processes belong to the session; never outlive it."""
+        table = self.ctx.state.get("processes")
+        if table is None:
+            return
+        try:
+            table.stop_all()
+        except Exception:
+            pass
 
     def _execute_turn(self, tool_calls, skips: Dict[str, str], result: KernelResult) -> Dict[str, str]:
         """Run non-skipped calls concurrently where read-only, keep output in call order."""
@@ -652,7 +685,9 @@ class Kernel:
                     return "last Bash command timed out"
             return ""
         last_edit = edits[-1]
-        later_bash = [s for s in result.steps[last_edit + 1:] if s.tool == "Bash"]
+        # A forked seam: a refused or never-started command is not a verification
+        # attempt, so look at the last Bash that actually ran after the edit.
+        later_bash = [s for s in result.steps[last_edit + 1:] if s.tool == "Bash" and _bash_ran(s)]
         if not later_bash:
             return "file changed after last edit was never verified by Bash"
         code = _bash_exit_code(later_bash[-1])
@@ -685,9 +720,9 @@ class Kernel:
         if self._task_wants_change and not any(s.tool in CHANGE_TOOLS and s.ok for s in result.steps):
             return "No file has been changed yet. Apply the change with Edit or Write now."
         last_edit = max((i for i, s in enumerate(result.steps) if s.tool in CHANGE_TOOLS), default=-1)
-        if last_edit >= 0 and not any(s.tool == "Bash" for s in result.steps[last_edit + 1:]):
+        if last_edit >= 0 and not any(s.tool == "Bash" and _bash_ran(s) for s in result.steps[last_edit + 1:]):
             return "You changed a file but have not verified it. Run the project's checks with Bash."
-        bash_steps = [s for s in result.steps if s.tool == "Bash"]
+        bash_steps = [s for s in result.steps if s.tool == "Bash" and _bash_ran(s)]
         if bash_steps:
             match = EXIT_RE.search(bash_steps[-1].output or bash_steps[-1].error or "")
             if match and int(match.group(1)) != 0:

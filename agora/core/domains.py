@@ -22,7 +22,9 @@ comparable across agents.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 
@@ -49,15 +51,16 @@ _register(
         id="blender",
         title="Blender / scripted 3D modelling",
         aliases=("blender", "bpy", "3d", "modeling"),
-        tools=("blender",),
+        tools=("BlenderRun", "BlenderInspect", "BlenderRender"),
         verify=(
             "re-open every artefact in a fresh `blender --background --factory-startup` process "
             "and measure it (dimensions, topology, materials, pixels); never trust the build script's own print"
         ),
         playbook="""Domain pack — Blender (scripted 3D modelling):
 
-1. You are always headless. `bpy` exists only inside Blender: run every script as
-   `blender --background --factory-startup --python build.py`, never with plain `python3`.
+1. You are always headless. `bpy` exists only inside Blender: run every script with BlenderRun
+   (`blender --background --factory-startup --python-exit-code 1 --python build.py`), never with plain
+   `python3`. Without `--python-exit-code 1` a script exception still exits 0; never judge by exit code alone.
 2. Start from an empty scene (`bpy.ops.wm.read_factory_settings(use_empty=True)`) so the script
    is idempotent: running it twice in a row must produce the same scene.
 3. Prefer the data API (`bpy.data.*`, `bmesh`, `mesh.from_pydata`) over GUI-only `bpy.ops`.
@@ -72,12 +75,13 @@ _register(
    Roughness; do not rely on viewport-only colour.
 7. Export with `bpy.ops.export_scene.gltf(filepath=..., export_format='GLB', export_apply=True)`;
    select explicitly (`use_selection=True` or collection export) when helpers exist.
-8. Verify in a second process. Re-import the GLB into a fresh Blender and measure dimensions,
-   names, materials, triangle count, UVs, animation. glTF splits vertices at hard edges, so
-   manifold checks belong on the `.blend` mesh, never on the re-imported GLB.
-9. Renders: Cycles on CPU with low samples is deterministic headless; place camera and lights
-   explicitly, then load the PNG back and check its size, coverage and colour instead of
-   assuming the render worked.
+8. Verify in a second process with BlenderInspect: load the `.blend` or import the `.glb` into a
+   fresh Blender and read back dimensions, world bbox, names, materials, triangle count, manifold
+   edges, UVs, animation. glTF splits vertices at hard edges, so manifold checks belong on the
+   `.blend` mesh, never on the re-imported GLB.
+9. Renders: use BlenderRender (Cycles CPU, low samples is deterministic headless) to write the PNG
+   and read back coverage, mean/background colour and dominant palette; pass auto_camera when the
+   scene has no camera or lights. Judge the numbers, not the exit code.
 10. When a run fails, read the traceback line naming your script, fix that line, and re-run
     the whole script from a clean scene.""",
         lesson_rules=(
@@ -139,7 +143,7 @@ _register(
         id="game",
         title="3D games (Godot 4, headless)",
         aliases=("game", "godot", "gamedev", "3dgame"),
-        tools=("godot",),
+        tools=("GodotRun", "GodotCheck"),
         verify=(
             "run the project with `godot --headless --path <project> --quit-after <frames>` and a "
             "headless test script; assert scene tree, physics state and exported files, never the editor view"
@@ -163,7 +167,8 @@ _register(
    types and `AABB`, not by eyeballing the editor.
 7. Tests: a `SceneTree` script (`extends SceneTree`, `_initialize()`) instantiates the scene,
    steps physics (`await physics_frame`), asserts state, prints `ORACLE_RESULT {...}` and calls
-   `quit(code)`.
+   `quit(code)`. Use GodotCheck for project health (main scene, references, headless boot) and
+   GodotRun for arbitrary headless argv; both surface the first SCRIPT ERROR / ERROR lines.
 8. Movement is tested by simulation: set `Input.action_press`, await a fixed number of physics
    frames, then assert position deltas within tolerance. Do not test by inspecting constants.
 9. Headless warnings about missing displays or audio are harmless; parse errors, missing
@@ -207,7 +212,7 @@ _register(
         id="backend",
         title="Backend engineering (HTTP APIs, SQL, concurrency)",
         aliases=("backend", "server", "api", "web"),
-        tools=("python",),
+        tools=("ProcessStart", "ProcessLogs", "HttpRequest", "SqliteQuery"),
         verify=(
             "start the real server on a scratch database, drive it through HTTP, and assert the "
             "invariants directly in the store (row counts, totals, uniqueness, status codes)"
@@ -233,8 +238,10 @@ _register(
 7. Cursor pagination: order by a total key such as `(created_at, id)` and encode the last row's key
    as an opaque cursor; turning the cursor into a WHERE clause is stable under inserts and deletes.
    OFFSET skips or repeats rows as soon as the table changes.
-8. Finish with a verification transcript: start the server on a fresh DB, exercise every requirement
-   (including one concurrent or repeat request), and read the state back from the database.""",
+8. Finish with a verification transcript: start the server on a fresh DB with ProcessStart, exercise
+   every requirement with HttpRequest (including one concurrent or repeat request), read the state
+   back with SqliteQuery (read-only by default), then stop the server with ProcessStop. The tools
+   return status codes and rows directly; do not hand-parse curl output.""",
         lesson_rules=(
             {
                 "id": "backend-sqlite-concurrency",
@@ -292,6 +299,33 @@ def resolve_domain(name: str) -> Optional[DomainPack]:
         if key in pack.aliases:
             return pack
     return None
+
+
+def infer_domain(working_dir: Any) -> str:
+    """Guess the domain pack from the files a workspace actually contains.
+
+    Explicit ``--domain`` always wins; this only saves the user from having to
+    name the pack when the project already makes it obvious (a Godot project,
+    a Blender build script, a saved .blend).
+    """
+    try:
+        root = Path(working_dir)
+        if not root.is_dir():
+            return ""
+        if (root / "project.godot").exists():
+            return "game"
+        if any(root.glob("*.blend")):
+            return "blender"
+        for script in list(root.glob("*.py"))[:12]:
+            try:
+                head = script.read_text(encoding="utf-8", errors="replace")[:4000]
+            except OSError:
+                continue
+            if re.search(r"^\s*(import bpy|from bpy)", head, re.MULTILINE):
+                return "blender"
+    except OSError:
+        return ""
+    return ""
 
 
 def domain_prompt(name: str) -> str:

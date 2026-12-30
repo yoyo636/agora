@@ -93,7 +93,9 @@ kernel.step(ok=false, error="No module named 'bpy'")
 ### 2.3 领域工具带与"第二进程"纪律
 
 - 领域包（`agora/core/domains.py`）把"怎么验"写进系统提示：Blender 必须重开 `.blend` 与重导入 `.glb` 分进程验证；GLB 重导入会按硬边拆点，所以流形检查只能在 `.blend` 上做；Godot 必须 `--headless`；后端必须真启动服务 + 并发请求 + 直接读库。
-- 训练场（`training/`）把这些纪律变成**不可绕过**的判分：agent 看不到 oracle，oracle 在工作区之外启动真实 Blender / 真实 HTTP 服务 / 真实 SQLite。
+- 领域工具（`agora/core/domaintools.py` + `agora/core/runtime.py`）把这套纪律变成**一步可调用的手**，不再靠模型拼 shell：`BlenderRun` 自动带 `--python-exit-code 1`（否则脚本抛异常 Blender 仍退出 0）；`BlenderInspect` 在新进程里量尺寸、世界包围盒、三角数、非流形边、材质 Principled 数值；`BlenderRender` 渲染后直接给出覆盖率/均值色/主色板；`GodotCheck` 查主场景、资源引用与无头启动错误；后端场景用 `ProcessStart`/`ProcessLogs`/`ProcessStop` 管后台服务，用 `HttpRequest` 探接口，用 `SqliteQuery`（默认只读）直读库。
+- 通用手：内核每个会话都注入 `AGENTS.md`/`CLAUDE.md` 与项目自带的测试命令（`pyproject.toml`/`package.json`/`Makefile`/`Cargo.toml`/`go.mod`/`project.godot` 识别），并在收尾时停掉会话内所有后台进程。
+- 训练场（`training/`）把这些纪律变成**不可绕过**的判分：agent 看不到 oracle，oracle 在工作区之外启动真实 Blender / 真实 HTTP 服务 / 真实 SQLite / 真实 Godot。
 
 ---
 
@@ -170,17 +172,22 @@ kernel.step(ok=false, error="No module named 'bpy'")
 ## 5. 已落地实现（本次新增，可直接运行）
 
 ```
-agora/core/domains.py      三个领域包：playbook / 验证契约 / 12 条失败签名 / 别名解析
+agora/core/domains.py      三个领域包：playbook / 验证契约 / 12 条失败签名 / 别名解析 / 工作区自动推断
+agora/core/domaintools.py  BlenderRun / BlenderInspect / BlenderRender / GodotRun / GodotCheck
+agora/core/runtime.py      ProcessStart/Logs/Stop/List、HttpRequest、SqliteQuery、AGENTS.md 加载、测试命令识别
+agora/core/kernel.py       默认注入 runtime 工具；extra_tools 挂领域工具；_orient 注入项目约定与测试命令；收尾清理后台进程
 agora/core/lessons.py      合并领域规则，且领域规则优先匹配（避免通用规则截胡）
 agora/core/agent.py        kernel_system_prompt(base, domain=...) 注入领域包，再叠加历史戒律
-agora/cli.py               `agora code --domain {blender,game,backend}`；`agora domains [name]`
-training/harness.py        任务加载、工作区隔离、oracle 执行、runner（scripted/agora/claude）、评分与报告
+agora/cli.py               `agora code --domain {blender,game,backend,none}`（缺省自动推断）；`agora domains [name]`
+training/harness.py        任务加载、工作区隔离、oracle 执行、runner（scripted/agora/claude）、`learn` 多轮复利、评分与报告
 training/oracle_http.py    后端 oracle 公共库：起真服务、HTTP 请求、读 SQLite
 training/tasks/blender/    b01–b05（5 题，全部有 golden 与独立 oracle）
 training/tasks/backend/    k01–k04（4 题，全部有 golden 与独立 oracle）
-training/tasks/game/       g01–g02（2 道 Godot 4 草稿题，缺引擎时自动跳过）
-tests/test_domains.py      领域包注入、别名、教训挖掘、CLI 参数
-tests/test_training.py     任务契约、oracle 隔离、scripted 端到端、统计与报告
+training/tasks/game/       g01–g02（2 道 Godot 4 题，已在 4.8-stable 上验证）
+tests/test_domains.py      领域包注入、别名、教训挖掘、CLI 参数、领域自动推断
+tests/test_domaintools.py  Blender 三工具往返、Godot 正反例、缺引擎报错
+tests/test_runtime.py      进程/HTTP/SQLite 往返、项目约定加载、内核接线、验证缺口回归
+tests/test_training.py     任务契约、oracle 隔离、scripted 端到端、learn 命令、统计与报告
 docs/SPECIALIST_TRAINING.md 本文
 ```
 
@@ -194,11 +201,12 @@ agora domains blender
 # 在领域包下工作（系统提示自动带 playbook + 验证契约 + 历史戒律）
 agora code "用 build.py 建 5 根围栏立柱并导出 glb" --cwd ./proj --domain blender --verbose
 
-# 训练场：自检（种子必败 + 金标必过）、理想代理跑通、与 Claude Code 同题对比
+# 训练场：自检（种子必败 + 金标必过）、理想代理跑通、多轮复利、与 Claude Code 同题对比
 python3 training/harness.py list
 python3 training/harness.py selftest
 python3 training/harness.py run --agent scripted --domain blender
 python3 training/harness.py run --agent agora --domain backend --model <model>
+python3 training/harness.py learn --domain backend --rounds 3 --model <model>
 python3 training/harness.py run --agent claude --domain backend
 python3 training/harness.py report training/results/<stamp>-<agent>.jsonl
 ```
@@ -211,10 +219,11 @@ python3 training/harness.py report training/results/<stamp>-<agent>.jsonl
 |---|---|
 | `selftest --domain blender` | 5/5 通过（每题金标一次通过；b03 渲染 480×360 蓝色球占比 12.2%，阈值 3% 余量充足） |
 | `selftest --domain backend` | 4/4 通过，连续 4 次重跑 0 失败（并发风暴用例：16 线程×6 次 = 96 请求，成功 26 笔，余额 20/980 精确匹配） |
-| `selftest --domain game` | 跳过（未安装 Godot；标 `draft`） |
-| `run --agent scripted` | 9 pass / 0 fail / 2 skipped，pass_rate 1.00，端到端验证 harness |
-| 全量单测 | 192 项通过（原 177 + 新增 15） |
-| 环境 | Blender 5.2.2 LTS（headless，Cycles CPU 16–24 采样，单题 oracle 2–4 秒）；Python 3.13（stdlib） |
+| `selftest --domain game` | 2/2 通过（本机安装 Godot 4.8-stable 后实测；g02 的 oracle 先跑 `--import` 再校验，否则导入缓存缺失会误判金标失败） |
+| `run --agent scripted` | 11 pass / 0 fail / 0 skipped，pass_rate 1.00，端到端验证 harness |
+| 全量单测 | 217 项通过（原 192 + 新增 25：runtime 13 / domaintools 9 / domains 1 / training 2） |
+| 真实模型三赛道实测（`sensenova-6.9-flash`，单轮、无历史戒律） | k01 后端 oracle 通过（227s，22 轮，调用 ProcessStart×4 / HttpRequest×7 / SqliteQuery×3 / ProcessStop×4）；b03 渲染题通过（121s，BlenderRun×4 / BlenderInspect×2 / BlenderRender×2）；g02 游戏题通过（97s，GodotCheck×1）。三题均在单轮内通过隐藏 oracle |
+| 环境 | Blender 5.2.2 LTS（headless，Cycles CPU 16–24 采样，单题 oracle 2–4 秒）；Godot 4.8-stable headless（`/Applications/Godot.app`，`/opt/homebrew/bin/godot`）；Python 3.13（stdlib） |
 
 ---
 
@@ -282,7 +291,8 @@ python3 training/harness.py report training/results/<stamp>-<agent>.jsonl
 
 ## 9. 下一步（建议按序执行）
 
-1. 安装 Godot 4（`brew install --cask godot`）并跑 `python3 training/harness.py selftest --domain game`，把两道草稿题转正或修 oracle。
-2. 配置模型端点，跑出首轮真实基线：`run --agent agora --domain backend --model ...`（无/有 `--domain` 两臂）与 `run --agent claude --domain backend`，把结果填进第 6 节表格。
-3. 按 P2 清单扩题到 60，并把 `selftest` 接入 `.github/workflows/tests.yml`（无 Blender/Godot 的 CI 只跑 backend + 任务契约检查）。
-4. 做 P3 的两轮复利实验，验证"领域包 + 教训"是否带来可统计的增益；把领域技能包用 `--share` 推入社区市场。
+1. ✅ 已装 Godot 4.8-stable，`selftest --domain game` 2/2 通过，两道题已转正。
+2. ✅ 真实模型已在三赛道各跑通一题（见 5.2）；待办：按第 6 节协议跑满 3 次×全部 11 题×四臂（含 `claude -p`），把均值与 Wilson 区间填进结果表。
+3. 做 P3 的两轮复利实验：`learn --domain backend --rounds 3`，确认领域包/教训带来的增益可统计；把领域技能包用 `--share` 推入社区市场。
+4. 按 P2 清单扩题到 60，并把 `selftest` 接入 `.github/workflows/tests.yml`（无 Blender/Godot 的 CI 只跑 backend + 任务契约检查）。
+5. 继续补齐成熟 agent 能力：图像/渲染结果的多模态读入（`--vision` 让模型直接看 `BlenderRender` 的 PNG）、子代理并行探索、以及更多领域题（Blender 动画/UV/烘焙，后端迁移/限流，Godot 存档/信号）。

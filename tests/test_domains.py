@@ -108,6 +108,28 @@ class DomainPackTest(unittest.TestCase):
         args = build_parser().parse_args(["code", "build it"])
         self.assertEqual(args.domain, "")
 
+    def test_domain_is_inferred_from_the_workspace(self):
+        from agora.core.domains import infer_domain
+        import shutil
+        import tempfile
+
+        root = Path(tempfile.mkdtemp(prefix="agora-infer-"))
+        try:
+            self.assertEqual(infer_domain(root), "")
+            (root / "project.godot").write_text("config_version=5\n", encoding="utf-8")
+            self.assertEqual(infer_domain(root), "game")
+            (root / "project.godot").unlink()
+            (root / "build.py").write_text("import bpy\nfrom bpy import data\n", encoding="utf-8")
+            self.assertEqual(infer_domain(root), "blender")
+            (root / "build.py").unlink()
+            (root / "scene.blend").write_bytes(b"BLENDER")
+            self.assertEqual(infer_domain(root), "blender")
+            (root / "scene.blend").unlink()
+            (root / "server.py").write_text("print('hello')\n", encoding="utf-8")
+            self.assertEqual(infer_domain(root), "")
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+
 
 if __name__ == "__main__":
     unittest.main()
