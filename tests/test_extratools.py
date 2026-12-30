@@ -86,6 +86,25 @@ class ExtraToolsTest(unittest.TestCase):
         self.assertIn("test_b", out)
         self.assertIn("[exit 1]", out)
 
+    def test_test_run_ignores_stale_same_size_same_mtime_pyc(self):
+        import os
+        import py_compile
+        import sys as _sys
+        p = self.wd / "test_cache.py"
+        src_pass = "import unittest\nclass T(unittest.TestCase):\n    def test_a(self):\n        self.assertEqual(1, 1)\n"
+        src_fail = "import unittest\nclass T(unittest.TestCase):\n    def test_a(self):\n        self.assertEqual(1, 2)\n"
+        self.assertEqual(len(src_pass), len(src_fail))
+        p.write_text(src_pass, encoding="utf-8")
+        py_compile.compile(str(p), doraise=True)
+        st = p.stat()
+        os.utime(str(p), (int(st.st_mtime), int(st.st_mtime)))
+        p.write_text(src_fail, encoding="utf-8")
+        os.utime(str(p), (int(st.st_mtime), int(st.st_mtime)))
+        # Plain unittest would execute the cached passing bytecode here; TestRun must not.
+        out = tool_test_run({}, self.ctx)
+        self.assertIn("FAIL [exit 1]", out)
+        self.assertIn("AssertionError: 1 != 2", out)
+
     def test_syntax_check(self):
         (self.wd / "good.py").write_text("def f():\n    return 1\n", encoding="utf-8")
         (self.wd / "bad.py").write_text("def f(:\n", encoding="utf-8")

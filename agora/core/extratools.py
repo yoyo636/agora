@@ -13,6 +13,7 @@ import ast
 import json
 import os
 import re
+import shlex
 import shutil
 import struct
 import subprocess
@@ -100,7 +101,14 @@ def tool_test_run(args: Dict[str, Any], ctx: ToolContext) -> str:
     if not used or not used[0]:
         return "Error: could not detect a project test command; pass command explicitly (e.g. 'python3 -m unittest discover -v')."
     timeout = max(5.0, min(600.0, float(args.get("timeout_s") or 180)))
-    raw = tool_bash({"command": used[0], "timeout": int(timeout * 1000)}, ctx)
+    # Never serve stale same-second/same-size .pyc files after rapid edits: point Python's
+    # bytecode cache prefix at an uncreatable path under os.devnull and disable .pyc writes.
+    # Pure env vars keep tool_bash's timeout/[exit N] contract and avoid creating temp files.
+    pyc_prefix = os.path.join(os.devnull, "agora-test-run-pyc")
+    wrapped = "export PYTHONDONTWRITEBYTECODE=1 PYTHONPYCACHEPREFIX=%s; %s" % (
+        shlex.quote(pyc_prefix), used[0],
+    )
+    raw = tool_bash({"command": wrapped, "timeout": int(timeout * 1000)}, ctx)
     if raw.startswith("Error:"):
         return raw
     return "[cmd] %s\n%s" % (used[0], _summarize_test_output(raw))

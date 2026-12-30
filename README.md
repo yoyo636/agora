@@ -186,7 +186,7 @@ python3 demo/community_demo.py        # two agents sharing one capability market
 python3 demo/compounding_experiment.py # compounding controlled experiment (has a control group)
 python3 demo/acceptance.py            # A1-A10 + community sharing acceptance, writes ACCEPTANCE.md
 
-# Unit tests (241)
+# Unit tests (242)
 python3 -m unittest discover -s tests -v
 
 # CLI
@@ -379,7 +379,7 @@ The full specification is in [SPEC.md](SPEC.md): capability map, capitalization 
 
 ## Status
 
-Implemented and test-covered: the agent loop (observe/think/act/read-back/stop with reason), hands (ten capabilities + effect levels + grant gate + change records), event ledger, sandbox, tool forging (13 domain templates + pluggable real coders), skill versioning and rollback, regression gate, capital book, grant contracts, forgettable memory, promise ledger, agent identity and verifiable credentials, action receipt chain, dissuasion engine and decision briefing, long-horizon goals, channel intake, cross-member capability sharing, joint regression and isolation, reputation and settlement, community layer, the coding kernel (native tool calling, lean tier-based tool catalog, read-before-edit, test protection, nudging, dedup and cap, read-only parallelism, verification-evidence ruling, friction-to-gilding and reuse accounting, context compaction, session persistence, lessons, native large context, retry backoff, pairing-safe compaction, resume, workspace snapshot rollback, model preflight), CLI, full-screen TUI + line-mode terminal interface (`agora ui`), 241 tests, seven end-to-end demos, one acceptance script, one controlled experiment.
+Implemented and test-covered: the agent loop (observe/think/act/read-back/stop with reason), hands (ten capabilities + effect levels + grant gate + change records), event ledger, sandbox, tool forging (13 domain templates + pluggable real coders), skill versioning and rollback, regression gate, capital book, grant contracts, forgettable memory, promise ledger, agent identity and verifiable credentials, action receipt chain, dissuasion engine and decision briefing, long-horizon goals, channel intake, cross-member capability sharing, joint regression and isolation, reputation and settlement, community layer, the coding kernel (native tool calling, lean tier-based tool catalog, read-before-edit, test protection, nudging, dedup and cap, read-only parallelism, verification-evidence ruling, friction-to-gilding and reuse accounting, context compaction, session persistence, lessons, native large context, retry backoff, pairing-safe compaction, resume, workspace snapshot rollback, model preflight), CLI, full-screen TUI + line-mode terminal interface (`agora ui`), 242 tests, seven end-to-end demos, one acceptance script, one controlled experiment.
 
 Not yet implemented (specified, code pending): filesystem-level sandbox isolation, real-model long-horizon validation, cross-machine community sync.
 
