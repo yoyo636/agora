@@ -1,0 +1,6 @@
+INFO start
+ERROR boom
+WARN slow
+ERROR again
+order-101
+order-102

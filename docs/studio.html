@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agora Studio — Agent Runtime</title>
+<style>
+  :root {
+    --bg: #0B0C0E;
+    --panel: #111316;
+    --panel-2: #15181C;
+    --panel-3: #1A1E24;
+    --hover: #1E2229;
+    --line: #23272F;
+    --line-soft: rgba(255,255,255,0.055);
+    --text: #E6E8EC;
+    --text-2: #A0A7B3;
+    --text-3: #6B7380;
+    --bronze: #B88846;
+    --bronze-bright: #D6A65B;
+    --bronze-soft: rgba(184,136,70,0.14);
+    --bronze-border: rgba(184,136,70,0.38);
+    --emerald: #3FB68B;
+    --emerald-soft: rgba(63,182,139,0.12);
+    --amber: #E5A33D;
+    --amber-soft: rgba(229,163,61,0.13);
+    --crimson: #E5635C;
+    --crimson-soft: rgba(229,99,92,0.13);
+    --blue: #5E9CF5;
+    --sans: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+    --mono: "JetBrains Mono", "SF Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #050607; }
+  body {
+    font-family: var(--sans); color: var(--text); font-size: 12.5px; line-height: 1.45;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden; -webkit-font-smoothing: antialiased;
+  }
+
+  /* App window */
+  .window {
+    width: 100vw; height: 100vh; max-width: 1920px; max-height: 1200px;
+    background: var(--bg); display: flex; flex-direction: column; overflow: hidden;
+    position: relative;
+  }
+  /* Fine ambient texture */
+  .window::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(1000px 500px at 38% -10%, rgba(184,136,70,0.045), transparent 70%);
+    z-index: 0;
+  }
+
+  /* Title / command bar */
+  .topbar {
+    height: 50px; flex-shrink: 0; display: flex; align-items: center; gap: 14px;
+    padding: 0 16px; border-bottom: 1px solid var(--line); background: rgba(17,19,22,0.85);
+    backdrop-filter: blur(12px); position: relative; z-index: 5;
+  }
+  .traffic { display: flex; gap: 6px; margin-right: 6px; }
+  .traffic i { width: 10px; height: 10px; border-radius: 50%; display: block; }
+  .traffic i:nth-child(1) { background: #3A3D42; }
+  .traffic i:nth-child(2) { background: #3A3D42; }
+  .traffic i:nth-child(3) { background: #3A3D42; }
+
+  .wordmark {
+    display: flex; align-items: center; gap: 8px; font-weight: 650; letter-spacing: 0.06em; font-size: 13px;
+  }
+  .seal {
+    width: 20px; height: 20px; border-radius: 5px; border: 1px solid var(--bronze);
+    color: var(--bronze-bright); font-size: 10px; font-family: var(--mono);
+    display: flex; align-items: center; justify-content: center; background: var(--bronze-soft);
+  }
+  .env-tag {
+    font-family: var(--mono); font-size: 10px; color: var(--text-2); padding: 2px 7px;
+    background: var(--panel-3); border: 1px solid var(--line); border-radius: 4px;
+  }
+  .divider-v { width: 1px; height: 20px; background: var(--line); flex-shrink: 0; }
+  .objective-bar {
+    display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; max-width: 440px;
+    color: var(--text-2); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .objective-bar .lbl { color: var(--text-3); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em; flex-shrink: 0; }
+  .objective-bar .obj-text { color: var(--text); overflow: hidden; text-overflow: ellipsis; }
+
+  .top-metrics { display: flex; align-items: center; gap: 12px; margin-left: auto; }
+  .tm { display: flex; align-items: center; gap: 5px; font-family: var(--mono); font-size: 11px; color: var(--text-2); white-space: nowrap; }
+  .tm b { color: var(--text); font-weight: 500; }
+  .tm .dot { width: 6px; height: 6px; border-radius: 50%; }
+  .dot.em { background: var(--emerald); box-shadow: 0 0 8px rgba(63,182,139,.5); }
+
+  .cmd-palette {
+    display: flex; align-items: center; gap: 8px; background: var(--panel-2); border: 1px solid var(--line);
+    border-radius: 6px; padding: 5px 10px; color: var(--text-3); font-size: 11.5px; cursor: pointer; transition: border-color .2s;
+  }
+  .cmd-palette:hover { border-color: #343A44; color: var(--text-2); }
+  .kbd { font-family: var(--mono); font-size: 10px; background: var(--panel-3); border: 1px solid var(--line); border-radius: 3px; padding: 1px 5px; color: var(--text-2); }
+
+  .authority-badge {
+    display: flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 6px;
+    font-size: 11px; font-weight: 550; letter-spacing: 0.02em; cursor: pointer;
+    background: var(--bronze-soft); color: var(--bronze-bright); border: 1px solid var(--bronze-border);
+    transition: all .2s; white-space: nowrap;
+  }
+  .authority-badge.locked { background: rgba(229,163,61,0.1); color: var(--amber); border-color: rgba(229,163,61,0.32); }
+  .authority-badge svg { width: 12px; height: 12px; }
+
+  /* Body shell */
+  .shell { display: flex; flex: 1; min-height: 0; position: relative; z-index: 1; }
+
+  /* Left rail */
+  .rail {
+    width: 188px; flex-shrink: 0; background: var(--panel); border-right: 1px solid var(--line);
+    display: flex; flex-direction: column; padding: 12px 10px;
+  }
+  .rail-section { font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-3); padding: 6px 10px 8px; font-weight: 600; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 6px;
+    color: var(--text-2); font-size: 12.5px; cursor: pointer; transition: all .15s; margin-bottom: 2px;
+    position: relative;
+  }
+  .nav-item svg { width: 14px; height: 14px; flex-shrink: 0; opacity: .85; }
+  .nav-item .count { margin-left: auto; font-family: var(--mono); font-size: 10px; color: var(--text-3); }
+  .nav-item:hover { background: var(--hover); color: var(--text); }
+  .nav-item.active { background: var(--bronze-soft); color: var(--bronze-bright); }
+  .nav-item.active::before {
+    content: ""; position: absolute; left: -10px; top: 8px; bottom: 8px; width: 2px; background: var(--bronze);
+  }
+  .nav-item.active .count { color: var(--bronze-bright); }
+  .nav-item.active svg { opacity: 1; }
+  .rail-bottom { margin-top: auto; border-top: 1px solid var(--line-soft); padding-top: 10px; }
+
+  .mini-agent {
+    display: flex; align-items: center; gap: 9px; padding: 8px 10px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; margin-bottom: 6px;
+  }
+  .mini-agent .avatar { width: 24px; height: 24px; border-radius: 6px; background: linear-gradient(145deg, rgba(184,136,70,.3), rgba(184,136,70,.06)); border: 1px solid var(--bronze-border); display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: 11px; color: var(--bronze-bright); }
+  .mini-agent .name { font-size: 11.5px; font-weight: 550; }
+  .mini-agent .sub { font-family: var(--mono); font-size: 10px; color: var(--text-3); }
+
+  /* Workspace grid */
+  .workspace { flex: 1; display: grid; grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr); min-width: 0; min-height: 0; }
+
+  /* Center column */
+  .center-col { border-right: 1px solid var(--line); display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--bg); }
+  .col-header {
+    height: 40px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 16px; border-bottom: 1px solid var(--line); font-size: 11px; font-weight: 600;
+    letter-spacing: 0.06em; color: var(--text-2); text-transform: uppercase; background: rgba(17,19,22,0.5);
+  }
+  .col-header .right { display: flex; align-items: center; gap: 10px; text-transform: none; letter-spacing: 0; font-weight: 500; }
+
+  .center-scroll { flex: 1; overflow-y: auto; padding: 14px 16px 18px; }
+  .center-scroll::-webkit-scrollbar, .right-scroll::-webkit-scrollbar { width: 6px; }
+  .center-scroll::-webkit-scrollbar-thumb, .right-scroll::-webkit-scrollbar-thumb { background: #252932; border-radius: 3px; }
+
+  /* Objective card */
+  .obj-card {
+    background: linear-gradient(180deg, #15181D 0%, #121418 100%); border: 1px solid var(--line);
+    border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; position: relative; overflow: hidden;
+  }
+  .obj-card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(184,136,70,.45), transparent); }
+  .obj-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+  .badge { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 550; padding: 2px 8px; border-radius: 999px; letter-spacing: 0.02em; }
+  .badge .b-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+  .badge.br { background: var(--bronze-soft); color: var(--bronze-bright); }
+  .badge.em { background: var(--emerald-soft); color: var(--emerald); }
+  .badge.am { background: var(--amber-soft); color: var(--amber); }
+  .badge.cr { background: var(--crimson-soft); color: var(--crimson); }
+  .badge.mu { background: rgba(255,255,255,0.05); color: var(--text-2); }
+
+  .working-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: var(--bronze-bright); }
+  .spinner { width: 10px; height: 10px; border: 1.5px solid rgba(184,136,70,.25); border-top-color: var(--bronze-bright); border-radius: 50%; animation: spin 1s linear infinite; display: inline-block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .obj-title { font-size: 15.5px; font-weight: 600; color: var(--text); letter-spacing: -0.01em; line-height: 1.4; }
+  .obj-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 11px; font-family: var(--mono); font-size: 10.5px; color: var(--text-3); }
+  .obj-meta span b { color: var(--text-2); font-weight: 500; }
+
+  /* State machine strip */
+  .graph-card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 11px 14px; margin-bottom: 14px;
+  }
+  .graph-head { display: flex; justify-content: space-between; align-items: center; font-size: 10.5px; color: var(--text-3); margin-bottom: 10px; }
+  .graph-head span:last-child { font-family: var(--mono); }
+  .sm-track { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+  .sm-node {
+    display: flex; flex-direction: column; align-items: center; gap: 4px; flex-shrink: 0; min-width: 54px;
+  }
+  .sm-box {
+    width: 100%; text-align: center; padding: 5px 4px; border-radius: 6px; font-size: 11px; font-weight: 550;
+    border: 1px solid var(--line); background: var(--panel-2); color: var(--text-2); font-family: var(--sans);
+  }
+  .sm-node.done .sm-box { border-color: rgba(63,182,139,.35); background: rgba(63,182,139,.09); color: var(--emerald); }
+  .sm-node.active .sm-box { border-color: var(--bronze-border); background: var(--bronze-soft); color: var(--bronze-bright); box-shadow: 0 0 0 3px rgba(184,136,70,.08); }
+  .sm-node.waiting .sm-box { border-color: rgba(229,163,61,.3); background: rgba(229,163,61,.06); color: var(--amber); }
+  .sm-sub { font-family: var(--mono); font-size: 9.5px; color: var(--text-3); }
+  .sm-line { flex: 1; height: 1px; background: var(--line); position: relative; margin-bottom: 16px; min-width: 8px; }
+  .sm-line.done { background: rgba(63,182,139,.4); }
+
+  /* Trace timeline */
+  .timeline { position: relative; padding-left: 28px; }
+  .timeline::before { content: ""; position: absolute; left: 11px; top: 16px; bottom: 16px; width: 1px; background: var(--line); }
+  .tl-step { position: relative; margin-bottom: 10px; }
+  .tl-icon {
+    position: absolute; left: -28px; top: 11px; width: 23px; height: 23px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; background: var(--panel);
+    border: 1px solid var(--line); color: var(--text-3); z-index: 2;
+  }
+  .tl-icon svg { width: 11px; height: 11px; }
+  .tl-card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 9px; overflow: hidden; transition: border-color .2s;
+  }
+  .tl-card:hover { border-color: #2F3540; }
+  .tl-head { display: flex; align-items: center; gap: 9px; padding: 9px 12px; cursor: pointer; }
+  .tl-kind { font-family: var(--mono); font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; padding: 2px 6px; border-radius: 4px; flex-shrink: 0; }
+  .k-plan { background: rgba(94,156,245,.12); color: #7DB0FA; }
+  .k-tool { background: rgba(160,167,179,.1); color: var(--text-2); }
+  .k-obs { background: rgba(63,182,139,.1); color: var(--emerald); }
+  .k-reason { background: rgba(160,167,179,.08); color: var(--text-3); }
+  .k-forge { background: var(--bronze-soft); color: var(--bronze-bright); }
+  .k-test { background: var(--emerald-soft); color: var(--emerald); }
+  .k-trial { background: var(--emerald-soft); color: var(--emerald); }
+  .k-next { background: var(--amber-soft); color: var(--amber); }
+
+  .tl-summary { font-size: 12.5px; color: var(--text); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--mono); }
+  .tl-summary.serifish { font-family: var(--sans); font-weight: 500; }
+  .tl-meta { display: flex; align-items: center; gap: 9px; font-family: var(--mono); font-size: 10px; color: var(--text-3); flex-shrink: 0; }
+  .conf { color: var(--emerald); }
+  .conf.am { color: var(--amber); }
+  .chevron { color: var(--text-3); font-size: 11px; transition: transform .2s; display: inline-block; }
+
+  .tl-step.open .chevron { transform: rotate(90deg); }
+  .tl-body { display: none; padding: 0 12px 11px; border-top: 1px solid var(--line-soft); padding-top: 10px; background: rgba(0,0,0,0.14); }
+  .tl-step.open .tl-body { display: block; }
+
+  .kv-grid { display: grid; grid-template-columns: 84px 1fr; row-gap: 5px; font-family: var(--mono); font-size: 11px; }
+  .kv-grid .k { color: var(--text-3); }
+  .kv-grid .v { color: var(--text-2); word-break: break-word; }
+  .kv-grid .v strong { color: var(--text); font-weight: 500; }
+
+  .file-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-family: var(--mono); font-size: 10.5px; }
+  .file-table th { text-align: left; color: var(--text-3); font-weight: 500; padding: 4px 6px; border-bottom: 1px solid var(--line); font-size: 10px; }
+  .file-table td { padding: 4px 6px; color: var(--text-2); border-bottom: 1px solid var(--line-soft); }
+  .risk-safe { color: var(--emerald); }
+  .risk-doc { color: var(--amber); }
+
+  .test-bar { display: flex; gap: 10px; margin-top: 8px; font-family: var(--mono); font-size: 10.5px; }
+  .test-bar span { padding: 3px 8px; border-radius: 4px; background: var(--emerald-soft); color: var(--emerald); }
+
+  /* Active & blocked states */
+  .tl-step.active .tl-card { border-color: var(--bronze-border); background: linear-gradient(180deg, rgba(184,136,70,0.065), var(--panel)); box-shadow: 0 0 24px -6px rgba(184,136,70,0.16); }
+  .tl-step.active .tl-icon { border-color: var(--bronze); color: var(--bronze-bright); background: #1E1810; box-shadow: 0 0 12px rgba(184,136,70,.28); }
+  .tl-step.done .tl-icon { border-color: rgba(63,182,139,.4); color: var(--emerald); background: rgba(63,182,139,.08); }
+  .tl-step.blocked .tl-card { border-color: rgba(229,163,61,0.32); }
+  .tl-step.blocked .tl-icon { border-color: rgba(229,163,61,.55); color: var(--amber); background: rgba(229,163,61,.09); }
+  .tl-step.blocked.approved .tl-card { border-color: rgba(63,182,139,.35); }
+  .tl-step.blocked.approved .tl-icon { border-color: rgba(63,182,139,.5); color: var(--emerald); background: rgba(63,182,139,.1); }
+  .tl-step.blocked.approved .k-next { background: var(--emerald-soft); color: var(--emerald); }
+
+  .stream-strip {
+    display: flex; align-items: center; gap: 8px; padding: 8px 12px; margin-top: 6px;
+    border: 1px dashed var(--bronze-border); border-radius: 8px; font-family: var(--mono); font-size: 10.5px; color: var(--bronze-bright); background: rgba(184,136,70,0.04);
+  }
+  .caret { width: 6px; height: 12px; background: var(--bronze-bright); display: inline-block; animation: blink 1s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* Right column */
+  .right-col { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: #0D0E11; }
+  .right-scroll { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 11px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 9px; overflow: hidden; }
+  .card-head { display: flex; align-items: center; justify-content: space-between; padding: 9px 12px; border-bottom: 1px solid var(--line-soft); font-size: 11.5px; font-weight: 600; color: var(--text); }
+  .card-head .sub { font-family: var(--mono); font-size: 10px; font-weight: 400; color: var(--text-3); }
+  .card-body { padding: 11px 12px; }
+
+  .tabs { display: flex; gap: 4px; }
+  .tab { font-size: 10.5px; font-family: var(--mono); padding: 3px 8px; border-radius: 4px; color: var(--text-3); cursor: pointer; background: transparent; border: none; }
+  .tab.active { background: var(--panel-3); color: var(--text); }
+
+  pre.code {
+    font-family: var(--mono); font-size: 10.5px; line-height: 1.55; color: #C9D1D9; background: #0B0C0F;
+    border: 1px solid var(--line-soft); border-radius: 6px; padding: 9px 10px; overflow-x: auto; max-height: 150px;
+  }
+  pre.code .k { color: #8FB8F5; }
+  pre.code .s { color: #A7D9B5; }
+  pre.code .n { color: #E5C07B; }
+
+  .meta-rows { display: flex; flex-direction: column; gap: 6px; margin-top: 9px; }
+  .meta-row { display: flex; justify-content: space-between; font-size: 11px; }
+  .meta-row .k { color: var(--text-3); }
+  .meta-row .v { font-family: var(--mono); font-size: 10.5px; color: var(--text-2); }
+
+  /* Talos */
+  .talos-list { display: flex; flex-direction: column; gap: 7px; }
+  .talos-row { display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; }
+  .talos-row .l { display: flex; align-items: center; gap: 8px; color: var(--text-2); }
+  .talos-ic { width: 14px; height: 14px; display: inline-flex; align-items: center; justify-content: center; }
+  .t-pass { color: var(--emerald); font-family: var(--mono); font-size: 10px; }
+  .t-warn { color: var(--amber); font-family: var(--mono); font-size: 10px; }
+  .t-fail { color: var(--crimson); font-family: var(--mono); font-size: 10px; }
+
+  /* Council approval */
+  .council { border-color: var(--bronze-border); background: linear-gradient(180deg, rgba(184,136,70,0.06), var(--panel) 55%); }
+  .council .card-head { border-bottom-color: rgba(184,136,70,0.18); }
+  .council-desc { font-size: 11.5px; color: var(--text-2); line-height: 1.5; margin-bottom: 11px; }
+  .council-desc code { font-family: var(--mono); font-size: 10.5px; color: var(--text); background: rgba(255,255,255,.05); padding: 1px 5px; border-radius: 3px; }
+  .approval-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .btn {
+    border-radius: 6px; padding: 7px 8px; font-family: var(--sans); font-size: 11.5px; font-weight: 550; cursor: pointer;
+    border: 1px solid var(--line); background: var(--panel-2); color: var(--text); transition: all .15s; text-align: center;
+  }
+  .btn:hover { background: var(--hover); border-color: #343B46; }
+  .btn.primary { grid-column: span 2; background: var(--bronze); border-color: var(--bronze-bright); color: #16120A; font-weight: 650; }
+  .btn.primary:hover { background: var(--bronze-bright); }
+  .btn.reject { color: #F0857E; border-color: rgba(229,99,92,0.28); background: rgba(229,99,92,0.06); }
+  .btn.reject:hover { background: rgba(229,99,92,0.14); }
+  .btn.secondary-ghost { color: var(--text-2); }
+
+  .audit-list { display: flex; flex-direction: column; }
+  .audit-item { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line-soft); font-size: 10.5px; }
+  .audit-item:last-child { border-bottom: none; }
+  .audit-item .ev { color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .audit-item .who { font-family: var(--mono); color: var(--text-3); flex-shrink: 0; font-size: 10px; }
+
+  .chips-wrap { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+  .chip { font-family: var(--mono); font-size: 10px; padding: 2px 7px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 4px; color: var(--text-2); }
+
+  /* Status bar */
+  .statusbar {
+    height: 30px; flex-shrink: 0; background: #0E0F12; border-top: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: space-between; padding: 0 14px;
+    font-family: var(--mono); font-size: 10.5px; color: var(--text-3); position: relative; z-index: 5;
+  }
+  .sb-group { display: flex; align-items: center; gap: 14px; }
+  .sb-item { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+  .sb-item b { color: var(--text-2); font-weight: 500; }
+  .sb-dot { width: 6px; height: 6px; border-radius: 50%; }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 46px; right: 22px; background: #1B1D22; border: 1px solid var(--bronze-border);
+    color: var(--text); padding: 10px 15px; border-radius: 8px; font-size: 12px; box-shadow: 0 16px 40px rgba(0,0,0,.5);
+    opacity: 0; transform: translateY(10px); transition: all .25s; pointer-events: none; z-index: 50;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* Responsive scaling for narrower capture */
+  @media (max-width: 1180px) {
+    .rail { width: 158px; }
+    .top-metrics .hide-narrow { display: none; }
+    .workspace { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+  }
+  @media (max-width: 900px) {
+    .workspace { grid-template-columns: 1fr; overflow-y: auto; }
+    .center-col, .right-col { overflow: visible; }
+    .center-scroll, .right-scroll { overflow: visible; }
+  }
+</style>
+</head>
+<body>
+<div class="window">
+
+  <!-- TOP COMMAND BAR -->
+  <header class="topbar">
+    <div class="traffic"><i></i><i></i><i></i></div>
+    <div class="wordmark"><span class="seal">A</span> Agora</div>
+    <span class="env-tag">prod-runtime</span>
+    <div class="divider-v"></div>
+    <div class="objective-bar">
+      <span class="lbl">Objective</span>
+      <span class="obj-text" id="top-obj">Build a verified file-cleaning tool and run regression tests.</span>
+    </div>
+    <div class="top-metrics">
+      <div class="tm"><span class="dot em"></span><b>online</b><span class="hide-narrow">&nbsp;daimon-01</span></div>
+      <div class="tm hide-narrow">model <b>kimi-k3.2-flash</b></div>
+      <div class="tm"><b id="m-tokens">48.2k</b> <span class="hide-narrow">tok</span></div>
+      <div class="tm"><b id="m-lat">142ms</b></div>
+      <div class="tm hide-narrow"><b id="m-tools">14</b> tools</div>
+    </div>
+    <div class="cmd-palette" id="cmd-btn">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <span>Command…</span><span class="kbd">⌘K</span>
+    </div>
+    <div class="authority-badge locked" id="auth-badge">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+      <span id="auth-text">Copper Authority · Locked</span>
+    </div>
+  </header>
+
+  <div class="shell">
+    <!-- LEFT RAIL -->
+    <aside class="rail">
+      <div class="rail-section">Runtime</div>
+      <div class="nav-item" data-view="Tasks">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m4 6 1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>
+        Tasks <span class="count" id="nav-tasks-count">3</span>
+      </div>
+      <div class="nav-item active" data-view="Daimon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M19.1 4.9l-2.8 2.8M7.7 16.3l-2.8 2.8"/></svg>
+        Daimon <span class="count">live</span>
+      </div>
+      <div class="nav-item" data-view="Tools">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+        Tools <span class="count" id="nav-tools-count">14</span>
+      </div>
+      <div class="nav-item" data-view="Forge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/><rect x="8" y="8" width="8" height="8" rx="2"/></svg>
+        Forge <span class="count">+1</span>
+      </div>
+      <div class="nav-item" data-view="Touchstone">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 3 7l9 4 9-4-9-4zM3 12l9 4 9-4M3 17l9 4 9-4"/></svg>
+        Touchstone <span class="count">14/14</span>
+      </div>
+      <div class="nav-item" data-view="Common Trial">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        Common Trial <span class="count">28/28</span>
+      </div>
+      <div class="nav-item" data-view="Vault">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3"/></svg>
+        Vault <span class="count" id="nav-vault-count">4</span>
+      </div>
+      <div class="nav-item" data-view="Polis">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7" cy="8" r="3"/><circle cx="17" cy="8" r="3"/><circle cx="12" cy="17" r="3"/></svg>
+        Polis <span class="count">2</span>
+      </div>
+      <div class="rail-bottom">
+        <div class="nav-item" data-view="Settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          Settings
+        </div>
+        <div class="mini-agent">
+          <div class="avatar">Δ</div>
+          <div><div class="name">Daimon-01</div><div class="sub">autonomy L2 · scoped</div></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- WORKSPACE -->
+    <div class="workspace">
+      <!-- CENTER -->
+      <section class="center-col">
+        <div class="col-header">
+          <span>Execution Trace · Objective #1042</span>
+          <div class="right">
+            <span class="badge mu">receipt chain <b id="receipt-count" style="font-family:var(--mono)">0</b></span>
+            <span class="working-pill" id="working-pill"><span class="spinner"></span><span id="working-text">Daimon is working</span></span>
+          </div>
+        </div>
+        <div class="center-scroll">
+
+          <div class="obj-card">
+            <div class="obj-top">
+              <span class="badge br"><span class="b-dot"></span>Awaiting Approval · Step 8 / 8</span>
+              <span style="font-family:var(--mono); font-size:10.5px; color:var(--text-3);" id="obj-mode">budget: 120k tokens</span>
+            </div>
+            <div class="obj-title">Build a verified file-cleaning tool and run regression tests.</div>
+            <div class="obj-meta">
+              <span>scope <b>~/Desktop/AgencyCache</b></span>
+              <span>policy <b>safe-delete-v2</b></span>
+              <span>chain <b id="chain-status">verified</b></span>
+              <span>session <b>9m 41s</b></span>
+            </div>
+          </div>
+
+          <!-- Task graph -->
+          <div class="graph-card">
+            <div class="graph-head">
+              <span>Execution state machine</span>
+              <span>graph://daimon-01/plan-1042</span>
+            </div>
+            <div class="sm-track">
+              <div class="sm-node done"><div class="sm-box">Objective</div><div class="sm-sub">locked</div></div>
+              <div class="sm-line done"></div>
+              <div class="sm-node done"><div class="sm-box">Plan</div><div class="sm-sub">8 steps</div></div>
+              <div class="sm-line done"></div>
+              <div class="sm-node done"><div class="sm-box">Forge</div><div class="sm-sub">v0.1.0</div></div>
+              <div class="sm-line done"></div>
+              <div class="sm-node done"><div class="sm-box">Touchstone</div><div class="sm-sub">14/14</div></div>
+              <div class="sm-line done"></div>
+              <div class="sm-node done" id="sm-trial"><div class="sm-box">Common Trial</div><div class="sm-sub">28/28</div></div>
+              <div class="sm-line" id="sm-line-last"></div>
+              <div class="sm-node waiting" id="sm-vault"><div class="sm-box">Vault</div><div class="sm-sub" id="sm-vault-sub">pending gate</div></div>
+            </div>
+          </div>
+
+          <!-- Trace timeline -->
+          <div class="timeline" id="timeline">
+
+            <div class="tl-step done open">
+              <div class="tl-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg></div>
+              <div class="tl-card">
+                <div class="tl-head" onclick="toggleStep(this)">
+                  <span class="tl-kind k-plan">Plan</span>
+                  <span class="tl-summary serifish">Inspect target directory and identify safe cleanup rules.</span>
+                  <div class="tl-meta"><span>310ms</span><span class="conf">98%</span><span class="chevron">▸</span></div>
+                </div>
+                <div class="tl-body">
+                  <div class="kv-grid">
+                    <span class="k">objective</span><span class="v">Clean stale cache files without touching user documents.</span>
+                    <span class="k">constraints</span><span class="v">scope=AgencyCache, max_age_days≥7, require_approval for user docs, create backup manifest</span>
+                    <span class="k">strategy</span><span class="v"><strong>scan → classify → forge scoped tool → verify on fixtures → dry-run → approval gate</strong></span>
+                    <span class="k">memory hits</span><span class="v" style="color:#7DB0FA;">policy:never-delete-docs.md, safe-clean-patterns.v3</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="tl-step done open">
+              <div class="tl-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m14 7-3 3M9 12l3 3M8 16l-3 3M18 4l2 2"/></svg></div>
+              <div class="tl-card">
+                <div class="tl-head" onclick="toggleStep(this)">
+                  <span class="tl-kind k-tool">Tool Call</span>
+                  <span class="tl-summary">filesystem.scan({ path: "~/Desktop/AgencyCache", depth: 2 })</span>
+                  <div class="tl-meta"><span>48ms</span><span class="conf">100%</span><span class="chevron">▸</span></div>
+                </div>
+                <div class="tl-body">
+                  <div class="kv-grid">
+                    <span class="k">tool</span><span class="v">sys_fs_list (v1.0) · effects: <strong style="color:#3FB68B">read</strong></span>
+                    <span class="k">args</span><span class="v">{"path": "/Users/workspace/Desktop/AgencyCache", "depth": 2, "follow_symlinks": false}</span>
+                    <span class="k">authz</span><span class="v" style="color:#3FB68B">grant_default (scope: read) — allowed</span>
+                    <span class="k">receipt</span><span class="v">rcpt_7f2a9c14 · sha256 signed · 0 mutations</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="tl-step done open">
+              <div class="tl-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l2.5 2"/></svg></div>
+              <div class="tl-card">
+                <div class="tl-head" onclick="toggleStep(this)">
+                  <span class="tl-kind k-obs">Observation</span>
+                  <span class="tl-summary serifish">Found 5 entries — 3 stale cache, 2 user documents flagged</span>
+                  <div class="tl-meta"><span>8ms</span><span class="conf">99%</span><span class="chevron">▸</span></div>
+                </div>
+                <div class="tl-body">
+                  <table class="file-table">
+                    <thead><tr><th>NAME</th><th>SIZE</th><th>MODIFIED</th><th>CLASSIFICATION</th></tr></thead>
+                    <tbody>
+                      <tr><td>shader_cache_v2.bin</td><td>18.4 MB</td><td>14d ago</td><td class="risk-safe">safe_cache</td></tr>
+                      <tr><td>index.lock.stale</td><td>0 KB</td><td>30d ago</td><td class="risk-safe">safe_cache</td></tr>
+                      <tr><td>invoice_Q4_draft.numbers</td><td>412 KB</td><td>2h ago</td><td class="risk-doc">user_doc · approval</td></tr>
+                      <tr><td>Q4_budget_model.xlsx</td><td>1.1 MB</td><td>5h ago</td><td class="risk-doc">user_doc · approval</td></tr>
+                      <tr><td>.DS_Store</td><td>6 KB</td><td>1d ago</td><td class="risk-safe">safe_cache</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div class="tl-step done">
+              <div class="tl-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-9-9"/><path d="M21 3v6h-6"/></svg></div>
+              <div class="tl-card">
+                <div class="tl-head" onclick="toggleStep(this)">
+                  <span class="tl-kind k-reason">Reasoning</span>
+                  <span class="tl-summary serifish">Duplicate cache files are safe; user documents require approval.</span>
+                  <div class="tl-meta"><span>1.2s</span><span class="conf">96%</span><span class="chevron">▸</span></div>
+                </div>
+                <div class="tl-body">
+                  <div style="font-size:12px;color:var(--text-2);line-height:1.65;">
+                    Cache artifacts (<code style="font-family:var(--mono);font-size:11px">shader_cache_v2.bin</code>, <code style="font-family:var(--mono);font-size:11px">index.lock.stale</code>, <code style="font-family:var(--mono);font-size:11px">.DS_Store</code>) match regenerable patterns and exceed 7d age.
+                    Documents modified within 5h (<code style="font-family:var(--mono);font-size:11px">.numbers</code>, <code style="font-family:var(--mono);font-size:11px">.xlsx</code>) are explicitly excluded from autonomous deletion and will never be passed to fs.delete.
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="tl-step done open">
+              <div class="tl-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg></div>
+              <div class="tl-card">
+                <div class="tl-head" onclick="toggleStep(this)">
+                  <span class="tl-kind k-forge">Forge</span>
+                  <span class="tl-summary">tool.forge({ name: "safe_cleaner", schema: {…} })</span>
+                  <div class="tl-meta"><span>3.4s</span><span class="conf">94%</span><span class="chevron">▸</span></div>
+                </div>
+                <div class="tl-body">
+                  <div class="kv-grid">
+                    <span class="k">artifact</span><span class="v">tools/cap_fs_safe_clean/v1.py · hash 9b18c2…</span>
+                    <span class="k">guard</span><span class="v">hard-coded prefix allowlist + symlink check + dry_run default true</span>
+                    <span class="k">selftest</span><span class="v" style="color:#3FB68B">fixture run: 3 cache removed, 2 docs untouched → OK</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="tl-step done open">
+              <div class="tl-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg></div>
+              <div class="tl-card">
+                <div class="tl-head" onclick="toggleStep(this)">
+                  <span class="tl-kind k-test">Touchstone</span>
+                  <span class="tl-summary serifish">Unit tests on fixture workspace — all assertions passed</span>
+                  <div class="tl-meta"><span>640ms</span><span class="conf">100%</span><span class="chevron">▸</span></div>
+                </div>
+                <div class="tl-body">
+                  <div class="test-bar"><span>passed 14</span><span style="background:rgba(255,255,255,.05);color:var(--text-3)">failed 0</span><span style="background:rgba(255,255,255,.05);color:var(--text-3)">duration 0.64s</span></div>
+                  <div class="kv-grid" style="margin-top:8px">
+                    <span class="k">assertions</span><span class="v">keeps_user_docs ✓ · refuses_path_escape ✓ · dry_run_is_nonmutating ✓</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="tl-step done open">
+              <div class="tl-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg></div>
+              <div class="tl-card">
+                <div class="tl-head" onclick="toggleStep(this)">
+                  <span class="tl-kind k-trial">Common Trial</span>
+                  <span class="tl-summary serifish">Full regression suite — 28 historical capabilities re-verified</span>
+                  <div class="tl-meta"><span>2.1s</span><span class="conf">100%</span><span class="chevron">▸</span></div>
+                </div>
+                <div class="tl-body">
+                  <div class="kv-grid">
+                    <span class="k">suite</span><span class="v">28/28 passed · 0 regressions · baseline unchanged</span>
+                    <span class="k">rollback</span><span class="v">candidate would be rolled back automatically if any prior skill regressed</span>
+                    <span class="k">promotion</span><span class="v">eligible → Vault (held pending action approval)</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Step 8: Next Action / Live -->
+            <div class="tl-step blocked" id="step8">
+              <div class="tl-icon" id="step8-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
+              <div class="tl-card">
+                <div class="tl-head" onclick="toggleStep(this)">
+                  <span class="tl-kind k-next" id="step8-kind">Next Action</span>
+                  <span class="tl-summary serifish" id="step8-title">Request approval before deleting files.</span>
+                  <div class="tl-meta"><span id="step8-time">waiting</span><span class="conf am" id="step8-conf">gate</span><span class="chevron">▸</span></div>
+                </div>
+                <div class="tl-body">
+                  <div class="kv-grid">
+                    <span class="k">action</span><span class="v">safe_cleaner.run({ path: "~/Desktop/AgencyCache", dry_run: false, filter: "safe_cache_only" })</span>
+                    <span class="k">will delete</span><span class="v">3 files (18.4 MB): shader_cache_v2.bin, index.lock.stale, .DS_Store</span>
+                    <span class="k">untouched</span><span class="v" style="color:#3FB68B">invoice_Q4_draft.numbers, Q4_budget_model.xlsx (excluded by tool guard)</span>
+                    <span class="k">talos gate</span><span class="v" id="step8-talos">effects: destructive → requires Copper Authority</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="stream-strip" id="stream-strip">
+            <span class="caret"></span>
+            <span id="stream-text">evaluating policy → archive-before-delete · verifying receipt chain…</span>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- RIGHT -->
+      <aside class="right-col">
+        <div class="col-header" style="background:rgba(17,19,22,0.5);">
+          <span>Inspector</span>
+          <div class="tabs"><button class="tab active" id="tab-json" onclick="switchTab('json')">Schema</button><button class="tab" id="tab-log" onclick="switchTab('log')">Logs</button></div>
+        </div>
+        <div class="right-scroll">
+
+          <!-- Tool inspector -->
+          <div class="card">
+            <div class="card-head"><span>safe_cleaner <span class="sub">v0.1.0</span></span><span class="badge am"><span class="b-dot"></span>risk: high</span></div>
+            <div class="card-body">
+              <pre class="code" id="inspector-code">{
+  <span class="k">"name"</span>: <span class="s">"safe_cleaner"</span>,
+  <span class="k">"effect"</span>: <span class="s">"destructive:delete_scoped"</span>,
+  <span class="k">"path"</span>: { <span class="k">"enum_prefix"</span>: <span class="s">"~/Desktop/AgencyCache"</span> },
+  <span class="k">"filter"</span>: <span class="s">"safe_cache_only"</span>,
+  <span class="k">"dry_run"</span>: <span class="n">false</span>
+}</pre>
+              <div class="meta-rows">
+                <div class="meta-row"><span class="k">Permission scope</span><span class="v" id="perm-scope">read:ok · write:deny</span></div>
+                <div class="meta-row"><span class="k">Input / Output</span><span class="v" id="io-preview">scan(5 files) → plan(3 del)</span></div>
+                <div class="meta-row"><span class="k">Rollback plan</span><span class="v">manifest restore from /tmp/.agora-backup</span></div>
+                <div class="meta-row"><span class="k">Sandbox</span><span class="v">isolated · timeout 30s · net off</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Talos -->
+          <div class="card">
+            <div class="card-head"><span>Talos Safety Gate</span><span class="sub">policy: safe-delete-v2</span></div>
+            <div class="card-body talos-list">
+              <div class="talos-row"><span class="l"><span style="color:var(--emerald)">✓</span> Path scope</span><span class="t-pass">ALLOWED PREFIX</span></div>
+              <div class="talos-row"><span class="l"><span style="color:var(--amber)">!</span> Destructive operation</span><span class="t-warn">fs.delete</span></div>
+              <div class="talos-row"><span class="l" id="talos-appr-l"><span style="color:var(--amber)">!</span> User approval</span><span class="t-warn" id="talos-appr">PENDING</span></div>
+              <div class="talos-row"><span class="l"><span style="color:var(--emerald)">✓</span> Backup required</span><span class="t-pass">STAGED</span></div>
+              <div class="talos-row"><span class="l"><span style="color:var(--emerald)">✓</span> Audit logging</span><span class="t-pass">HASH-CHAINED</span></div>
+            </div>
+          </div>
+
+          <!-- Council -->
+          <div class="card council">
+            <div class="card-head"><span>Council Approval</span><span class="badge am" id="council-badge">Approval Required</span></div>
+            <div class="card-body">
+              <div class="council-desc" id="council-desc">
+                Daimon requests <code>Copper Authority</code> to delete <strong>3 verified cache files (18.4 MB)</strong>. Two user documents are excluded by scope. Live test runs against real sandbox policy.
+              </div>
+              <div class="approval-grid">
+                <button class="btn primary" onclick="actApprove('once')">Approve Once</button>
+                <button class="btn" onclick="actApprove('session')">Approve Session</button>
+                <button class="btn reject" onclick="actReject()">Reject</button>
+                <button class="btn secondary-ghost" onclick="actPause()">Pause</button>
+                <button class="btn secondary-ghost" style="grid-column: span 2;" onclick="actEditPlan()">Edit Plan</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Memory & Vault references -->
+          <div class="card">
+            <div class="card-head"><span>Memory & Vault Context</span><span class="sub">secondary</span></div>
+            <div class="card-body">
+              <div class="chips-wrap">
+                <span class="chip">safe-clean-patterns.v3</span>
+                <span class="chip">policy:never-delete-docs</span>
+                <span class="chip">csv.aggregate (skill)</span>
+                <span class="chip">text.extract (skill)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Audit -->
+          <div class="card">
+            <div class="card-head"><span>Audit Trail</span><span class="sub" id="audit-count">live</span></div>
+            <div class="card-body audit-list" id="audit-list">
+              <div class="audit-item"><span class="ev">Talos scope check passed</span><span class="who">Talos</span></div>
+              <div class="audit-item"><span class="ev">Common Trial 28/28 passed</span><span class="who">Dokimasia</span></div>
+              <div class="audit-item"><span class="ev">Forged cap_fs_safe_clean v1</span><span class="who">Forge</span></div>
+            </div>
+          </div>
+
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- BOTTOM STATUS BAR -->
+  <footer class="statusbar">
+    <div class="sb-group">
+      <span class="sb-item"><span class="sb-dot" style="background:var(--emerald)"></span>Task <b id="sb-progress">7/8 steps</b></span>
+      <span class="sb-item">Agent <b>daimon-01</b></span>
+      <span class="sb-item">Memory <b id="sb-mem">3 hits</b></span>
+      <span class="sb-item">Tools <b id="sb-tools">14 active</b></span>
+    </div>
+    <div class="sb-group">
+      <span class="sb-item">Budget <b id="sb-budget">48.2k / 120k</b></span>
+      <span class="sb-item">Runtime <b style="color:var(--emerald)" id="sb-health">healthy</b></span>
+      <span class="sb-item">Ledger <b id="sb-ledger">valid</b></span>
+      <span class="sb-item">Copper Authority <b id="sb-auth" style="color:var(--amber)">LOCKED</b></span>
+    </div>
+  </footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  let currentMode = 'locked';
+  let paused = false;
+  let toastTimer = null;
+
+  function toggleStep(el) {
+    el.closest('.tl-step').classList.toggle('open');
+  }
+  function toast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 3600);
+  }
+  async function api(path, body) {
+    const res = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+    return res.json();
+  }
+
+  function switchTab(tab) {
+    document.getElementById('tab-json').classList.toggle('active', tab === 'json');
+    document.getElementById('tab-log').classList.toggle('active', tab === 'log');
+    const code = document.getElementById('inspector-code');
+    if (tab === 'json') {
+      code.innerHTML = `{\n  <span class="k">"name"</span>: <span class="s">"safe_cleaner"</span>,\n  <span class="k">"effect"</span>: <span class="s">"destructive:delete_scoped"</span>,\n  <span class="k">"path"</span>: { <span class="k">"enum_prefix"</span>: <span class="s">"~/Desktop/AgencyCache"</span> },\n  <span class="k">"filter"</span>: <span class="s">"safe_cache_only"</span>,\n  <span class="k">"dry_run"</span>: <span class="n">false</span>\n}`;
+    } else {
+      code.textContent = `[12:04:11.042] plan: decompose objective (8 nodes)\n[12:04:11.352] tool: filesystem.scan depth=2 -> 5 entries\n[12:04:12.108] guard: exclude *.numbers, *.xlsx\n[12:04:15.514] forge: wrote cap_fs_safe_clean/v1.py\n[12:04:16.154] touchstone: 14/14 assertions passed\n[12:04:18.220] common_trial: 28/28 regression cases ok\n[12:04:18.480] talos: holding fs.delete -> approval required`;
+    }
+  }
+
+  function setUIForApproval(state, info) {
+    const badge = document.getElementById('auth-badge');
+    const authText = document.getElementById('auth-text');
+    const step8 = document.getElementById('step8');
+    const sbAuth = document.getElementById('sb-auth');
+    const permScope = document.getElementById('perm-scope');
+
+    if (state === 'session') {
+      badge.classList.remove('locked'); authText.textContent = 'Copper Authority · Session';
+      sbAuth.textContent = 'SESSION GRANT'; sbAuth.style.color = 'var(--emerald)';
+      permScope.textContent = 'read:ok · write:session';
+    } else if (state === 'once') {
+      badge.classList.remove('locked'); authText.textContent = 'Copper Authority · 1 use left';
+      sbAuth.textContent = '1 USE GRANT'; sbAuth.style.color = 'var(--bronze-bright)';
+      permScope.textContent = 'read:ok · write:1-use';
+    } else if (state === 'rejected') {
+      badge.classList.add('locked'); authText.textContent = 'Copper Authority · Rejected';
+      sbAuth.textContent = 'DENIED'; sbAuth.style.color = 'var(--crimson)';
+      permScope.textContent = 'read:ok · write:denied';
+    } else {
+      badge.classList.add('locked'); authText.textContent = 'Copper Authority · Locked';
+      sbAuth.textContent = 'LOCKED'; sbAuth.style.color = 'var(--amber)';
+      permScope.textContent = 'read:ok · write:deny';
+    }
+  }
+
+  async function actApprove(mode) {
+    paused = false;
+    document.getElementById('working-text').textContent = 'Daimon executing approved action…';
+    document.getElementById('step8').classList.add('open');
+    document.getElementById('step8-title').textContent = 'Running safe_cleaner on approved cache set…';
+
+    try {
+      const data = await api('/api/approve', { mode });
+      applyStatus(data.status);
+      const clean = data.clean;
+      const step8 = document.getElementById('step8');
+      step8.classList.remove('blocked'); step8.classList.add('done', 'approved', 'open');
+      document.getElementById('step8-kind').textContent = 'Executed';
+      document.getElementById('step8-title').textContent = `Deleted ${clean.removed.length} verified cache files; 2 user docs untouched.`;
+      document.getElementById('step8-time').textContent = clean.talos_blocked_without_grant ? 'verified gate' : '318ms';
+      document.getElementById('step8-conf').textContent = '100%';
+      document.getElementById('step8-conf').classList.remove('am');
+      document.getElementById('step8-talos').textContent = 'Talos confirmed pre-check block (' + clean.talos_blocked_without_grant + ') → Copper Authority verified (' + mode + ')';
+
+      document.getElementById('perm-scope').textContent = mode === 'once' ? 'read:ok · write:consumed' : 'read:ok · write:session';
+      document.getElementById('io-preview').textContent = `removed=${clean.removed.length} · receipts=${clean.receipts}`;
+      document.getElementById('talos-appr').textContent = 'GRANTED (' + mode.toUpperCase() + ')';
+      document.getElementById('talos-appr').className = 't-pass';
+
+      document.getElementById('council-badge').textContent = 'Approved';
+      document.getElementById('council-badge').className = 'badge em';
+      document.getElementById('council-desc').textContent = `Executed for real via Agora sandbox: Talos blocked the un-authorized probe (verified=${clean.talos_blocked_without_grant}), then performed ${clean.removed.length} deletions under ${mode} grant and signed ${clean.receipts} receipts.`;
+
+      document.getElementById('sb-progress').textContent = '8/8 steps';
+      document.getElementById('sm-vault').className = 'sm-node done';
+      document.getElementById('sm-line-last').className = 'sm-line done';
+      document.getElementById('sm-vault-sub').textContent = 'promoted';
+      document.getElementById('working-text').textContent = 'Verified · Ready';
+      document.querySelector('.spinner').style.display = 'none';
+
+      toast('Approved: real execution completed through Talos + receipt ledger.');
+    } catch (e) {
+      toast('Backend unreachable — start python3 demo/serve_studio.py');
+    }
+  }
+
+  async function actReject() {
+    try {
+      const data = await api('/api/reject', {});
+      applyStatus(data.status);
+      setUIForApproval('rejected');
+      const step8 = document.getElementById('step8');
+      step8.classList.add('open');
+      step8.style.borderColor = '';
+      document.getElementById('step8-kind').textContent = 'Rejected';
+      document.getElementById('step8-title').textContent = 'Rejected by Archon — 0 files deleted, plan halted.';
+      document.getElementById('talos-appr').textContent = 'DENIED';
+      document.getElementById('talos-appr').className = 't-fail';
+      document.getElementById('council-badge').textContent = 'Rejected';
+      document.getElementById('council-badge').className = 'badge cr';
+      document.getElementById('council-desc').textContent = 'Council rejected Copper Authority. Action aborted, rollback manifest retained, receipt recorded.';
+      document.getElementById('working-text').textContent = 'Halted · Rejected';
+      document.querySelector('.spinner').style.display = 'none';
+      toast('Rejected: 0 files touched. Logged to audit trail.');
+    } catch (e) { toast('Backend unreachable'); }
+  }
+
+  function actPause() {
+    paused = !paused;
+    document.getElementById('working-text').textContent = paused ? 'Paused by Archon' : 'Daimon is working';
+    document.querySelector('.spinner').style.display = paused ? 'none' : 'inline-block';
+    document.getElementById('stream-text').textContent = paused ? 'execution paused — state and scratch manifest preserved' : 'resumed — awaiting Council decision…';
+    toast(paused ? 'Daimon paused. State preserved.' : 'Daimon resumed.');
+  }
+
+  function actEditPlan() {
+    const el = prompt('Edit cleanup plan (describe what Daimon should do instead):', 'Move files to ~/.Trash/agora-staged instead of deleting; exclude files < 7 days old.');
+    if (!el) return;
+    const step8 = document.getElementById('step8');
+    step8.classList.add('open');
+    document.getElementById('step8-title').textContent = 'Edited plan: ' + el;
+    document.getElementById('council-desc').textContent = 'Plan updated by Archon. Re-running Touchstone and Common Trial before requesting approval.';
+    toast('Plan updated — re-running verification.');
+  }
+
+  // Left rail views give real state feedback
+  document.querySelectorAll('.nav-item').forEach(item => {
+    item.addEventListener('click', () => {
+      document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+      item.classList.add('active');
+      const view = item.dataset.view;
+      const map = {
+        'Daimon': 'Live execution trace active.',
+        'Touchstone': 'Touchstone: safe_cleaner unit suite 14/14 passed (0.64s).',
+        'Common Trial': 'Common Trial: 28/28 regression cases green — 0 prior skills degraded.',
+        'Forge': 'Forge: cap_fs_safe_clean v1 forged with hard-coded path prefix allowlist.',
+        'Vault': 'Vault: 4 promoted Techne skills ready (csv.aggregate, log.errors, etc.).',
+        'Polis': 'Polis: Emporion market has 2 shared listings; installs verified against shared suite.',
+        'Tools': 'Tools: 14 capabilities registered (10 built-in hands + 4 forged).',
+        'Settings': 'Settings: policy safe-delete-v2 active; destructive actions require Copper Authority.',
+        'Tasks': 'Tasks: 3 open items on the Council list.'
+      };
+      toast(map[view] || view);
+    });
+  });
+
+  document.getElementById('cmd-btn').addEventListener('click', async () => {
+    const t = prompt('Command palette — dispatch a task to Daimon:', '统计 demo/sales.csv 各地区销售额');
+    if (!t) return;
+    toast('Daimon running task…');
+    try {
+      const d = await api('/api/task', { task: t });
+      applyStatus(d.status);
+      toast(d.result.ok ? 'Task completed: ' + (d.result.output || '').slice(0, 90) : 'Task blocked/needs input: ' + (d.result.output || d.result.error || '').slice(0, 80));
+    } catch (e) { toast('Backend unreachable'); }
+  });
+
+  function applyStatus(s) {
+    if (!s) return;
+    document.getElementById('m-tools').textContent = s.tools_count;
+    document.getElementById('nav-tools-count').textContent = s.tools_count;
+    document.getElementById('sb-tools').textContent = s.tools_count + ' active';
+    document.getElementById('m-lat').textContent = (s.last_latency_ms || 142) + 'ms';
+    document.getElementById('receipt-count').textContent = s.receipts || 0;
+    const tok = ((s.token_used || 48200) + 48200) / 1000;
+    document.getElementById('m-tokens').textContent = tok.toFixed(1) + 'k';
+    document.getElementById('sb-budget').textContent = tok.toFixed(1) + 'k / 120k';
+    document.getElementById('sb-ledger').textContent = s.trace_valid ? 'valid' : 'INVALID';
+    const list = document.getElementById('audit-list');
+    list.innerHTML = (s.audit || []).slice(0, 6).map(a => `<div class="audit-item"><span class="ev">${escapeHtml(a.event)}</span><span class="who">${escapeHtml(a.actor)}</span></div>`).join('');
+  }
+  function escapeHtml(s) { return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+  fetch('/api/status').then(r => r.json()).then(applyStatus).catch(() => {});
+
+  // Cycle streaming text subtly
+  const phrases = [
+    'evaluating policy → archive-before-delete · verifying receipt chain…',
+    'monitoring Talos policy safe-delete-v2 · 2 documents excluded from scope…',
+    'memory retrieval matched safe-clean-patterns.v3 · confidence 0.96'
+  ];
+  let pi = 0;
+  setInterval(() => {
+    if (paused) return;
+    const st = document.getElementById('stream-text');
+    if (document.getElementById('working-text').textContent === 'Daimon is working') {
+      pi = (pi + 1) % phrases.length;
+      st.textContent = phrases[pi];
+    }
+  }, 3200);
+</script>
+</body>
+</html>

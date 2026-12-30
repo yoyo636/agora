@@ -1,0 +1,206 @@
+{
+  "capitalized": {
+    "name": "exp-cap",
+    "waves": [
+      {
+        "wave": 1,
+        "tasks": 1,
+        "solved": 1,
+        "forged": 1,
+        "capabilities": 11,
+        "capital": 3.0
+      },
+      {
+        "wave": 2,
+        "tasks": 2,
+        "solved": 2,
+        "forged": 1,
+        "capabilities": 12,
+        "capital": 10.0
+      },
+      {
+        "wave": 3,
+        "tasks": 3,
+        "solved": 3,
+        "forged": 2,
+        "capabilities": 14,
+        "capital": 23.0
+      },
+      {
+        "wave": 4,
+        "tasks": 3,
+        "solved": 3,
+        "forged": 2,
+        "capabilities": 16,
+        "capital": 44.0
+      },
+      {
+        "wave": 5,
+        "tasks": 4,
+        "solved": 4,
+        "forged": 1,
+        "capabilities": 17,
+        "capital": 70.0
+      }
+    ],
+    "capital": 70.0,
+    "capabilities": [
+      "csv.aggregate",
+      "data.hash",
+      "fs.delete",
+      "fs.edit",
+      "fs.exists",
+      "fs.list",
+      "fs.move",
+      "fs.read",
+      "fs.search",
+      "fs.write",
+      "git.run",
+      "json.query",
+      "log.errors",
+      "shell.run",
+      "text.normalize",
+      "text.reverse",
+      "text.wordcount"
+    ],
+    "skills": [
+      "auto_csv_aggregate",
+      "auto_data_hash",
+      "auto_json_query",
+      "auto_log_errors",
+      "auto_text_normalize",
+      "auto_text_reverse",
+      "auto_text_wordcount"
+    ]
+  },
+  "static": {
+    "name": "exp-static",
+    "waves": [
+      {
+        "wave": 1,
+        "tasks": 1,
+        "solved": 1,
+        "forged": 1,
+        "capabilities": 1,
+        "capital": 0
+      },
+      {
+        "wave": 2,
+        "tasks": 2,
+        "solved": 2,
+        "forged": 2,
+        "capabilities": 2,
+        "capital": 0
+      },
+      {
+        "wave": 3,
+        "tasks": 3,
+        "solved": 3,
+        "forged": 3,
+        "capabilities": 3,
+        "capital": 0
+      },
+      {
+        "wave": 4,
+        "tasks": 3,
+        "solved": 3,
+        "forged": 3,
+        "capabilities": 3,
+        "capital": 0
+      },
+      {
+        "wave": 5,
+        "tasks": 4,
+        "solved": 4,
+        "forged": 4,
+        "capabilities": 4,
+        "capital": 0
+      }
+    ],
+    "capital": 0,
+    "capabilities": [
+      "csv.aggregate",
+      "json.query",
+      "log.errors",
+      "text.reverse"
+    ],
+    "skills": []
+  },
+  "eval_capitalized": {
+    "solved": 8,
+    "total": 8,
+    "details": [
+      {
+        "task": "统计",
+        "ok": true
+      },
+      {
+        "task": "统计",
+        "ok": true
+      },
+      {
+        "task": "统计",
+        "ok": true
+      },
+      {
+        "task": "计算",
+        "ok": true
+      },
+      {
+        "task": "整理去重",
+        "ok": true
+      },
+      {
+        "task": "查询",
+        "ok": true
+      },
+      {
+        "task": "把",
+        "ok": true
+      },
+      {
+        "task": "提取",
+        "ok": true
+      }
+    ]
+  },
+  "eval_static": {
+    "solved": 5,
+    "total": 8,
+    "details": [
+      {
+        "task": "统计",
+        "ok": true
+      },
+      {
+        "task": "统计",
+        "ok": true
+      },
+      {
+        "task": "统计",
+        "ok": false
+      },
+      {
+        "task": "计算",
+        "ok": false
+      },
+      {
+        "task": "整理去重",
+        "ok": false
+      },
+      {
+        "task": "查询",
+        "ok": true
+      },
+      {
+        "task": "把",
+        "ok": true
+      },
+      {
+        "task": "提取",
+        "ok": true
+      }
+    ]
+  },
+  "pass": true
+}

@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.agora/
+sandbox/ws_*/
+.DS_Store
+
+.venv/

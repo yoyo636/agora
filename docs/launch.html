@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agora · 点金</title>
+<style>
+  :root {
+    --bg: #080808;
+    --ink: #121110;
+    --paper: #F7F5F0;
+    --white: #FFFFFF;
+    --muted: #7A766E;
+    --gold: #C29B45;
+    --gold-soft: rgba(194, 155, 69, 0.16);
+    --line: rgba(18, 17, 16, 0.09);
+    --sans: "PingFang SC", "Helvetica Neue", -apple-system, BlinkMacSystemFont, sans-serif;
+    --serif: "Songti SC", "STSong", "Noto Serif SC", serif;
+    --latin: "Cinzel", "Optima", "Times New Roman", serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--ink);
+    font-family: var(--sans); -webkit-font-smoothing: antialiased;
+    overflow-x: hidden; letter-spacing: 0.01em;
+  }
+
+  /* ============ INTRO GATE ============ */
+  #gate { position: fixed; inset: 0; z-index: 100; pointer-events: none; display: flex; }
+  .panel-door {
+    width: 50%; height: 100%; background: #070707; position: relative;
+    transition: transform 1.3s cubic-bezier(0.76, 0, 0.24, 1);
+  }
+  .panel-door.left { border-right: 1px solid rgba(194,155,69,0.25); }
+  .panel-door.right { border-left: 1px solid rgba(194,155,69,0.25); }
+  #gate.open .panel-door.left { transform: translateX(-100%); }
+  #gate.open .panel-door.right { transform: translateX(100%); }
+  #intro-text {
+    position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 101;
+    color: #F7F5F0; font-family: var(--serif); font-size: 24px; letter-spacing: 0.35em;
+    transition: opacity 0.5s ease; text-indent: 0.35em; white-space: nowrap;
+  }
+  #intro-text span { font-family: var(--latin); font-size: 14px; letter-spacing: 0.25em; color: var(--gold); display: block; text-align: center; margin-bottom: 14px; font-size: 11px; }
+  #gate.open ~ #intro-text { opacity: 0; }
+  #skip-intro {
+    position: fixed; top: 28px; right: 32px; z-index: 102;
+    background: rgba(255,255,255,0.04); color: rgba(247,245,240,0.72);
+    border: 1px solid rgba(247,245,240,0.2); border-radius: 999px; padding: 8px 18px;
+    font-size: 12px; letter-spacing: 0.1em; cursor: pointer; transition: all .3s;
+  }
+  #skip-intro:hover { background: rgba(255,255,255,0.1); color: #fff; }
+
+  /* ============ NAV ============ */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 26px 48px; color: #F7F5F0; transition: all .45s ease;
+  }
+  nav.light { background: rgba(247,245,240,0.88); color: var(--ink); backdrop-filter: blur(20px); padding: 16px 48px; border-bottom: 1px solid var(--line); }
+  .brand { font-family: var(--latin); font-size: 19px; letter-spacing: 0.26em; font-weight: 600; text-decoration: none; color: inherit; display: flex; align-items: center; gap: 14px; }
+  .brand em { font-family: var(--serif); font-style: normal; font-size: 12px; letter-spacing: 0.22em; font-weight: 400; opacity: .5; }
+  .nav-links { display: flex; gap: 34px; font-size: 12px; letter-spacing: 0.16em; }
+  .nav-links a { color: inherit; text-decoration: none; opacity: .55; transition: opacity .2s; }
+  .nav-links a:hover { opacity: 1; }
+  .nav-btn {
+    background: transparent; color: inherit; border: 1px solid currentColor; border-radius: 999px;
+    padding: 8px 18px; font-size: 12px; letter-spacing: 0.14em; cursor: pointer; opacity: .8; transition: all .25s;
+  }
+  nav.light .nav-btn { background: var(--ink); color: var(--paper); border-color: var(--ink); opacity: 1; }
+
+  /* ============ HERO ============ */
+  .hero {
+    position: relative; min-height: 100vh; background: var(--bg); color: var(--paper);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+    overflow: hidden; padding: 120px 24px 80px;
+  }
+  #hero-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+  .hero-inner { position: relative; z-index: 3; max-width: 820px; width: 100%; display: flex; flex-direction: column; align-items: center; }
+  .kicker { font-family: var(--latin); font-size: 11px; letter-spacing: 0.42em; color: var(--gold); margin-bottom: 28px; text-transform: uppercase; }
+  .hero h1 {
+    font-family: var(--serif); font-weight: 400; font-size: clamp(30px, 3.6vw, 50px);
+    line-height: 1.5; letter-spacing: 0.1em; color: #F2EFE9;
+  }
+  .hero-sub {
+    margin-top: 22px; font-size: 13px; color: rgba(247,245,240,0.46); letter-spacing: 0.14em; line-height: 1.9;
+  }
+  .hero-sub b { color: rgba(194,155,69,0.92); font-weight: 500; }
+
+  .ask {
+    margin-top: 44px; width: min(620px, 100%); display: flex; align-items: center;
+    background: rgba(22,21,20,0.72); border: 1px solid rgba(247,245,240,0.14);
+    border-radius: 999px; padding: 6px 6px 6px 24px; backdrop-filter: blur(16px);
+    transition: border-color .3s, background .3s, box-shadow .3s;
+  }
+  .ask:focus-within { border-color: rgba(194,155,69,0.6); background: rgba(26,24,22,0.9); box-shadow: 0 0 0 4px rgba(194,155,69,0.07); }
+  .ask input {
+    flex: 1; min-width: 0; background: none; border: none; outline: none;
+    color: #F7F5F0; font-size: 14px; font-family: var(--sans); letter-spacing: 0.03em;
+  }
+  .ask input::placeholder { color: rgba(247,245,240,0.36); }
+  .ask button {
+    background: #F7F5F0; color: var(--ink); border: none; border-radius: 999px;
+    padding: 11px 24px; font-size: 13px; letter-spacing: 0.12em; cursor: pointer; transition: all .25s; white-space: nowrap;
+  }
+  .ask button:hover { background: #E6C977; }
+  .ask button:disabled { opacity: .55; cursor: progress; }
+
+  .presets { margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .preset {
+    font-size: 12px; color: rgba(247,245,240,0.45); background: transparent;
+    border: 1px solid rgba(247,245,240,0.12); border-radius: 999px; padding: 6px 14px; cursor: pointer; transition: all .25s;
+  }
+  .preset:hover { color: #E6C977; border-color: rgba(194,155,69,0.5); }
+
+  #run-panel { width: min(660px, 100%); margin-top: 22px; text-align: left; display: none; }
+  #run-panel.show { display: block; animation: fadeUp .6s cubic-bezier(.16,1,.3,1) both; }
+  .run-box {
+    background: rgba(20,19,18,0.88); border: 1px solid rgba(247,245,240,0.1); border-radius: 18px; padding: 20px 24px; backdrop-filter: blur(20px);
+  }
+  .run-top { display: flex; justify-content: space-between; font-size: 11px; letter-spacing: .14em; color: rgba(247,245,240,.42); margin-bottom: 12px; }
+  .run-step { display: flex; gap: 14px; padding: 8px 0; border-top: 1px solid rgba(255,255,255,.05); font-size: 13px; color: rgba(247,245,240,.82); line-height: 1.65; animation: fadeUp .35s both; }
+  .run-step .s-tag { flex-shrink: 0; font-size: 11px; letter-spacing: .08em; color: var(--gold); min-width: 34px; padding-top: 1px; }
+  .run-step .s-tag.ok { color: #7FC4B8; }
+  .run-step .s-tag.err { color: #E87A5A; }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+  .hero-inner > .anim { opacity: 0; animation: fadeUp 1s cubic-bezier(.16,1,.3,1) forwards; }
+  .hero-inner > .anim.d1 { animation-delay: .15s; }
+  .hero-inner > .anim.d2 { animation-delay: .28s; }
+  .hero-inner > .anim.d3 { animation-delay: .42s; }
+  .hero-inner > .anim.d4 { animation-delay: .56s; }
+  .hero-inner > .anim.d5 { animation-delay: .68s; }
+
+  /* ============ PAPER BODY ============ */
+  .paper { background: var(--paper); padding-top: 120px; }
+  .container { max-width: 1080px; margin: 0 auto; padding: 0 32px; }
+
+  .reveal { opacity: 0; transform: translateY(30px); transition: opacity 1s cubic-bezier(.16,1,.3,1), transform 1s cubic-bezier(.16,1,.3,1); }
+  .reveal.in { opacity: 1; transform: none; }
+
+  .eyebrow { font-family: var(--latin); font-size: 11px; letter-spacing: .34em; color: var(--gold); margin-bottom: 18px; }
+  .h2 { font-family: var(--serif); font-size: clamp(26px, 3vw, 38px); font-weight: 400; letter-spacing: 0.08em; line-height: 1.5; }
+  .lead { margin-top: 18px; font-size: 15px; color: #676259; line-height: 1.95; max-width: 620px; }
+
+  /* MiniMax M4-style rounded hero card with fluid molten gold */
+  .molten-card {
+    position: relative; margin-top: 48px; border-radius: 28px; overflow: hidden;
+    background: #C84B31; height: 480px; display: flex; align-items: center; justify-content: center;
+  }
+  #molten-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .molten-shade { position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(0,0,0,0.05) 30%, rgba(30,8,4,0.38) 100%); pointer-events: none; }
+  .molten-content { position: relative; z-index: 2; text-align: center; color: #FFF9F0; padding: 24px; }
+  .molten-word { font-family: var(--serif); font-size: clamp(42px, 5.5vw, 72px); letter-spacing: .32em; text-indent: .32em; font-weight: 400; }
+  .molten-sub { font-family: var(--latin); font-size: 11px; letter-spacing: .38em; color: rgba(255,249,240,0.85); margin-top: 14px; }
+  .molten-desc { font-family: var(--serif); font-size: 16px; letter-spacing: .12em; margin-top: 26px; color: rgba(255,249,240,.95); }
+  .molten-actions { margin-top: 32px; display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  .m-btn-w { background: #FFF9F0; color: var(--ink); border: none; border-radius: 999px; padding: 13px 30px; font-size: 13px; letter-spacing: .14em; cursor: pointer; transition: all .25s; }
+  .m-btn-w:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(0,0,0,.2); }
+  .m-btn-o { background: rgba(20,10,5,0.18); color: #FFF9F0; border: 1px solid rgba(255,249,240,0.65); backdrop-filter: blur(8px); border-radius: 999px; padding: 13px 30px; font-size: 13px; letter-spacing: .14em; cursor: pointer; transition: all .25s; }
+  .m-btn-o:hover { background: rgba(255,255,255,0.16); }
+
+  /* Numbers strip: M4-like serif metrics */
+  .metrics {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 28px;
+    background: var(--white); border-radius: 24px; padding: 40px 36px; border: 1px solid var(--line);
+  }
+  .metric .num { font-family: var(--serif); font-size: 48px; color: var(--ink); font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .metric .num span { font-size: 20px; color: var(--gold); margin-left: 4px; }
+  .metric .lbl { margin-top: 12px; font-size: 13px; color: var(--muted); letter-spacing: .1em; }
+
+  /* Six stages: clean editorial layout */
+  .stages { margin-top: 120px; display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 80px; align-items: start; }
+  .stages-left { position: sticky; top: 110px; }
+  .stage-row { padding: 32px 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: 54px 1fr; gap: 18px; }
+  .stage-row:last-child { border-bottom: 1px solid var(--line); }
+  .stage-no { font-family: var(--latin); font-size: 22px; color: var(--gold); padding-top: 3px; }
+  .stage-row h3 { font-family: var(--serif); font-weight: 400; font-size: 22px; letter-spacing: .1em; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .stage-row h3 small { font-family: var(--latin); font-size: 10px; letter-spacing: .2em; color: var(--muted); }
+  .stage-row p { margin-top: 10px; font-size: 14px; color: #635E56; line-height: 1.9; }
+
+  /* Live Treasury & Bema */
+  .live-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 44px; }
+  .white-card { background: var(--white); border-radius: 24px; border: 1px solid var(--line); padding: 32px; }
+  .white-card h3 { font-family: var(--serif); font-weight: 400; font-size: 22px; letter-spacing: .1em; }
+  .white-card .cap-sub { font-size: 11px; font-family: var(--latin); letter-spacing: .2em; color: var(--muted); margin-top: 6px; margin-bottom: 24px; }
+  .pill-skill { display: inline-flex; align-items: center; gap: 8px; background: #F7F3E8; border: 1px solid rgba(194,155,69,.28); border-radius: 999px; padding: 7px 14px; font-size: 12px; margin: 0 8px 8px 0; color: #6D5420; }
+  .bema-row { border-top: 1px solid var(--line); padding: 13px 0; font-size: 13px; line-height: 1.7; }
+  .bema-row b { font-weight: 500; display: block; }
+  .bema-row span { color: var(--muted); font-size: 12px; }
+
+  .dark-out { background: #080808; color: var(--paper); padding: 130px 32px 70px; text-align: center; margin-top: 120px; }
+  .dark-out h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(26px,3vw,38px); letter-spacing: .12em; }
+  .dark-out p { margin-top: 18px; font-size: 12px; letter-spacing: .24em; color: rgba(247,245,240,.36); font-family: var(--latin); }
+
+  .toast { position: fixed; bottom: 28px; left: 50%; transform: translate(-50%, 80px); background: #181614; color: var(--paper); border: 1px solid rgba(194,155,69,.4); border-radius: 999px; padding: 11px 24px; font-size: 13px; letter-spacing: .08em; transition: transform .35s cubic-bezier(.16,1,.3,1); z-index: 200; }
+  .toast.show { transform: translate(-50%, 0); }
+
+  @media (max-width: 820px) {
+    nav { padding: 20px 24px; }
+    .nav-links { display: none; }
+    .stages, .live-grid, .metrics { grid-template-columns: 1fr; }
+    .stages-left { position: static; }
+    .molten-card { height: 380px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="gate">
+  <div class="panel-door left"></div>
+  <div class="panel-door right"></div>
+</div>
+<div id="intro-text"><span>ΧΡΥΣΟΠΟΙΙΑ</span>点金</div>
+<button id="skip-intro">略过开场</button>
+
+<nav id="nav">
+  <a class="brand" href="#top">AGORA <em>阿戈拉</em></a>
+  <div class="nav-links">
+    <a href="#forge">锻炉</a>
+    <a href="#treasury">宝库</a>
+    <a href="#polis">城邦</a>
+  </div>
+  <button class="nav-btn" id="nav-cycle">点金</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="top">
+  <canvas id="hero-canvas"></canvas>
+  <div class="hero-inner">
+    <div class="kicker anim d1">Agora · Chrysopoeia</div>
+    <h1 class="anim d2">把每一次摩擦，炼成不朽的技艺。</h1>
+    <p class="hero-sub anim d3">十门随身之器 · 试金石与共试把关 · <b>点金多轮，代蒙自成</b></p>
+
+    <form class="ask anim d4" id="ask-form">
+      <input id="task-input" placeholder="吩咐你的代蒙一件事…" autocomplete="off">
+      <button type="submit" id="task-submit">去办</button>
+    </form>
+    <div class="presets anim d5">
+      <button type="button" class="preset" data-task="统计 /Users/wuyuanduo/Projects/agora/demo/sales.csv 各地区销售额">统计销售数据</button>
+      <button type="button" class="preset" data-task="统计 /Users/wuyuanduo/Projects/agora/demo/orders.log 日志里的 ERROR">分析日志错误</button>
+      <button type="button" class="preset" data-task="读取 /Users/wuyuanduo/Projects/agora/demo/sales.csv">读取数据表</button>
+    </div>
+
+    <div id="run-panel">
+      <div class="run-box">
+        <div class="run-top"><span>代蒙巡行录 · PERIPLOUS</span><span id="run-status">巡行中</span></div>
+        <div id="run-steps"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="paper">
+  <div class="container">
+
+    <!-- FORGE -->
+    <section id="forge">
+      <div class="reveal">
+        <div class="eyebrow">01 · Hephaisteion</div>
+        <h2 class="h2">上限，不由出厂设定决定。</h2>
+        <p class="lead">普通 agent 只会用别人给它的工具。Agora 遇到陌生的领域，会现场铸一件新的器——先过试金石，再过共试，最后点金入库。</p>
+      </div>
+
+      <div class="molten-card reveal" id="molten-card">
+        <canvas id="molten-canvas"></canvas>
+        <div class="molten-shade"></div>
+        <div class="molten-content">
+          <div class="molten-word">点金</div>
+          <div class="molten-sub">CHRYSOPOEIA · CAPITALIZATION</div>
+          <div class="molten-desc">把贱金属般的琐碎摩擦，炼成黄金般的永久技艺。</div>
+          <div class="molten-actions">
+            <button class="m-btn-w" id="forge-cycle-btn">开炉点金一次</button>
+            <button class="m-btn-o" id="grant-btn">允许执行命令</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="metrics reveal">
+        <div class="metric">
+          <div class="num"><span id="capital-num" style="font-size:inherit;color:inherit;margin:0;">0.00</span></div>
+          <div class="lbl">金量 · 复用 × 已验证成功率</div>
+        </div>
+        <div class="metric">
+          <div class="num" id="skill-count-num">0</div>
+          <div class="lbl">已入库技艺 · Techne</div>
+        </div>
+        <div class="metric">
+          <div class="num" id="round-num">0<span>纪</span></div>
+          <div class="lbl">点金轮次 · Chrysopoeia</div>
+        </div>
+      </div>
+
+      <div class="stages">
+        <div class="stages-left reveal">
+          <div class="eyebrow">六幕点金</div>
+          <h2 class="h2">从一块矿渣，<br>到一项技艺。</h2>
+          <p class="lead">每一步都有名字，每一步都能被第三方验证。新器若伤及旧艺，立刻回滚——变强不能以丢失本事为代价。</p>
+        </div>
+        <div class="reveal">
+          <div class="stage-row">
+            <div class="stage-no">Ⅰ</div>
+            <div><h3>采矿 <small>HARVEST</small></h3><p>把任务中遇到的报错、缺失的能力和未竟之事收进不可篡改的事件账本，作为矿料。</p></div>
+          </div>
+          <div class="stage-row">
+            <div class="stage-no">Ⅱ</div>
+            <div><h3>辨矿 <small>DISTILL</small></h3><p>聚类分析这些缺口，剔除已经有工具的，挑出最频繁、最影响执行的领域能力。</p></div>
+          </div>
+          <div class="stage-row">
+            <div class="stage-no">Ⅲ</div>
+            <div><h3>熔铸 <small>FORGE</small></h3><p>在锻炉里造出新工具：内置十三门领域模板，或接真实模型现场写出 Python 脚本。</p></div>
+          </div>
+          <div class="stage-row">
+            <div class="stage-no">Ⅳ</div>
+            <div><h3>试金石 <small>BASANOS</small></h3><p>在隔离沙箱中跑示例参数自测。跑不通、报错或返回错误的，直接丢弃，不进入生产。</p></div>
+          </div>
+          <div class="stage-row">
+            <div class="stage-no">Ⅴ</div>
+            <div><h3>共试 <small>DOKIMASIA</small></h3><p>跑通全量回归集——这门新技艺若让任何一门旧本事退步，立即拒用或回滚。</p></div>
+          </div>
+          <div class="stage-row">
+            <div class="stage-no">Ⅵ</div>
+            <div><h3>点金 <small>PROMOTE</small></h3><p>晋升为版本化、可回滚的技艺，记入宝库资本账本，并挂上城邦商埠供他人安装复用。</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TREASURY -->
+    <section id="treasury" style="margin-top:120px;">
+      <div class="reveal">
+        <div class="eyebrow">02 · Thesauros & Bema</div>
+        <h2 class="h2">自己做主的归宝库，须你拍板的归议事台。</h2>
+      </div>
+      <div class="live-grid reveal">
+        <div class="white-card">
+          <h3>宝库 · 技艺</h3>
+          <div class="cap-sub">CAPITAL BOOK · 随复用增值</div>
+          <div id="skills-wrap"><div style="color:var(--muted);font-size:13px;">尚未有点金入库的技艺。在上方派代蒙做事后，点「开炉点金一次」。</div></div>
+        </div>
+        <div class="white-card">
+          <h3>议事台 · 待决</h3>
+          <div class="cap-sub">BEMA · 最多三件，不为琐事扰君</div>
+          <div id="bema-wrap"><div style="color:var(--muted);font-size:13px;">议事台清静。代蒙遇到无权执行的动作时会在此呈报。</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- POLIS -->
+    <section id="polis" style="margin-top:120px;" class="reveal">
+      <div class="eyebrow">03 · Polis</div>
+      <h2 class="h2">无数代蒙共处一城，便是城邦。</h2>
+      <p class="lead">一项技艺连同验证它的考题一起发布到商埠，其他代蒙装上即用；装上之前先在本地考一遍，考不过的器物不得入城。能力在交换中增值，荣耀归于真正做出东西的人。</p>
+    </section>
+
+  </div>
+
+  <div class="dark-out">
+    <h2>以器为手，以金为业，以城邦为终局。</h2>
+    <p>AGORA · CHRYSOPOEIA</p>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  // ---------- Intro ----------
+  const gate = document.getElementById('gate');
+  const skip = document.getElementById('skip-intro');
+  let done = false;
+  function openGate() {
+    if (done) return;
+    done = true;
+    gate.classList.add('open');
+    setTimeout(() => { gate.style.display = 'none'; skip.style.display = 'none'; }, 1350);
+  }
+  skip.addEventListener('click', openGate);
+  const params = new URLSearchParams(location.search);
+  if (params.get('intro') === '0') { gate.style.display = 'none'; skip.style.display = 'none'; done = true; }
+  else setTimeout(openGate, 1450);
+
+  // ---------- HERO CANVAS: eclipse crescent + fine drifting dust (no noisy typography) ----------
+  const hc = document.getElementById('hero-canvas');
+  const hctx = hc.getContext('2d');
+  let dust = [];
+  function resizeHero() {
+    const dpr = window.devicePixelRatio || 1;
+    hc.width = hc.offsetWidth * dpr;
+    hc.height = hc.offsetHeight * dpr;
+    dust = Array.from({ length: 70 }, () => ({
+      x: Math.random() * hc.width, y: Math.random() * hc.height,
+      r: Math.random() * 1.1 + 0.3, a: Math.random() * 0.35 + 0.08, p: Math.random() * 6.28
+    }));
+  }
+  resizeHero();
+  window.addEventListener('resize', resizeHero);
+
+  const hero = document.querySelector('.hero');
+  let t0 = performance.now();
+  function drawHero(now) {
+    const t = (now - t0) / 1000;
+    const w = hc.width, h = hc.height;
+    hctx.clearRect(0, 0, w, h);
+
+    // Faint eclipse halo centered high, very restrained
+    const cx = w / 2, cy = h * 0.36, R = Math.min(w, h) * 0.27;
+    const grad = hctx.createRadialGradient(cx, cy + R * 0.82, R * 0.2, cx, cy, R * 1.35);
+    grad.addColorStop(0, 'rgba(194,155,69,0.075)');
+    grad.addColorStop(0.45, 'rgba(194,155,69,0.03)');
+    grad.addColorStop(1, 'rgba(194,155,69,0)');
+    hctx.fillStyle = grad;
+    hctx.beginPath(); hctx.arc(cx, cy, R * 1.35, 0, Math.PI * 2); hctx.fill();
+
+    // Single thin crescent arc (lunar corona) - hairline, not a ring
+    hctx.save();
+    hctx.translate(cx, cy);
+    hctx.rotate(Math.sin(t * 0.25) * 0.08 - 0.3);
+    const arcGrad = hctx.createLinearGradient(-R, 0, R, R);
+    arcGrad.addColorStop(0, 'rgba(247,245,240,0)');
+    arcGrad.addColorStop(0.35, 'rgba(247,245,240,0.55)');
+    arcGrad.addColorStop(0.55, 'rgba(230,201,119,0.85)');
+    arcGrad.addColorStop(0.85, 'rgba(247,245,240,0.12)');
+    arcGrad.addColorStop(1, 'rgba(247,245,240,0)');
+    hctx.strokeStyle = arcGrad;
+    hctx.lineWidth = Math.max(1, 1.6 * (window.devicePixelRatio || 1));
+    hctx.beginPath();
+    hctx.arc(0, 0, R, Math.PI * 0.05, Math.PI * 0.92);
+    hctx.stroke();
+    hctx.restore();
+
+    // Slow warm dust
+    for (const d of dust) {
+      const a = d.a * (0.5 + 0.5 * Math.sin(t * 0.7 + d.p));
+      hctx.fillStyle = `rgba(247,245,240,${a.toFixed(3)})`;
+      hctx.beginPath(); hctx.arc(d.x + Math.sin(t * 0.15 + d.p) * 10, d.y, d.r, 0, Math.PI * 2); hctx.fill();
+    }
+    requestAnimationFrame(drawHero);
+  }
+  requestAnimationFrame(drawHero);
+
+  // ---------- MOLTEN GOLD CANVAS (metaball liquid metal, MiniMax M4 red/gold mood) ----------
+  const mc = document.getElementById('molten-canvas');
+  const mctx = mc.getContext('2d');
+  // Low-res offscreen for smooth blurred liquid + gradient shading
+  const off = document.createElement('canvas');
+  const octx = off.getContext('2d');
+  const BLOBS = [
+    { bx: 0.25, by: 0.4, r: 0.36, sx: 0.22, sy: 0.17, f1: 0.6, f2: 0.8, col: [255, 178, 60] },
+    { bx: 0.58, by: 0.45, r: 0.4, sx: 0.2, sy: 0.22, f1: 0.7, f2: 0.5, col: [255, 214, 110] },
+    { bx: 0.76, by: 0.35, r: 0.32, sx: 0.18, sy: 0.2, f1: 0.5, f2: 0.9, col: [235, 72, 48] },
+    { bx: 0.42, by: 0.72, r: 0.34, sx: 0.24, sy: 0.14, f1: 0.8, f2: 0.6, col: [255, 128, 46] },
+    { bx: 0.15, by: 0.78, r: 0.28, sx: 0.16, sy: 0.18, f1: 0.55, f2: 0.75, col: [186, 44, 58] },
+    { bx: 0.68, by: 0.8, r: 0.26, sx: 0.22, sy: 0.15, f1: 0.65, f2: 0.45, col: [255, 190, 74] },
+  ];
+
+  function drawMolten(now) {
+    const t = now / 1000;
+    const cw = mc.offsetWidth, ch = mc.offsetHeight;
+    const scale = 0.12;
+    const sw = Math.max(64, Math.floor(cw * scale)), sh = Math.max(48, Math.floor(ch * scale));
+    if (off.width !== sw || off.height !== sh) { off.width = sw; off.height = sh; }
+
+    // Base coral/red field like MiniMax M4 header
+    const bg = octx.createLinearGradient(0, 0, sw, sh);
+    bg.addColorStop(0, '#D94A38');
+    bg.addColorStop(0.5, '#E85D3D');
+    bg.addColorStop(1, '#B6322C');
+    octx.fillStyle = bg;
+    octx.fillRect(0, 0, sw, sh);
+
+    // Additive molten gold blobs
+    for (const b of BLOBS) {
+      const x = (b.bx + Math.sin(t * b.f1 + b.by * 5) * b.sx) * sw;
+      const y = (b.by + Math.cos(t * b.f2 + b.bx * 5) * b.sy) * sh;
+      const r = b.r * sw * (0.9 + 0.12 * Math.sin(t * 0.7 + b.sx * 20));
+      const g = octx.createRadialGradient(x, y, 0, x, y, r);
+      const [cr, cg, cb] = b.col;
+      g.addColorStop(0, `rgba(${cr},${cg},${cb},0.95)`);
+      g.addColorStop(0.38, `rgba(${cr},${cg},${cb},0.62)`);
+      g.addColorStop(0.72, `rgba(${Math.floor(cr*0.8)},${Math.floor(cg*0.5)},${Math.floor(cb*0.6)},0.22)`);
+      g.addColorStop(1, 'rgba(180,50,30,0)');
+      octx.globalCompositeOperation = 'screen';
+      octx.fillStyle = g;
+      octx.beginPath(); octx.arc(x, y, r, 0, Math.PI * 2); octx.fill();
+    }
+    octx.globalCompositeOperation = 'source-over';
+
+    // Deep burgundy shadow folds for sculptural depth
+    for (let i = 0; i < 2; i++) {
+      const x = (0.35 + 0.3 * Math.sin(t * 0.33 + i * 3)) * sw;
+      const y = (0.55 + 0.2 * Math.cos(t * 0.28 + i * 2)) * sh;
+      const g2 = octx.createRadialGradient(x, y, 0, x, y, sw * 0.22);
+      g2.addColorStop(0, 'rgba(70, 12, 34, 0.55)');
+      g2.addColorStop(1, 'rgba(70, 12, 34, 0)');
+      octx.globalCompositeOperation = 'multiply';
+      octx.fillStyle = g2;
+      octx.beginPath(); octx.arc(x, y, sw * 0.22, 0, Math.PI * 2); octx.fill();
+    }
+    octx.globalCompositeOperation = 'source-over';
+
+    mctx.clearRect(0, 0, mc.width, mc.height);
+    mctx.imageSmoothingEnabled = true;
+    mctx.imageSmoothingQuality = 'high';
+    mctx.drawImage(off, 0, 0, mc.width, mc.height);
+
+    requestAnimationFrame(drawMolten);
+  }
+  function resizeMolten() {
+    const dpr = window.devicePixelRatio || 1;
+    mc.width = mc.offsetWidth * dpr;
+    mc.height = mc.offsetHeight * dpr;
+  }
+  resizeMolten();
+  window.addEventListener('resize', resizeMolten);
+  requestAnimationFrame(drawMolten);
+
+  // ---------- Scroll nav + reveal ----------
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('light', window.scrollY > window.innerHeight * 0.8);
+  });
+  const io = new IntersectionObserver(es => {
+    es.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  // ---------- Live backend ----------
+  const toastEl = document.getElementById('toast');
+  let toastTimer = null;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 4000);
+  }
+  async function api(path, payload) {
+    const opts = payload === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) };
+    return (await fetch(path, opts)).json();
+  }
+  const shortNames = { 'csv.aggregate': '析表', 'log.errors': '辨错', 'text.wordcount': '衡字', 'data.hash': '钤纹', 'json.query': '探简', 'text.extract': '拈字', 'text.normalize': '齐简', 'text.reverse': '回文' };
+
+  async function refresh() {
+    try {
+      const s = await api('/api/status');
+      document.getElementById('capital-num').textContent = Number(s.capital || 0).toFixed(2);
+      document.getElementById('skill-count-num').textContent = Object.keys(s.skills || {}).length;
+      document.getElementById('round-num').innerHTML = `${s.rounds || 0}<span>纪</span>`;
+      const skills = Object.entries(s.skills || {});
+      document.getElementById('skills-wrap').innerHTML = skills.length
+        ? skills.map(([k, v]) => `<span class="pill-skill">${shortNames[k.replace(/^auto_/, '')] || k.replace(/^auto_/, '')} · v${v}</span>`).join('')
+        : '<div style="color:var(--muted);font-size:13px;">尚未有点金入库的技艺。在上方派代蒙做事后，点「开炉点金一次」。</div>';
+      const brief = s.brief || [];
+      document.getElementById('bema-wrap').innerHTML = brief.length
+        ? brief.map(b => `<div class="bema-row"><b>${escapeHtml(b.title)}</b><span>${escapeHtml(b.why || '')}</span></div>`).join('')
+        : '<div style="color:var(--muted);font-size:13px;">议事台清静。代蒙遇到无权执行的动作时会在此呈报。</div>';
+      const btn = document.getElementById('grant-btn');
+      btn.textContent = s.destructive ? '收回赤铜大权' : '允许执行命令';
+    } catch (e) {}
+  }
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+  const input = document.getElementById('task-input');
+  const submitBtn = document.getElementById('task-submit');
+  async function runTask(text) {
+    if (!text || !text.trim()) return;
+    const panel = document.getElementById('run-panel');
+    const box = document.getElementById('run-steps');
+    const status = document.getElementById('run-status');
+    panel.classList.add('show');
+    box.innerHTML = '';
+    status.textContent = '代蒙巡行中';
+    submitBtn.disabled = true;
+    try {
+      const r = await api('/api/run', { task: text });
+      for (const s of (r.steps || [])) {
+        await sleep(280);
+        const d = document.createElement('div');
+        d.className = 'run-step';
+        const tag = s.purpose === 'observe' ? '巡看' : '执事';
+        d.innerHTML = `<span class="s-tag">${tag}</span><span>${escapeHtml(s.capability || s.tool)} — ${escapeHtml((s.output || '').slice(0, 90))}${s.verified ? ' <b style="color:#7FC4B8;font-weight:400;">✓ 校秤</b>' : ''}</span>`;
+        box.appendChild(d);
+      }
+      await sleep(200);
+      const f = document.createElement('div');
+      f.className = 'run-step';
+      f.innerHTML = `<span class="s-tag ${r.ok ? 'ok' : 'err'}">${r.ok ? '已毕' : '候君'}</span><span>${escapeHtml(r.ok ? (r.output || '已完成') : (r.output || r.error || '未完成'))}</span>`;
+      box.appendChild(f);
+      status.textContent = r.ok ? '校秤无误 · 已办妥' : '候君裁决';
+      refresh();
+    } catch (e) {
+      status.textContent = '后端未连接';
+    } finally {
+      submitBtn.disabled = false;
+    }
+  }
+
+  document.getElementById('ask-form').addEventListener('submit', e => { e.preventDefault(); runTask(input.value); });
+  document.querySelectorAll('.preset').forEach(b => b.addEventListener('click', () => { input.value = b.dataset.task; runTask(b.dataset.task); }));
+
+  async function doCycle() {
+    try {
+      const r = await api('/api/cycle', {});
+      toast(r.action === 'promoted' ? '点金成器 · ' + (r.detail.skill || '') + ' 已入宝库' : '本轮无新矿可点金（先派代蒙做件新事）');
+      refresh();
+    } catch (e) { toast('后端未连接'); }
+  }
+  document.getElementById('forge-cycle-btn').addEventListener('click', doCycle);
+  document.getElementById('nav-cycle').addEventListener('click', () => { document.getElementById('forge').scrollIntoView({ behavior: 'smooth' }); doCycle(); });
+
+  document.getElementById('grant-btn').addEventListener('click', async () => {
+    const cur = document.getElementById('grant-btn').textContent.includes('收回');
+    await api('/api/grant', { destructive: !cur });
+    refresh();
+  });
+
+  refresh();
+})();
+</script>
+</body>
+</html>
