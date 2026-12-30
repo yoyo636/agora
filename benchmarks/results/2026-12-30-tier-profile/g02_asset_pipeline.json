@@ -1,0 +1,111 @@
+{
+  "agora": {
+    "arm": "agora",
+    "usage_sum": {
+      "input_tokens": 46109,
+      "output_tokens": 2537,
+      "cache_read_input_tokens": 19456
+    },
+    "usage_turns": 11,
+    "wall_s": 62.0,
+    "timed_out": false,
+    "iterations": 11,
+    "compactions": 0,
+    "reason": "model finished",
+    "ok_flag": true,
+    "retries": 0,
+    "tools": {
+      "Bash": 4,
+      "Write": 3,
+      "MultiEdit": 2,
+      "Read": 1,
+      "GodotCheck": 1
+    },
+    "n_tool_calls": 11,
+    "oracle": {
+      "ok": true,
+      "returncode": 0,
+      "timed_out": false,
+      "seconds": 5.1,
+      "detail": {
+        "collider_box_size": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "collider_node": true,
+        "collider_position": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "collider_shapes": 1,
+        "crate_mesh_aabb_size": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "crate_meshes": 1,
+        "crate_node": true,
+        "root_node": "Level"
+      }
+    },
+    "task": "g02_asset_pipeline"
+  },
+  "claude": {
+    "arm": "claude",
+    "wall_s": 230.8,
+    "timed_out": false,
+    "is_error": false,
+    "subtype": "success",
+    "num_turns": 13,
+    "duration_api_ms": 79722,
+    "usage": {
+      "input_tokens": 247915,
+      "output_tokens": 4109,
+      "cache_read_input_tokens": 0
+    },
+    "context_window": 200000,
+    "reported_max_output": 32000,
+    "tools": {
+      "Bash": 7,
+      "Write": 2,
+      "Read": 1,
+      "TaskOutput": 1,
+      "TaskStop": 1
+    },
+    "n_tool_calls": 12,
+    "n_tool_results": 12,
+    "stderr_tail": "",
+    "oracle": {
+      "ok": true,
+      "returncode": 0,
+      "timed_out": false,
+      "seconds": 5.41,
+      "detail": {
+        "collider_box_size": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "collider_node": true,
+        "collider_position": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "collider_shapes": 1,
+        "crate_mesh_aabb_size": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "crate_meshes": 1,
+        "crate_node": true,
+        "root_node": "Level"
+      }
+    },
+    "task": "g02_asset_pipeline"
+  },
+  "run_label": "after model-tier profiles (pre-hotfix: contains ToolLoad by_name and blender playbook rule 4 bugs)"
+}

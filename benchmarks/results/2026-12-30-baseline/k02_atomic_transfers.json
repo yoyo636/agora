@@ -1,0 +1,113 @@
+{
+  "agora": {
+    "arm": "agora",
+    "wall_s": 423.3,
+    "timed_out": false,
+    "iterations": 60,
+    "compactions": 0,
+    "reason": "iteration",
+    "retries": 0,
+    "tools": {
+      "Read": 3,
+      "Bash": 21,
+      "TodoWrite": 1,
+      "ProcessStart": 8,
+      "Write": 6,
+      "SqliteQuery": 14,
+      "ProcessLogs": 1,
+      "Edit": 3,
+      "ProcessStop": 7,
+      "HttpRequest": 35
+    },
+    "n_tool_calls": 99,
+    "oracle": {
+      "ok": true,
+      "returncode": 0,
+      "timed_out": false,
+      "seconds": 0.36,
+      "detail": {
+        "invalid_cases_ok": true,
+        "single": {
+          "status": 200,
+          "body": {
+            "from": 1,
+            "to": 2,
+            "amount": 100,
+            "from_balance": 800,
+            "to_balance": 200
+          }
+        },
+        "storm": {
+          "requests": 96,
+          "ok": 26,
+          "conflict": 70,
+          "other_statuses": []
+        },
+        "final_balances": {
+          "1": 20,
+          "2": 980
+        }
+      },
+      "stdout": "ORACLE_RESULT {\"ok\": true, \"checks\": {\"invalid_cases_ok\": true, \"single\": {\"status\": 200, \"body\": {\"from\": 1, \"to\": 2, \"amount\": 100, \"from_balance\": 800, \"to_balance\": 200}}, \"storm\": {\"requests\": 96, \"ok\": 26, \"conflict\": 70, \"other_statuses\": []}, \"final_balances\": {\"1\": 20, \"2\": 980}}, \"errors\": []}\n",
+      "stderr": ""
+    },
+    "task": "k02_atomic_transfers"
+  },
+  "claude": {
+    "arm": "claude",
+    "wall_s": 86.9,
+    "timed_out": false,
+    "is_error": false,
+    "subtype": "success",
+    "num_turns": 5,
+    "duration_api_ms": 78619,
+    "usage": {
+      "input_tokens": 117690,
+      "output_tokens": 5199,
+      "cache_read_input_tokens": 0
+    },
+    "context_window": 200000,
+    "reported_max_output": 32000,
+    "tools": {
+      "Bash": 2,
+      "Read": 1,
+      "Write": 1
+    },
+    "n_tool_calls": 4,
+    "n_tool_results": 4,
+    "result_text_tail": "ent requests could interleave and drive balances negative or lose updates.\n\nChanges:\n- **Atomic transfer**: each transfer now runs inside a single `BEGIN IMMEDIATE` transaction — read both balances, check funds, update both accounts, read the post-transfer balances, then `COMMIT`. On insufficient funds or unknown accounts it rolls back and changes nothing. The response's `from_balance`/`to_balance` are read inside the same transaction, so they reflect the exact state produced by that transfer.\n- **Concurrency**: a process-level `WRITE_LOCK` serializes writers, plus `busy_timeout`/retry on SQLite lock errors, so concurrent requests never surface 500s.\n- **Stricter input validation**: `from`, `to`, `amount` must be real JSON integers (bool/float/string rejected with 400), amount must be positive and within 64-bit range, `from != to`; malformed bodies, non-object JSON, bad `Content-Length`, and oversized ids are handled with 400/404.\n- **Robustness**: client disconnects during response write are swallowed; unexpected DB failures return 503 rather than 500. CLI flags, table schema, and JSON field names are unchanged.\n\nVerified against the real server with 20 concurrent clients × 50 requests each (1000 total): 730 × 200, 139 × 400, 131 × 409, zero 500s/other; final balances all non-negative with total sum unchanged at 10000; validation edge cases (self-transfer, zero/negative/float/string/bool amount, unknown account, huge amount, missing field) all returned the expected statuses.",
+    "stderr_tail": "",
+    "oracle": {
+      "ok": true,
+      "returncode": 0,
+      "timed_out": false,
+      "seconds": 0.32,
+      "detail": {
+        "invalid_cases_ok": true,
+        "single": {
+          "status": 200,
+          "body": {
+            "from": 1,
+            "to": 2,
+            "amount": 100,
+            "from_balance": 800,
+            "to_balance": 200
+          }
+        },
+        "storm": {
+          "requests": 96,
+          "ok": 26,
+          "conflict": 70,
+          "other_statuses": []
+        },
+        "final_balances": {
+          "1": 20,
+          "2": 980
+        }
+      },
+      "stdout": "ORACLE_RESULT {\"ok\": true, \"checks\": {\"invalid_cases_ok\": true, \"single\": {\"status\": 200, \"body\": {\"from\": 1, \"to\": 2, \"amount\": 100, \"from_balance\": 800, \"to_balance\": 200}}, \"storm\": {\"requests\": 96, \"ok\": 26, \"conflict\": 70, \"other_statuses\": []}, \"final_balances\": {\"1\": 20, \"2\": 980}}, \"errors\": []}\n",
+      "stderr": ""
+    },
+    "task": "k02_atomic_transfers"
+  }
+}

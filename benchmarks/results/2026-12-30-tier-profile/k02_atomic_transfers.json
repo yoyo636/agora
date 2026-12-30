@@ -1,0 +1,112 @@
+{
+  "agora": {
+    "arm": "agora",
+    "usage_sum": {
+      "input_tokens": 76101,
+      "output_tokens": 15352,
+      "cache_read_input_tokens": 45568
+    },
+    "usage_turns": 12,
+    "wall_s": 172.7,
+    "timed_out": false,
+    "iterations": 12,
+    "compactions": 0,
+    "reason": "model finished",
+    "ok_flag": true,
+    "retries": 0,
+    "tools": {
+      "Read": 3,
+      "Bash": 3,
+      "Write": 3,
+      "Edit": 1,
+      "MultiEdit": 1
+    },
+    "n_tool_calls": 11,
+    "oracle": {
+      "ok": true,
+      "returncode": 0,
+      "timed_out": false,
+      "seconds": 0.53,
+      "detail": {
+        "invalid_cases_ok": true,
+        "single": {
+          "status": 200,
+          "body": {
+            "from": 1,
+            "to": 2,
+            "amount": 100,
+            "from_balance": 800,
+            "to_balance": 200
+          }
+        },
+        "storm": {
+          "requests": 96,
+          "ok": 26,
+          "conflict": 70,
+          "other_statuses": []
+        },
+        "final_balances": {
+          "1": 20,
+          "2": 980
+        }
+      }
+    },
+    "task": "k02_atomic_transfers"
+  },
+  "claude": {
+    "arm": "claude",
+    "wall_s": 230.9,
+    "timed_out": false,
+    "is_error": false,
+    "subtype": "success",
+    "num_turns": 13,
+    "duration_api_ms": 202609,
+    "usage": {
+      "input_tokens": 415728,
+      "output_tokens": 14765,
+      "cache_read_input_tokens": 0
+    },
+    "context_window": 200000,
+    "reported_max_output": 32000,
+    "tools": {
+      "Bash": 7,
+      "Read": 1,
+      "Write": 2,
+      "Edit": 2
+    },
+    "n_tool_calls": 12,
+    "n_tool_results": 12,
+    "stderr_tail": "",
+    "oracle": {
+      "ok": true,
+      "returncode": 0,
+      "timed_out": false,
+      "seconds": 0.36,
+      "detail": {
+        "invalid_cases_ok": true,
+        "single": {
+          "status": 200,
+          "body": {
+            "from": 1,
+            "to": 2,
+            "amount": 100,
+            "from_balance": 800,
+            "to_balance": 200
+          }
+        },
+        "storm": {
+          "requests": 96,
+          "ok": 26,
+          "conflict": 70,
+          "other_statuses": []
+        },
+        "final_balances": {
+          "1": 20,
+          "2": 980
+        }
+      }
+    },
+    "task": "k02_atomic_transfers"
+  },
+  "run_label": "after model-tier profiles (pre-hotfix: contains ToolLoad by_name and blender playbook rule 4 bugs)"
+}

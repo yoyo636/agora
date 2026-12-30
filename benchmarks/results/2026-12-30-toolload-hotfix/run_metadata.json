@@ -1,0 +1,11 @@
+{
+  "label": "Post-hotfix Agora-only verification probe on b03_material_render (2026-12-30)",
+  "model": "sensenova-6.9-flash",
+  "think_budget": 8000,
+  "context_tokens": 200000,
+  "max_out": 16384,
+  "model_tier": "auto (resolved medium via rules)",
+  "temperature_applied": "profile-default (0.15)",
+  "not_part_of_paired_table": true,
+  "note": "Not an A/B pair: Claude Code was not re-run for this probe. It verifies that the two bugs found in the 6-task after-run are fixed in code."
+}

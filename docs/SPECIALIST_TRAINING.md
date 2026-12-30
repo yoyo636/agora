@@ -259,6 +259,15 @@ python3 training/harness.py report training/results/<stamp>-<agent>.jsonl
 
 > 本次交付的是**赛道与测量工具**，真实数字需要在 P1 接上模型与 `claude` CLI 后按上述协议跑出来并写回本节；在此之前不写任何"已超过"的结论。
 
+### 6.1 已执行的同模型受控配对（n=1）与模型分档
+
+2026-12-30 已在 `sensenova-6.9-flash` 上执行两组配对实测（Agora vs Claude Code `2.1.178`，固定 `thinking.budget_tokens=8000`、上下文 `200,000`、最大输出 `16,384`，全新工作区与全新 home，隐藏 oracle 判分）：
+
+1. **分档优化前基线**：`benchmarks/results/2026-12-30-baseline/`。双方都 6/6 通过隐藏 oracle；Agora 干净交总结 5/6（`k02` 撞满 60 轮迭代上限），Claude Code 干净结束 5/6（`b02` 600s 超时但磁盘产物已过 oracle）。根因定位为后端 playbook 鼓励验证但缺“停止契约”，且 `_verification_gap` 只认 `Bash`。
+2. **分档与工具优化后**：`benchmarks/results/2026-12-30-tier-profile/`。改动包括 `agora/core/modeltuning.py`（`strong`/`medium`/`weak` 三档画像 + `--model-tier auto` 自动识别 + 可选 `--probe-model` 微探针）、9 个紧凑扩充工具经 `ToolLoad` 分层按需激活、领域验证工具计入验证判定与平台期早停。
+
+完整逐项对比（含未达预期/退步项、token 账单与已知实现缺陷）见 [`docs/BENCHMARKS.md`](BENCHMARKS.md)，复现脚本见 [`benchmarks/README.md`](../benchmarks/README.md)。因样本量为每题 n=1，且 Claude Code 在非 Anthropic 端点上缓存读取为 0，这些结果只作方向性证据，不作为“已统计显著超越”的声明；多种子（n≥3）与 Wilson 区间见 [issue #6](https://github.com/yoyo636/agora/issues/6)。
+
 ---
 
 ## 7. 路线图（4 周，可验收）

@@ -1,0 +1,45 @@
+name: Benchmark reproduction report
+description: Report a run of benchmarks/ab_compare.py or training/harness.py on your own setup
+labels: ["area:benchmark"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for running Agora on your own hardware! Please **redact API keys** before pasting any config or logs.
+  - type: dropdown
+    id: arm
+    attributes:
+      label: What did you run?
+      options:
+        - Paired A/B via benchmarks/ab_compare.py (Agora vs Claude Code)
+        - Arena runner via training/harness.py
+        - Custom task with agora code
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Model id and provider / base URL
+      placeholder: sensenova-6.9-flash @ https://token.sensenova.cn (Anthropic Messages)
+    validations:
+      required: true
+  - type: input
+    id: settings
+    attributes:
+      label: Settings (context window, thinking budget, max output, temperature, --model-tier)
+      placeholder: ctx=200000, thinking budget=8000, max_out=16384, temp=profile default, --model-tier auto
+    validations:
+      required: true
+  - type: textarea
+    id: results
+    attributes:
+      label: Results (oracle pass, wall time, iterations, tool calls, exact tokens)
+      description: Paste a summary or link to a gist of the result JSON. Both passing and failing runs are useful!
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Observations / harness problems noticed
+      description: e.g. loops, premature stopping, tool call format errors, timeouts

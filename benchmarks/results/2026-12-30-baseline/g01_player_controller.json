@@ -1,0 +1,79 @@
+{
+  "agora": {
+    "arm": "agora",
+    "wall_s": 78.4,
+    "timed_out": false,
+    "iterations": 11,
+    "compactions": 0,
+    "reason": "model",
+    "retries": 0,
+    "tools": {
+      "Bash": 4,
+      "Write": 5,
+      "Read": 1,
+      "Edit": 1,
+      "GodotCheck": 1
+    },
+    "n_tool_calls": 12,
+    "oracle": {
+      "ok": true,
+      "returncode": 0,
+      "timed_out": false,
+      "seconds": 4.59,
+      "detail": {
+        "idle_velocity_x": 0.0,
+        "jump_velocity_y": 4.33666658401489,
+        "landed_again": true,
+        "moved_left": -1.66666685044765,
+        "moved_right": 1.66666686534882,
+        "on_floor": true,
+        "player_script": true
+      },
+      "stdout": "ORACLE_RESULT {\"ok\": true, \"checks\": {\"idle_velocity_x\": 0.0, \"jump_velocity_y\": 4.33666658401489, \"landed_again\": true, \"moved_left\": -1.66666685044765, \"moved_right\": 1.66666686534882, \"on_floor\": true, \"player_script\": true}, \"errors\": []}\n",
+      "stderr": ""
+    },
+    "task": "g01_player_controller"
+  },
+  "claude": {
+    "arm": "claude",
+    "wall_s": 73.0,
+    "timed_out": false,
+    "is_error": false,
+    "subtype": "success",
+    "num_turns": 8,
+    "duration_api_ms": 68933,
+    "usage": {
+      "input_tokens": 143064,
+      "output_tokens": 4496,
+      "cache_read_input_tokens": 0
+    },
+    "context_window": 200000,
+    "reported_max_output": 32000,
+    "tools": {
+      "Bash": 4,
+      "Write": 3
+    },
+    "n_tool_calls": 7,
+    "n_tool_results": 7,
+    "result_text_tail": "Created the project with three files:\n\n- `project.godot` — `run/main_scene=\"res://main.tscn\"`, input actions `move_left` (A, Left arrow), `move_right` (D, Right arrow), and `jump` (Space) bound to physical keycodes, and `physics/3d/default_gravity=9.8`.\n- `main.tscn` — `CharacterBody3D` root `Player` at `(0, 1, 0)` with script `res://scripts/player.gd`, and a `CollisionShape3D` child holding a `CapsuleShape3D` (radius 0.4, height 1.8).\n- `scripts/player.gd` — `@export var move_speed: float = 5.0`, `@export var jump_velocity: float = 4.5`; `_physics_process` sets `velocity.x` via `Input.get_axis(\"move_left\", \"move_right\") * move_speed`, subtracts project gravity from `velocity.y` while airborne, sets `velocity.y = jump_velocity` on `jump` just-pressed while on the floor, then calls `move_and_slide()`.\n\nVerified:\n- `godot --headless --path . --quit-after 5` exits 0 with no errors or warnings.\n- A headless test script confirmed the key bindings, node/shape properties, and runtime behavior: settled on a floor, moved at ±5.0 on X, stopped when idle, and jumped at 4.5.",
+    "stderr_tail": "",
+    "oracle": {
+      "ok": true,
+      "returncode": 0,
+      "timed_out": false,
+      "seconds": 4.58,
+      "detail": {
+        "idle_velocity_x": 0.0,
+        "jump_velocity_y": 4.5,
+        "landed_again": true,
+        "moved_left": -1.66666685044765,
+        "moved_right": 1.66666686534882,
+        "on_floor": true,
+        "player_script": true
+      },
+      "stdout": "ORACLE_RESULT {\"ok\": true, \"checks\": {\"idle_velocity_x\": 0.0, \"jump_velocity_y\": 4.5, \"landed_again\": true, \"moved_left\": -1.66666685044765, \"moved_right\": 1.66666686534882, \"on_floor\": true, \"player_script\": true}, \"errors\": []}\n",
+      "stderr": ""
+    },
+    "task": "g01_player_controller"
+  }
+}

@@ -6,3 +6,12 @@ contact_links:
   - name: Website
     url: https://yoyo636.github.io/agora/
     about: What Agora is and how the compounding loop works.
+  - name: Roadmap and milestones
+    url: https://github.com/yoyo636/agora/blob/main/ROADMAP.md
+    about: What is planned (and honest non-goals) before proposing a large feature.
+  - name: Benchmarks and reproduction
+    url: https://github.com/yoyo636/agora/blob/main/docs/BENCHMARKS.md
+    about: Real paired Agora vs Claude Code results, methodology and raw JSON files.
+  - name: Starter issues (good first issue)
+    url: https://github.com/yoyo636/agora/contribute
+    about: Pinned beginner-friendly issues if you want to contribute code or tasks.

@@ -61,6 +61,14 @@
 `Read`（带行号，支持 offset/limit）`Write` `Edit`（原文必须唯一，歧义时报错并给出当前内容；也支持按行号整行替换）`Glob` `Grep`
 `Bash`（在项目目录执行，破坏性命令需赤铜印）`TodoWrite` `Forge`（会话中铸新工具）`Talos`（呈请议事台）
 
+**扩充工具目录，但不把 schema 塞满**（`core/extratools.py`、`core/modeltuning.py`）
+在基础工具、运行时工具（`ProcessStart`、`HttpRequest`、`SqliteQuery` 等）与领域工具之上，新增 **9 个高价值紧凑工具**：
+`MultiEdit`（内存中先全部校验再一次性写盘的批量替换，失败不留半改状态）`TestRun`（自动识别并运行项目测试，回灌精简 `PASS`/`FAIL [exit N]` 摘要）
+`SyntaxCheck`（Python `ast.parse` / JS `node --check` 语法检查）`HttpBatch`（并发批量 HTTP 请求，返回状态码直方图）`GitDiff`（status/diff/staged/stat/log）
+`WebFetch`（抓取网页并剥离脚本标签转纯文本）`JsonQuery`（按点路径查询 JSON 字段）`FindSymbol`（函数/类等定义正则定位）`ImageStats`（纯标准库解析 PNG，返回尺寸、平均色、亮度标准差与目标色覆盖率/bbox）。
+
+**目录里有 ≠ 默认全挂载**：内核按模型档位只激活子集，其余工具通过 `ToolLoad` 按需启用；如果模型没先调 `ToolLoad` 就直接调用某个延迟工具，内核也会**自动加载并在当轮执行**，不会报“工具不存在”。
+
 **内核做的事**（`core/kernel.py`）
 
 - **原生 tool-calling**：模型直接吐 tool calls，不需要它写 JSON 等我们解析
@@ -68,10 +76,10 @@
 - **工作区导览**：启动时把项目顶层文件清单写进 system prompt，省掉小模型瞎猜路径的那一步
 - **读后再改**：文件没读过就 `Edit` 会被拒绝；`old_string` 找不到时直接返回当前内容
 - **防作弊**：任务是"让测试通过"时，拒绝改写测试文件
-- **催办**：只说不做、没改文件、改完不复跑、上一条命令失败——内核把失败的输出片段喂回去让它继续（最多 5 次）
+- **催办**：只说不做、没改文件、改完不复跑、上一条命令失败——内核把失败的输出片段喂回去让它继续（按模型档位限制上限：`strong` 2 次、`medium` 4 次、`weak` 6 次；关闭分档画像时的旧默认行为为 5 次）
 - **单轮调用去重与上限**：一轮里相同的调用只执行一次，最多执行 8 个
 - **只读工具并行**：连续成批的 `Read`/`Glob`/`Grep` 用 `ThreadPoolExecutor` 并发执行，写入与 `Bash` 保持串行；结果严格按原调用顺序回灌；`--no-parallel` 可关闭
-- **完成须有验证证据**：`Edit`/`Write` 成功后，最后一次 `Bash` 必须发生在最后一次修改之后且退出码为 0，才判 `result.ok=True`（未复跑或退出码非 0 会在 `reason` 写明原因）；没有改动但有 `Bash` 非零退出同样判 `ok=False`
+- **完成须有验证证据**：`Edit`/`Write`/`MultiEdit` 成功后，最后一次修改之后必须有通过的验证（`Bash` 退出码 0、`TestRun` 通过，或领域验证工具 `BlenderRun`/`BlenderInspect`/`BlenderRender`/`GodotRun`/`GodotCheck` 通过）才判 `result.ok=True`（未复跑或失败会在 `reason` 写明原因）。**验证平台期早停**：验证已通过且连续多轮只做重复检查不再产生新修改时，按 `plateau_grace` 阈值干净总结退出，不再空转到 60 轮上限；若迭代上限耗尽但修改已通过验证，也判 `ok=True`，不再误写 `task.failed` 污染点金学习。
 - **失误进摩擦账本 → 点金 → 戒律复用**：工具失败（含 `Bash` 非零退出）写 `tool.failed`（`capability=repair.<Tool>`），会话未通过验证写 `task.failed`。`cycle()` 对 `repair.*` 缺口不再硬铸代码工具，而是经回归门晋升 `kind="procedure"` 的戒律技能并登记资本资产；下一次内核会话自动注入该戒律，会话结束写 `skill.reused` 事件并用 `capital.record_use` 记复用账
 - **上下文压缩**：超出预算就把旧回合压成工作摘要，任务陈述保留
 - **会话落盘**：每回合写入 `sessions/<id>.jsonl`
@@ -113,6 +121,27 @@ python3 -m agora.cli --home ~/.agora code "..." --cwd . --num-ctx 32768
 # 基准：临时项目 + 真实失败测试，报告是否自己跑测试/读代码/改对/复跑
 python3 demo/code_benchmark.py --model qwen2.5:3b
 python3 demo/code_benchmark.py --scripted   # 离线确定性版本
+```
+
+### 模型三档专项优化（`--model-tier auto`，`agora code` 默认开启）
+
+`agora/core/modeltuning.py` 按型号规则把模型分为三档：`strong`（算力/推理旗舰编码模型，如 Opus、Sonnet 5、GPT-5 Pro、DeepSeek R1、≥64B 本地模型）、`medium`（Flash / Haiku 级快模型，编码能力够但容易陷入过度验证循环）、`weak`（≤14B 小参数本地模型或指令遵循偏弱端点）。无需调 API 即可用 `agora model-tier <型号> --domain backend --json` 查看分档理由、参数与工具 schema 估算 token 数。
+
+| 档位 | 适用模型 | 温度 | 最大催办 | 平台期宽限 | 单条工具输出上限 | 后端域：激活 / 延迟工具数（schema 估算 token） |
+|---|---|---|---|---|---|---|
+| `strong` | 旗舰编码模型，少干预、宽工具面 | 0.2 | 2 | 3 | 12,000 字符 | 23 / 2（仅 Forge、Talos 延迟；约 3,441 token） |
+| `medium` | Flash / Haiku / SenseNova 6.9 类快模型；收敛契约 + 验证平台期早停 | 0.15 | 4 | 2 | 8,000 字符 | 17 / 8（约 2,703 token） |
+| `weak` | 1B–14B 小模型；最小工具面 + 具体验证步骤指引 | 0.1 | 6 | 2 | 5,000 字符 | 13 / 12（约 1,989 token） |
+
+三档系统提示词都拼接了**停止契约（stop contract）**：要求模型忽略与当前任务无关的 playbook 条目（比如任务没要求分页/幂等时不要硬加），并在一次干净端到端验证通过后立即总结停止，不自行发明新压测或反复美化。
+
+- `--model-tier auto|strong|medium|weak|off`：CLI 默认 `auto`；传 `--model-tier off` 恢复未引入分档画像前的内核旧行为（不延迟挂载工具、温度 0.2、无平台期早停）。你显式传入的 `--temperature` 与 `--max-iterations` 始终优先于画像默认值。
+- `--probe-model`：可选的实测微探针（两道无需工具的小题：严格 JSON 格式 + 修复 `first([])` 空列表异常，探测时临时关闭 thinking budget）。得分 <50 降一档；结果缓存 24 小时于 `<home>/model_tiers.json`。
+
+```bash
+agora model-tier sensenova-6.9-flash --domain backend --json
+agora code "修复失败测试" --cwd . --model sensenova-6.9-flash --model-tier auto
+agora code "建一个可水密 3D 打印的杯子" --cwd . --domain blender --model claude-sonnet-5   # 自动识别为 strong
 ```
 
 **本地 3B 铸造与共享实测**（`qwen2.5:3b`，`AGORA_COMMUNITY_HOME` 共享市场）
@@ -159,7 +188,7 @@ python3 demo/community_demo.py        # 两个 agent 共享一个能力市场
 python3 demo/compounding_experiment.py # 复利对照实验（有对照组）
 python3 demo/acceptance.py            # A1–A10 + 社区共享验收，生成 ACCEPTANCE.md
 
-# 单元测试（177 项）
+# 单元测试（241 项）
 python3 -m unittest discover -s tests -v
 
 # 命令行
@@ -233,12 +262,25 @@ python3 -m agora.cli ui --help
 ```bash
 agora domains                                   # 列出领域包
 agora domains blender                           # 打印某个 playbook
-python3 training/harness.py selftest            # 种子必败、金标必过（11/11）
+python3 -m training.harness selftest            # 种子必败、金标必过（11/11）
 python3 training/harness.py run --agent scripted --domain backend
 python3 training/harness.py learn --domain backend --rounds 3 --model <model>
 ```
 
 设计、课程、与 Claude Code 的公平对比协议与路线图：[docs/SPECIALIST_TRAINING.md](docs/SPECIALIST_TRAINING.md)。
+
+### 与 Claude Code 的同模型配对实测（公开全部原始数据）
+
+在**完全相同的模型（`sensenova-6.9-flash`）、thinking budget（`8000`）、上下文窗口（`200000`）与最大输出 token（`16384`）**下配对对比 Claude Code `2.1.178`，隐藏 oracle 与工作区完全一致，**赢的和输的都公开**，原始脱敏 JSON 全部落盘在仓库中。详见 [docs/BENCHMARKS.md](docs/BENCHMARKS.md) 与复现脚本 [benchmarks/README.md](benchmarks/README.md)。当前基线与优化后结果均为 **每题 n=1**，只能作为方向性证据，不能当作统计显著的胜率证明。
+
+### 外部开源社区（人与人的社区，不是 Agent 内部工具市场）
+
+- **路线图与现状**：[ROADMAP.md](ROADMAP.md)——个人维护项目，当前外部贡献者 **0**、基线 star **0**，不设虚假增长目标、不承诺交付日期。
+- **参与贡献**：[CONTRIBUTING.md](CONTRIBUTING.md)、[CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)、[SECURITY.md](SECURITY.md)（漏洞走 GitHub Security Advisories 私密上报）。
+- **领取新手任务**：GitHub [`good first issue`](https://github.com/yoyo636/agora/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) 标签（已置顶 3 个新手题：后端题库扩充、Blender 题库扩充、Godot 题库扩充，另有模型分档规则与文档食谱任务）。
+- **讨论区**：GitHub [Discussions](https://github.com/yoyo636/agora/discussions)（维护者欢迎帖：[#11](https://github.com/yoyo636/agora/discussions/11)）；复现跑分请用 [Benchmark report 模板](https://github.com/yoyo636/agora/issues/new?template=benchmark.yml) 提交你自己的数据。
+
+> 区分一下：上文的 `--share` / `AGORA_COMMUNITY_HOME` 是 **Agent 之间的工具能力市场**；本节链接才是**开源人类社区**。
 
 ## 它怎么变强
 
@@ -328,7 +370,7 @@ AGORA_LLM=1 AGORA_LLM_PROVIDER=kimi-cli python3 -m agora.cli --llm --home ~/.ago
 
 ## 现状
 
-已实现并有测试覆盖：agent 循环（观察/思考/行动/读回验证/有理由地停止）、手（十个通用能力 + 作用分级 + 授权闸门 + 变更记录）、事件账本、沙箱、工具自造（13 个领域模板 + 可挂真实编码器）、技能版本与回滚、回归门、资本账本、授权契约、可遗忘记忆、承诺账本、代理身份与可验证凭证、行动凭证链、劝退引擎与决策简报、长周期目标、渠道接入、跨成员能力共享、共同回归集与隔离、声誉与结算、社区层、编程内核（原生 tool-calling、九个工具、读后再改、测试保护、催办、去重与上限、只读并行、验证证据判定、失误摩擦进点金与复用记账、上下文压缩、会话落盘、戒律、原生大上下文、重试退避、配对安全压缩、断点续跑、工作区快照回滚、模型预检）、CLI、全屏 TUI + 纯行模式终端界面（`agora ui`）、177 项测试、七个端到端演示、一个验收脚本、一个对照实验。
+已实现并有测试覆盖：agent 循环（观察/思考/行动/读回验证/有理由地停止）、手（十个通用能力 + 作用分级 + 授权闸门 + 变更记录）、事件账本、沙箱、工具自造（13 个领域模板 + 可挂真实编码器）、技能版本与回滚、回归门、资本账本、授权契约、可遗忘记忆、承诺账本、代理身份与可验证凭证、行动凭证链、劝退引擎与决策简报、长周期目标、渠道接入、跨成员能力共享、共同回归集与隔离、声誉与结算、社区层、编程内核（原生 tool-calling、按模型分档精简挂载的工具目录、读后再改、测试保护、催办、去重与上限、只读并行、验证证据判定、失误摩擦进点金与复用记账、上下文压缩、会话落盘、戒律、原生大上下文、重试退避、配对安全压缩、断点续跑、工作区快照回滚、模型预检）、CLI、全屏 TUI + 纯行模式终端界面（`agora ui`）、241 项测试、七个端到端演示、一个验收脚本、一个对照实验。
 
 尚未实现（规格已写，代码待补）：文件系统级沙箱隔离、真实模型驱动的长周期实证、跨机器社区同步。
 

@@ -1,0 +1,17 @@
+{
+  "label": "After model-tier profiles and extra tools, BEFORE post-run ToolLoad/playbook hotfixes (2026-12-30)",
+  "model": "sensenova-6.9-flash",
+  "thinking_budget_tokens": 8000,
+  "context_window_tokens": 200000,
+  "max_output_tokens_requested": 16384,
+  "max_iterations": 60,
+  "agora_protocol": "anthropic direct to https://token.sensenova.cn; --model-tier not explicitly passed so CLI default 'auto' resolved sensenova-6.9-flash -> medium (temp 0.15, max_nudges=4, plateau_grace=2, max_tool_result_chars=8000). KernelConfig received explicit tier so stderr tier_line printed source=override.",
+  "claude_protocol": "Claude Code 2.1.178 via local shim rewriting adaptive->enabled:8000; temperature omitted (upstream default); permission-mode bypassPermissions; effort medium",
+  "run_order": "2 parallel lanes; within each pair Agora and Claude started concurrently. Lane1: k02 -> b03 -> g01. Lane2: k01 -> b02 -> g02.",
+  "known_issues_present_during_this_run": [
+    "ToolLoad was missing from Kernel.by_name (schema advertised but dispatch returned 'unknown tool ToolLoad'); discovered after the run from b03 session logs.",
+    "Blender playbook rule 4 instructed 'location applied', which bakes position offsets into mesh vertices and leaves obj.location at [0,0,0]; caused b03 orb_center oracle failure ([0,0,0] vs [0,0,0.5]).",
+    "Post-run hotfixes for both issues are in the repo and verified separately in benchmarks/results/2026-12-30-toolload-hotfix/. These 6 JSONs are kept UNMODIFIED as the historical pre-hotfix run record."
+  ],
+  "note": "Single run per task (n=1), fresh home and fresh workspace per run. Both arms scored by the same hidden oracle. Raw usage is summed per-turn usage from each arm's recorded usage events."
+}

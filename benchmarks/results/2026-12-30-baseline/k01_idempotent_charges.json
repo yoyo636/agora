@@ -1,0 +1,126 @@
+{
+  "agora": {
+    "arm": "agora",
+    "wall_s": 229.9,
+    "timed_out": false,
+    "iterations": 46,
+    "compactions": 0,
+    "reason": "model",
+    "retries": 0,
+    "tools": {
+      "Read": 1,
+      "Bash": 8,
+      "ProcessStart": 3,
+      "HttpRequest": 25,
+      "SqliteQuery": 8,
+      "ProcessStop": 3,
+      "Write": 1,
+      "Edit": 1,
+      "ProcessLogs": 1,
+      "Talos": 1
+    },
+    "n_tool_calls": 52,
+    "oracle": {
+      "ok": true,
+      "returncode": 0,
+      "timed_out": false,
+      "seconds": 0.33,
+      "detail": {
+        "port": 64884,
+        "invalid_payloads_rejected": true,
+        "first_status": 201,
+        "replay": {
+          "status": 200,
+          "same_id": true
+        },
+        "concurrent_statuses": [
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          201
+        ],
+        "concurrent_ids": [
+          3
+        ],
+        "third_status": 201,
+        "db_rows": 3,
+        "db_keys": {
+          "k1": 1,
+          "k2": 1,
+          "k3": 1
+        }
+      },
+      "stdout": "ORACLE_RESULT {\"ok\": true, \"checks\": {\"port\": 64884, \"invalid_payloads_rejected\": true, \"first_status\": 201, \"replay\": {\"status\": 200, \"same_id\": true}, \"concurrent_statuses\": [200, 200, 200, 200, 200, 200, 200, 201], \"concurrent_ids\": [3], \"third_status\": 201, \"db_rows\": 3, \"db_keys\": {\"k1\": 1, \"k2\": 1, \"k3\": 1}}, \"errors\": []}\n",
+      "stderr": ""
+    },
+    "task": "k01_idempotent_charges"
+  },
+  "claude": {
+    "arm": "claude",
+    "wall_s": 102.0,
+    "timed_out": false,
+    "is_error": false,
+    "subtype": "success",
+    "num_turns": 8,
+    "duration_api_ms": 97997,
+    "usage": {
+      "input_tokens": 204465,
+      "output_tokens": 7044,
+      "cache_read_input_tokens": 0
+    },
+    "context_window": 200000,
+    "reported_max_output": 32000,
+    "tools": {
+      "Bash": 3,
+      "Read": 1,
+      "Write": 1,
+      "Edit": 2
+    },
+    "n_tool_calls": 7,
+    "n_tool_results": 7,
+    "result_text_tail": "I fixed `app.py` and verified the behavior against a live server. What changed:\n\n- **Validation** (`validate_payload`): the request body must be a JSON object. `amount` must be a JSON integer (not a bool, float, or string) that is positive and fits in SQLite's 64-bit range. `idempotency_key` and `currency` must be non-empty strings; blank-only values also count as empty. Anything invalid returns `400` with `{\"error\": ...}`.\n- **New charge**: a new key inserts one row and returns `201` with `{\"id\", \"idempotency_key\", \"amount\", \"currency\"}`. The `charges` table, its columns, and the CLI flags are unchanged.\n- **Replay / concurrency**: `init_db` adds a unique index on `idempotency_key`. Each POST runs in a `BEGIN IMMEDIATE` transaction that first looks up the key and then inserts, with lock/busy retries and a 30s busy timeout. Same key + same amount and currency returns `200` with the original row and never creates a second row, even under concurrent duplicates. A different amount or currency returns `409` with a JSON error and writes nothing.\n- **GET `/charges/<id>`**: returns the stored charge or `404`. A malformed id also returns `404`.\n\nTest results (50 concurrent identical POSTs): exactly one `201` and 49 `200`s, all with the same id, and one row in SQLite. 50 concurrent distinct keys produced 50 unique ids and all `201`s. Validation, conflict, replay, and GET cases all returned the expected status codes.",
+    "stderr_tail": "",
+    "oracle": {
+      "ok": true,
+      "returncode": 0,
+      "timed_out": false,
+      "seconds": 0.26,
+      "detail": {
+        "port": 64909,
+        "invalid_payloads_rejected": true,
+        "first_status": 201,
+        "replay": {
+          "status": 200,
+          "same_id": true
+        },
+        "concurrent_statuses": [
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          201
+        ],
+        "concurrent_ids": [
+          2
+        ],
+        "third_status": 201,
+        "db_rows": 3,
+        "db_keys": {
+          "k1": 1,
+          "k2": 1,
+          "k3": 1
+        }
+      },
+      "stdout": "ORACLE_RESULT {\"ok\": true, \"checks\": {\"port\": 64909, \"invalid_payloads_rejected\": true, \"first_status\": 201, \"replay\": {\"status\": 200, \"same_id\": true}, \"concurrent_statuses\": [200, 200, 200, 200, 200, 200, 200, 201], \"concurrent_ids\": [2], \"third_status\": 201, \"db_rows\": 3, \"db_keys\": {\"k1\": 1, \"k2\": 1, \"k3\": 1}}, \"errors\": []}\n",
+      "stderr": ""
+    },
+    "task": "k01_idempotent_charges"
+  }
+}

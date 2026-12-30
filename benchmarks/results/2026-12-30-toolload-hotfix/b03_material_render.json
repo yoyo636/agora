@@ -1,0 +1,93 @@
+{
+  "agora": {
+    "arm": "agora",
+    "wall_s": 88.4,
+    "timed_out": false,
+    "iterations": 9,
+    "compactions": 0,
+    "ok_flag": true,
+    "reason": "verified (stopped after verification plateau)",
+    "usage_sum": {
+      "input_tokens": 40439,
+      "output_tokens": 4269,
+      "cache_read_input_tokens": 13312
+    },
+    "usage_turns": 9,
+    "retries": 0,
+    "tier_line": "tier=medium (source=rules) active_tools=14 deferred_tools=14 temp=0.15 max_iter=60",
+    "tools": {
+      "Bash": 2,
+      "Glob": 1,
+      "Write": 1,
+      "Edit": 2,
+      "Read": 1,
+      "BlenderRun": 1,
+      "BlenderInspect": 1,
+      "ToolLoad": 1,
+      "ImageStats": 1
+    },
+    "n_tool_calls": 11,
+    "workdir": "/var/folders/tx/mntnk4zj7g34kj41b_69gp0h0000gp/T/agora-arena-b03_material_render-tpm3czh4",
+    "oracle": {
+      "ok": true,
+      "returncode": 0,
+      "timed_out": false,
+      "seconds": 6.26,
+      "detail": {
+        "build_rc": 0,
+        "png_exists": true,
+        "blend_exists": true,
+        "objects": [
+          "Camera",
+          "FillLight",
+          "Floor",
+          "KeyLight",
+          "Orb",
+          "RimLight"
+        ],
+        "lights": 3,
+        "orb_center": [
+          0.0,
+          0.0,
+          0.5
+        ],
+        "orb_radius": 0.5,
+        "Azure_color": [
+          0.05,
+          0.25,
+          0.8
+        ],
+        "Azure_roughness": 0.2,
+        "floor_dimensions": [
+          6.0,
+          6.0,
+          0.0
+        ],
+        "Slate_color": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "Slate_roughness": 0.9,
+        "engine": "CYCLES",
+        "samples": 32,
+        "resolution": [
+          480,
+          360,
+          100
+        ],
+        "png_size": [
+          480,
+          360
+        ],
+        "mean_luminance": 0.6387,
+        "luminance_std": 0.3736,
+        "blue_fraction": 0.1951
+      },
+      "stdout": "00:05.404  blend            | Read blend: \"/private/var/folders/tx/mntnk4zj7g34kj41b_69gp0h0000gp/T/agora-arena-b03_material_render-tpm3czh4/out/orb.blend\"\nBlender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:49:19)\nORACLE_RESULT {\"ok\": true, \"checks\": {\"build_rc\": 0, \"png_exists\": true, \"blend_exists\": true, \"objects\": [\"Camera\", \"FillLight\", \"Floor\", \"KeyLight\", \"Orb\", \"RimLight\"], \"lights\": 3, \"orb_center\": [0.0, 0.0, 0.5], \"orb_radius\": 0.5, \"Azure_color\": [0.05, 0.25, 0.8], \"Azure_roughness\": 0.2, \"floor_dimensions\": [6.0, 6.0, 0.0], \"Slate_color\": [0.5, 0.5, 0.5], \"Slate_roughness\": 0.9, \"engine\": \"CYCLES\", \"samples\": 32, \"resolution\": [480, 360, 100], \"png_size\": [480, 360], \"mean_luminance\": 0.6387, \"luminance_std\": 0.3736, \"blue_fraction\": 0.1951}, \"errors\": []}\n",
+      "stderr": "<repo>/training/tasks/blender/b03_material_render/oracle.py:24: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0\n  if material is None or not material.use_nodes or material.node_tree is None:\n"
+    },
+    "task": "b03_material_render",
+    "arm_note": "Agora-only post-hotfix probe after fixing ToolLoad in by_name and blender playbook rule 4 (no location baking)"
+  }
+}

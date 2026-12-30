@@ -1,0 +1,126 @@
+{
+  "agora": {
+    "arm": "agora",
+    "usage_sum": {
+      "input_tokens": 83429,
+      "output_tokens": 12932,
+      "cache_read_input_tokens": 126976
+    },
+    "usage_turns": 19,
+    "wall_s": 321.2,
+    "timed_out": false,
+    "iterations": 19,
+    "compactions": 0,
+    "reason": "verified (stopped after verification plateau)",
+    "ok_flag": true,
+    "retries": 0,
+    "tools": {
+      "Read": 1,
+      "Bash": 6,
+      "Write": 1,
+      "ProcessStart": 2,
+      "HttpRequest": 13,
+      "HttpBatch": 3,
+      "SqliteQuery": 5,
+      "ProcessStop": 2
+    },
+    "n_tool_calls": 33,
+    "oracle": {
+      "ok": true,
+      "returncode": 0,
+      "timed_out": false,
+      "seconds": 0.31,
+      "detail": {
+        "port": 61497,
+        "invalid_payloads_rejected": true,
+        "first_status": 201,
+        "replay": {
+          "status": 200,
+          "same_id": true
+        },
+        "concurrent_statuses": [
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          201
+        ],
+        "concurrent_ids": [
+          3
+        ],
+        "third_status": 201,
+        "db_rows": 3,
+        "db_keys": {
+          "k1": 1,
+          "k2": 1,
+          "k3": 1
+        }
+      }
+    },
+    "task": "k01_idempotent_charges"
+  },
+  "claude": {
+    "arm": "claude",
+    "wall_s": 111.4,
+    "timed_out": false,
+    "is_error": false,
+    "subtype": "success",
+    "num_turns": 6,
+    "duration_api_ms": 106605,
+    "usage": {
+      "input_tokens": 154633,
+      "output_tokens": 9187,
+      "cache_read_input_tokens": 0
+    },
+    "context_window": 200000,
+    "reported_max_output": 32000,
+    "tools": {
+      "Bash": 3,
+      "Read": 1,
+      "Write": 1
+    },
+    "n_tool_calls": 5,
+    "n_tool_results": 5,
+    "stderr_tail": "",
+    "oracle": {
+      "ok": true,
+      "returncode": 0,
+      "timed_out": false,
+      "seconds": 0.26,
+      "detail": {
+        "port": 61522,
+        "invalid_payloads_rejected": true,
+        "first_status": 201,
+        "replay": {
+          "status": 200,
+          "same_id": true
+        },
+        "concurrent_statuses": [
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          201
+        ],
+        "concurrent_ids": [
+          2
+        ],
+        "third_status": 201,
+        "db_rows": 3,
+        "db_keys": {
+          "k1": 1,
+          "k2": 1,
+          "k3": 1
+        }
+      }
+    },
+    "task": "k01_idempotent_charges"
+  },
+  "run_label": "after model-tier profiles (pre-hotfix: contains ToolLoad by_name and blender playbook rule 4 bugs)"
+}

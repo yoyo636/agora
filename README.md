@@ -58,6 +58,14 @@ The Claude Code–shaped half: the model decides, the kernel executes, feeds res
 `Read` (with line numbers, supports offset/limit) `Write` `Edit` (old string must be unique; ambiguity returns the current content; also supports line-number whole-line replacement) `Glob` `Grep`
 `Bash` (runs in the project directory; destructive commands need a Talos seal) `TodoWrite` `Forge` (forge a new tool mid-session) `Talos` (petition the assembly)
 
+**Extended catalog (more tools, without schema bloat)** (`core/extratools.py`, `core/modeltuning.py`)
+On top of the base tools, runtime tools (`ProcessStart`, `HttpRequest`, `SqliteQuery`, ...) and domain tools, the catalog adds **9 compact tools**:
+`MultiEdit` (atomic multi-replacement, all-or-nothing write) `TestRun` (project test command + concise `PASS`/`FAIL [exit N]` summary)
+`SyntaxCheck` (`ast.parse` / `node --check`) `HttpBatch` (concurrent requests with status histogram) `GitDiff` (status/diff/staged/stat/log)
+`WebFetch` (HTML stripped to plain text) `JsonQuery` (dot-path lookup into JSON files) `FindSymbol` (regex symbol-definition search) `ImageStats` (pure-stdlib PNG stats, channel coverage and bbox).
+
+They are **not all mounted at once**. Model-tier profiles mount a tier-specific subset and expose the rest via `ToolLoad`; if the model calls a deferred tool directly, the kernel auto-loads it and executes it in the same turn (never a "tool not found" error).
+
 **What the kernel does** (`core/kernel.py`)
 
 - **Native tool calling**: the model emits tool calls directly; no JSON for us to parse out of prose.
@@ -65,10 +73,10 @@ The Claude Code–shaped half: the model decides, the kernel executes, feeds res
 - **Workspace tour**: the top-level file listing is written into the system prompt at start, sparing small models the path guessing.
 - **Read before edit**: `Edit` on an unread file is refused; a missing `old_string` returns the current content directly.
 - **Anti-cheating**: when the task is "make the tests pass", rewriting test files is refused.
-- **Nudging**: talk without action, no edits, edits without a re-run, previous command failed — the kernel feeds the failing output snippet back and asks it to continue (up to 5 times).
+- **Nudging**: talk without action, no edits, edits without a re-run, previous command failed — the kernel feeds the failing output snippet back and asks it to continue (tier-dependent cap: 2 for `strong`, 4 for `medium`, 6 for `weak`; legacy default when profiles are off is 5).
 - **Per-turn dedup and cap**: identical calls in one turn run once; at most 8 calls per turn.
 - **Read-only parallelism**: consecutive batches of `Read`/`Glob`/`Grep` run concurrently on a `ThreadPoolExecutor`; writes and `Bash` stay serial; results are written back in original call order; `--no-parallel` disables it.
-- **Completion needs verification evidence**: after a successful `Edit`/`Write`, the last `Bash` must have run *after* the last change and exited 0 for `result.ok=True` (no re-run or non-zero exit is explained in `reason`); a turn with no changes but a non-zero `Bash` also yields `ok=False`.
+- **Completion needs verification evidence**: after a successful change (`Edit`/`Write`/`MultiEdit`), a verification check must have run *after* the last change and passed (`Bash` exit 0, `TestRun`, or domain tools `BlenderRun`/`BlenderInspect`/`BlenderRender`/`GodotRun`/`GodotCheck`). Once changes are verified, the kernel stops cleanly instead of burning rounds on endless extra checks: after `plateau_grace` rounds of checks with no new edits it finishes with a summary (`reason="verified (stopped after verification plateau)"`), and if changes are already verified when the iteration cap is reached it still records `ok=True` (so no spurious `task.failed` lesson is mined).
 - **Failures enter the friction ledger -> gilding -> lesson reuse**: tool failures (including non-zero `Bash` exits) write `tool.failed` (`capability=repair.<Tool>`); a session that fails verification writes `task.failed`. For `repair.*` gaps, `cycle()` no longer forces a code tool but promotes, through the regression gate, a `kind="procedure"` lesson skill and registers it as a capital asset. The next kernel session injects that lesson automatically, writes a `skill.reused` event at the end and records reuse via `capital.record_use`.
 - **Context compaction**: when over budget, old rounds are compacted into a working summary while the task statement is preserved.
 - **Sessions on disk**: every round is written to `sessions/<id>.jsonl`.
@@ -114,6 +122,28 @@ python3 demo/code_benchmark.py --scripted   # offline deterministic version
 
 (`python3 -m agora.cli` works anywhere `agora` does.)
 
+### Model-tier profiles (`--model-tier auto`, default on `agora code`)
+
+`agora/core/modeltuning.py` classifies the model into `strong` (flagship coding models: Opus, Sonnet 5, GPT-5 Pro, DeepSeek R1, >=64B local models), `medium` (fast Flash / Haiku-class models: strong enough to code, prone to over-verifying) or `weak` (<=14B small local models or instruction-weak endpoints). You can inspect any classification offline with `agora model-tier <model> --domain backend`.
+
+| Profile | When it fits | Temp | Max nudges | Plateau grace | Tool result cap | Backend domain: active / deferred tools (approx. schema tokens) |
+|---|---|---|---|---|---|---|
+| `strong` | Frontier coding models that rarely need hand-holding | 0.2 | 2 | 3 | 12,000 chars | 23 / 2 (only Forge, Talos deferred; ~3,441 tokens) |
+| `medium` | Flash/Haiku/SenseNova 6.9 class; tight convergence contract + verification plateau stop | 0.15 | 4 | 2 | 8,000 chars | 17 / 8 (~2,703 tokens) |
+| `weak` | 1B–14B small models; smallest tool surface + concrete step-by-step verification hint | 0.1 | 6 | 2 | 5,000 chars | 13 / 12 (~1,989 tokens) |
+
+All three profiles carry a **stop contract** in the system prompt: ignore unrelated domain playbook entries (e.g. pagination/idempotency rules when the task didn't ask for them), and once a clean end-to-end verification passes, summarize and stop rather than inventing new load tests or cosmetic re-renders.
+
+- `--model-tier auto|strong|medium|weak|off` — `auto` is default in the CLI; `--model-tier off` restores legacy kernel defaults (`model_tier=""` in `KernelConfig`, temperature 0.2, no deferred tool split). `--temperature` and `--max-iterations` explicitly passed by you always win over the profile.
+- `--probe-model` — optional live micro-probe (two tiny no-tool prompts: strict JSON output + fixing `first([])`; thinking budget temporarily disabled). Score `< 50` downgrades one tier; result cached for 24h in `<home>/model_tiers.json`. `agora model-tier <model> --json` shows the active/deferred tool lists and approximate tool schema token count without making any API call.
+
+Usage examples:
+```bash
+agora model-tier sensenova-6.9-flash --domain backend --json
+agora code "Fix the failing tests" --cwd . --model sensenova-6.9-flash --model-tier auto
+agora code "Build a manifold cup" --cwd . --domain blender --model claude-sonnet-5   # classified strong
+
+
 **Local 3B forging and sharing, measured** (`qwen2.5:3b`, shared `AGORA_COMMUNITY_HOME` market)
 
 - `APICoder` is a forgiving contract: it accepts a Python code block directly (no more forcing 3B to escape multi-line source into JSON), auto-adds an `AGORA_RESULT` entry point (bringing its own `sys`/`json` imports), and retries up to 3 times with the AST error. `text.count_words` passes self-test and smoke in about 2.6 seconds.
@@ -156,7 +186,7 @@ python3 demo/community_demo.py        # two agents sharing one capability market
 python3 demo/compounding_experiment.py # compounding controlled experiment (has a control group)
 python3 demo/acceptance.py            # A1-A10 + community sharing acceptance, writes ACCEPTANCE.md
 
-# Unit tests (177)
+# Unit tests (241)
 python3 -m unittest discover -s tests -v
 
 # CLI
@@ -230,12 +260,25 @@ General agents stall in scripted 3D work and backend concurrency for the same re
 ```bash
 agora domains                                   # list packs
 agora domains blender                           # print one playbook
-python3 training/harness.py selftest            # seed fails, golden passes (11/11)
+python3 -m training.harness selftest            # seed fails, golden passes (11/11)
 python3 training/harness.py run --agent scripted --domain backend
 python3 training/harness.py learn --domain backend --rounds 3 --model <model>
 ```
 
 Design, curriculum, fair-comparison protocol and roadmap: [docs/SPECIALIST_TRAINING.md](docs/SPECIALIST_TRAINING.md).
+
+### Paired benchmark vs Claude Code (same model, same thinking budget)
+
+We run paired A/B comparisons with the **exact same model (`sensenova-6.9-flash`), thinking budget (`8000`), context window (`200000`) and max output (`16384`)**, fresh workspaces/homes and the same hidden oracle, and publish both wins and losses (plus the raw sanitized JSONs) in [docs/BENCHMARKS.md](docs/BENCHMARKS.md). Reproduce them with [`benchmarks/ab_compare.py`](benchmarks/README.md). Baseline and after-optimization runs are **n=1 per task**, so treat them as directional evidence, not statistical proof.
+
+### External community (people, not agent-to-agent markets)
+
+- **Roadmap and honest status**: [ROADMAP.md](ROADMAP.md) — individual-maintainer project, **0 external contributors** baseline, no fake growth targets and no promised dates.
+- **Contribute**: [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), [SECURITY.md](SECURITY.md) (private vulnerability reporting via GitHub Security Advisories).
+- **Pick up work**: [good first issue](https://github.com/yoyo636/agora/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) (pinned starter tasks for backend, Blender and Godot arena suites, model-tier rules and workflow recipes).
+- **Talk to maintainers**: [GitHub Discussions](https://github.com/yoyo636/agora/discussions) ([welcome thread](https://github.com/yoyo636/agora/discussions/11)). Benchmark reports use the [Benchmark report issue template](https://github.com/yoyo636/agora/issues/new?template=benchmark.yml).
+
+Note: `AGORA_COMMUNITY_HOME` / `--share` above is the *agent capability market* (sharing forged tools between agents); the links in this subsection are the *open-source human community* on GitHub.
 
 ## How it gets stronger
 
@@ -336,7 +379,7 @@ The full specification is in [SPEC.md](SPEC.md): capability map, capitalization 
 
 ## Status
 
-Implemented and test-covered: the agent loop (observe/think/act/read-back/stop with reason), hands (ten capabilities + effect levels + grant gate + change records), event ledger, sandbox, tool forging (13 domain templates + pluggable real coders), skill versioning and rollback, regression gate, capital book, grant contracts, forgettable memory, promise ledger, agent identity and verifiable credentials, action receipt chain, dissuasion engine and decision briefing, long-horizon goals, channel intake, cross-member capability sharing, joint regression and isolation, reputation and settlement, community layer, the coding kernel (native tool calling, nine tools, read-before-edit, test protection, nudging, dedup and cap, read-only parallelism, verification-evidence ruling, friction-to-gilding and reuse accounting, context compaction, session persistence, lessons, native large context, retry backoff, pairing-safe compaction, resume, workspace snapshot rollback, model preflight), CLI, full-screen TUI + line-mode terminal interface (`agora ui`), 177 tests, seven end-to-end demos, one acceptance script, one controlled experiment.
+Implemented and test-covered: the agent loop (observe/think/act/read-back/stop with reason), hands (ten capabilities + effect levels + grant gate + change records), event ledger, sandbox, tool forging (13 domain templates + pluggable real coders), skill versioning and rollback, regression gate, capital book, grant contracts, forgettable memory, promise ledger, agent identity and verifiable credentials, action receipt chain, dissuasion engine and decision briefing, long-horizon goals, channel intake, cross-member capability sharing, joint regression and isolation, reputation and settlement, community layer, the coding kernel (native tool calling, lean tier-based tool catalog, read-before-edit, test protection, nudging, dedup and cap, read-only parallelism, verification-evidence ruling, friction-to-gilding and reuse accounting, context compaction, session persistence, lessons, native large context, retry backoff, pairing-safe compaction, resume, workspace snapshot rollback, model preflight), CLI, full-screen TUI + line-mode terminal interface (`agora ui`), 241 tests, seven end-to-end demos, one acceptance script, one controlled experiment.
 
 Not yet implemented (specified, code pending): filesystem-level sandbox isolation, real-model long-horizon validation, cross-machine community sync.
 

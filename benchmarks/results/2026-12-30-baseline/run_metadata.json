@@ -1,0 +1,13 @@
+{
+  "label": "Baseline before model-tier profiles and plateau stop (2026-12-30)",
+  "model": "sensenova-6.9-flash",
+  "thinking_budget_tokens": 8000,
+  "context_window_tokens": 200000,
+  "max_output_tokens_requested": 16384,
+  "agora_protocol": "anthropic direct to https://token.sensenova.cn (model_tier not yet present)",
+  "claude_protocol": "Claude Code 2.1.178 via local shim rewriting adaptive->enabled:8000; temperature omitted (upstream default)",
+  "agora_temperature": 0.2,
+  "max_iterations": 60,
+  "note": "Single run per task (n=1), independent fresh homes and workspaces. Both arms use the same hidden oracle.",
+  "parser_note": "Collected by early script: agora.reason truncated to first token ('model' = 'model finished', 'iteration' = iteration limit reached); agora token usage captured only on runs using the fixed usage wrapper (g02)."
+}

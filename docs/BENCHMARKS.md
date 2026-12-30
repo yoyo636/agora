@@ -1,0 +1,124 @@
+# Agora vs Claude Code: same-model paired benchmarks (honest report)
+
+> **中文速览**：在完全相同模型（`sensenova-6.9-flash`）、thinking budget（`8000`）、上下文窗口（`200,000`）与最大输出（`16,384`）下，用同一隐藏 oracle 对比 Agora 与 Claude Code `2.1.178`。分档优化前 Agora 后端容易陷入过度验证（`k02` 撞满 60 轮、`k01` 跑了 46 轮）；加入三档画像、精简挂载扩充工具、验证平台期早停后，`k01`/`k02` 收敛明显改善，3D/游戏四题总墙钟约 254.8s（Claude Code 为 1274.1s）。但原版 `b03` 因暴露出的两个真实 bug（`ToolLoad` 未进调度表 + Blender playbook 第 4 条误导 apply location）未过隐藏 oracle。两处 bug 已修复，单题复测 `b03` 通过（88.4s、9 轮）。所有配对数据均为 **n=1**，不构成统计显著的胜率结论。原始脱敏 JSON 在 `benchmarks/results/`。
+
+## 1. Protocol and what was controlled
+
+- **Model**: `sensenova-6.9-flash` for both arms (same weights, same upstream gateway `https://token.sensenova.cn`).
+- **Thinking budget**: `thinking.budget_tokens = 8000` for both. Claude Code `2.1.178` natively emits `thinking.type = "adaptive"` and extra request fields, so its traffic goes through `benchmarks/anthropic_compat_shim.py` on `127.0.0.1:18999`, which rewrites `adaptive` to `enabled` with `budget_tokens = 8000` (passed via `x-think-budget: 8000` header) and strips fields the third-party endpoint rejects. Agora connects directly to the upstream using its native Anthropic Messages client (`--protocol anthropic --think-budget 8000`).
+- **Context window and output**: context window `200,000` tokens (`CLAUDE_CODE_AUTO_COMPACT_WINDOW` for Claude; `--context-tokens` for Agora), requested max output tokens `16,384` (`CLAUDE_CODE_MAX_OUTPUT_TOKENS` and `--max-tokens`).
+- **Task conditions**: identical prompt, identical seed workspace copy, hidden oracle run *outside* the agent workspace by `training/harness.py`, fresh `AGORA_HOME` per run (no lessons carried over), `--no-snapshot` to avoid checkpoint overhead.
+- **Concurrency**: Agora and Claude Code for the same task start simultaneously on separate workspaces; two task pairs run in parallel lanes (lane 1: `k02 → b03 → g01`; lane 2: `k01 → b02 → g02`).
+
+### Residual asymmetries (known and not hidden)
+1. **Temperature**: Claude Code does not expose a portable temperature flag and ran at upstream default. Agora ran with profile defaults — baseline `0.2`, after-optimization `medium` profile `0.15` (`--model-tier` left at CLI default `auto`, classifying `sensenova-6.9-flash` as `medium`).
+2. **Endpoint prompt caching**: `cache_read_input_tokens` reported for Claude Code through the shim was **0** on all runs, so nearly all of Claude Code's repeated context was billed as uncached input on this gateway. On Anthropic's first-party API (or with working cache breakpoints), Claude Code's bill would benefit from prompt-cache discounts. Do not extrapolate these token bills to Anthropic's official billing.
+3. **System prompt and tool schemas**: smaller in Agora by design (that is part of what is being evaluated).
+4. **Baseline parser artifact**: baseline result files were collected by an early script that stored only the first word of Agora's stop reason (`"model"` = `model finished`, `"iteration"` = iteration limit reached) and did not capture Agora's token usage on 5 of 6 tasks (`g02` was captured). The after-run recorded full per-turn usage for all 6 tasks.
+
+## 2. Baseline (before model-tier profiles and plateau stop)
+
+Raw JSON: [`benchmarks/results/2026-12-30-baseline/`](../benchmarks/results/2026-12-30-baseline/) (filenames `<task_id>.json`).
+
+```text
+| Task | Arm | Oracle pass | Clean finish | Wall (s) | Turns/iters | Tool calls | Input / Cache-read / Output tokens | Stop reason |
+|---|---|---|---|---|---:|---:|---|---|
+| b02_manifold_cup | Agora | PASS | yes | 310.7 | 38 | 39 | n/a | model |
+|  | Claude Code | PASS | no | 600.0 | None | 29 | n/a | timed_out |
+| b03_material_render | Agora | PASS | yes | 177.6 | 19 | 21 | n/a | model |
+|  | Claude Code | PASS | yes | 647.7 | 34 | 33 | 1257210 / 0 / 25533 (¥1.3593) | success |
+| g01_player_controller | Agora | PASS | yes | 78.4 | 11 | 12 | n/a | model |
+|  | Claude Code | PASS | yes | 73.0 | 8 | 7 | 143064 / 0 / 4496 (¥0.1610) | success |
+| g02_asset_pipeline | Agora | PASS | yes | 101.2 | 14 | 13 | 58154 / 34816 / 5296 (¥0.0828) | model |
+|  | Claude Code | PASS | yes | 106.3 | 11 | 10 | 275515 / 0 / 4572 (¥0.2938) | success |
+| k01_idempotent_charges | Agora | PASS | yes | 229.9 | 46 | 52 | n/a | model |
+|  | Claude Code | PASS | yes | 102.0 | 8 | 7 | 204465 / 0 / 7044 (¥0.2326) | success |
+| k02_atomic_transfers | Agora | PASS | no | 423.3 | 60 | 99 | n/a | iteration |
+|  | Claude Code | PASS | yes | 86.9 | 5 | 4 | 117690 / 0 / 5199 (¥0.1385) | success |
+
+Summary over 6 paired tasks:
+- **Agora**: oracle pass 6/6, clean finish 5/6, total wall 1321.1s, tool calls 236, tokens 58154 input + 34816 cache-read + 5296 output tokens, ¥0.0828 at specified prices (1 tasks with usage)
+- **Claude Code**: oracle pass 6/6, clean finish 5/6, total wall 1615.9s, tool calls 90, tokens 1997944 input + 0 cache-read + 46844 output tokens, ¥2.1853 at specified prices (5 tasks with usage)
+```
+
+Key baseline findings:
+- Both arms solved **6/6** on the hidden oracle, but **clean finish** was **5/6** for both: Agora `k02` hit the 60-iteration cap (`99` tool calls, `423.3s`) even though the code on disk passed the oracle; Claude Code `b02` hit the 600s wall-clock timeout (`600.0s`, `29` tool calls) with passing artefacts on disk.
+- Agora's backend iterations were dominated by repeated verification (`HttpRequest`, `Bash`, `SqliteQuery` loops) instead of stopping once verified.
+
+## 3. After model-tier profiles, extra tools and plateau early-stop (pre-hotfix paired run)
+
+Changes in this arm:
+- `agora/core/modeltuning.py` — `strong`/`medium`/`weak` profiles, `--model-tier auto` (`sensenova-6.9-flash` → `medium`, temp `0.15`, `max_nudges=4`, `plateau_grace=2`, max tool output `8,000` chars) and stop-contract overlay.
+- 9 extra tools (`MultiEdit`, `TestRun`, `SyntaxCheck`, `HttpBatch`, `GitDiff`, `WebFetch`, `JsonQuery`, `FindSymbol`, `ImageStats`) via tier-filtered active set + deferred `ToolLoad` mechanism; backend domain had 17 active tools (~2,703 schema tokens) and Blender 14 active tools.
+- `_verification_gap` accepts domain verification tools (`BlenderRun`, `BlenderInspect`, `BlenderRender`, `GodotRun`, `GodotCheck`) and `TestRun` in addition to `Bash` (and tracks `MultiEdit` as a change), stops early on a verification plateau, and records verified-at-cap sessions as `ok=True` without writing a spurious `task.failed` lesson event.
+
+Raw JSON (unmodified pre-hotfix run record): [`benchmarks/results/2026-12-30-tier-profile/`](../benchmarks/results/2026-12-30-tier-profile/).
+
+| Task | Arm | Oracle pass | Clean finish | Wall (s) | Turns/iters | Tool calls | Input / Cache-read / Output tokens | Stop reason |
+|---|---|---|---|---|---:|---:|---|---|
+| b02_manifold_cup | Agora | PASS | yes | 51.8 | 5 | 6 | 16343 / 9216 / 2918 (¥0.0289) | model finished |
+|  | Claude Code | PASS | yes | 486.2 | 21 | 20 | 714468 / 0 / 18273 (¥0.7876) | success |
+| b03_material_render | Agora | FAIL | yes | 73.9 | 8 | 8 | 30870 / 17408 / 4587 (¥0.0510) | model finished |
+|  | Claude Code | PASS | yes | 470.8 | 21 | 20 | 644017 / 0 / 19366 (¥0.7215) | success |
+| g01_player_controller | Agora | PASS | yes | 67.1 | 8 | 10 | 27849 / 18944 / 4120 (¥0.0462) | model finished |
+|  | Claude Code | PASS | yes | 86.3 | 8 | 7 | 192558 / 0 / 5344 (¥0.2139) | success |
+| g02_asset_pipeline | Agora | PASS | yes | 62.0 | 11 | 11 | 46109 / 19456 / 2537 (¥0.0582) | model finished |
+|  | Claude Code | PASS | yes | 230.8 | 13 | 12 | 247915 / 0 / 4109 (¥0.2644) | success |
+| k01_idempotent_charges | Agora | PASS | yes | 321.2 | 19 | 33 | 83429 / 126976 / 12932 (¥0.1479) | verified (stopped after verification plateau) |
+|  | Claude Code | PASS | yes | 111.4 | 6 | 5 | 154633 / 0 / 9187 (¥0.1914) | success |
+| k02_atomic_transfers | Agora | PASS | yes | 172.7 | 12 | 11 | 76101 / 45568 / 15352 (¥0.1421) | model finished |
+|  | Claude Code | PASS | yes | 230.9 | 13 | 12 | 415728 / 0 / 14765 (¥0.4748) | success |
+
+Summary over 6 paired tasks:
+- **Agora**: oracle pass 5/6, clean finish 6/6, total wall 748.7s, tool calls 79, tokens 280701 input + 237568 cache-read + 42446 output tokens, ¥0.4742 at specified prices (6 tasks with usage)
+- **Claude Code**: oracle pass 6/6, clean finish 6/6, total wall 1616.4s, tool calls 76, tokens 2369319 input + 0 cache-read + 71044 output tokens, ¥2.6535 at specified prices (6 tasks with usage)
+
+### Side-by-side (baseline Agora vs after Agora vs after Claude Code)
+
+| Task | Oracle: Agora after (baseline Agora) | Oracle: Claude after | Clean finish: Agora after (iters) | Clean finish: Claude after (turns) | Wall s: base Agora → after Agora (Claude after) | Tool calls: base → after (Claude after) | Agora after stop reason |
+|---|---|---|---|---|---|---|---|
+| k01 | PASS (base PASS) | PASS | yes (19 it) | yes (6 turns) | 229.9s → 321.2s (CC 111.4s) | 52 → 33 (CC 5) | verified (stopped after verification plateau) |
+| k02 | PASS (base PASS) | PASS | yes (12 it) | yes (13 turns) | 423.3s → 172.7s (CC 230.9s) | 99 → 11 (CC 12) | model finished |
+| b02 | PASS (base PASS) | PASS | yes (5 it) | yes (21 turns) | 310.7s → 51.8s (CC 486.2s) | 39 → 6 (CC 20) | model finished |
+| b03 | FAIL (base PASS) | PASS | yes (8 it) | yes (21 turns) | 177.6s → 73.9s (CC 470.8s) | 21 → 8 (CC 20) | model finished |
+| g01 | PASS (base PASS) | PASS | yes (8 it) | yes (8 turns) | 78.4s → 67.1s (CC 86.3s) | 12 → 10 (CC 7) | model finished |
+| g02 | PASS (base PASS) | PASS | yes (11 it) | yes (13 turns) | 101.2s → 62.0s (CC 230.8s) | 13 → 11 (CC 12) | model finished |
+
+### Token usage and cost on this endpoint (after paired arm, all 6 tasks)
+- **Agora (6 tasks, sum of per-turn usage)**: 280,701 uncached input + 237,568 cache-read + 42,446 output tokens. At SenseNova's published CNY list prices for 6.9 Flash (¥1/M input, ¥0.1/M cache-read, ¥4/M output; reported `input_tokens` treated as uncached and cache-read added on top) = **¥0.4742**.
+- **Claude Code (6 tasks, from `result.usage`)**: 2,369,319 input + 0 cache-read + 71,044 output tokens = **¥2.6535** at the same prices.
+- Caveat: Claude Code's `usage` in its `result` event sums input tokens across turns differently from some per-turn logs, and cache-read was 0 here; treat the ¥ figures as an order-of-magnitude comparison for *this specific third-party gateway*, not a universal price ratio. Sum of individual task runtimes (lanes ran concurrently, so end-to-end elapsed wall clock was ~17.6 minutes): Agora baseline **1321.1s**, Agora after **748.7s**, Claude Code after **1616.4s**.
+
+## 4. Regressions found and fixed after the paired run (no cherry-picking)
+
+### What went wrong in the paired run
+
+1. **Backend efficiency improved a lot.** `k02` went from 60 iterations / 99 tool calls / 423.3s (no clean finish) to **12 iterations / 11 tool calls / 172.7s**, `ok_flag=True` and oracle PASS. `k01` went from 46 to **19 iterations**, exiting cleanly via verification-plateau early stop with oracle PASS (wall 321.2s vs baseline 229.9s — partly because `HttpBatch` and load checks still ran during the plateau grace window; Claude Code solved `k01` faster in both runs: 102.0s / 111.4s with only 5–7 tool calls).
+2. **Blender `b03` regressed on the hidden oracle (`oracle.ok=False`, `kernel ok_flag=True`).** Agora finished in 8 iterations / 73.9s, placing the orb's object origin at `[0, 0, 0]` instead of `[0, 0, 0.5]` (half-sunk into the floor). Two harness bugs contributed:
+   - **Bug A — `ToolLoad` missing from `Kernel.by_name`.** `ToolLoad` was appended to `self.tools` (its schema was sent to the model) but `self.by_name` was built from `catalog` only. When the model called `ToolLoad(names=["ImageStats"])`, it received `Error: unknown tool 'ToolLoad'`. Our earlier unit test missed this because its second scripted call invoked a deferred tool *directly*, which succeeded via the separate auto-load fallback (`if call.name in self._deferred`) without asserting `ToolLoad`'s own output was not an error.
+   - **Bug B — Blender playbook rule 4 contradicted object-origin checks.** Rule 4 said `bake transforms ... location applied unless the brief asks for a live transform`. Applying location in Blender bakes position offsets into mesh vertices and resets `obj.location` to `(0,0,0)`. Pre-optimization Agora ignored that part of the rule and set `obj.location` directly, passing `b03`; post-optimization Agora (temp 0.15, stronger instruction adherence) followed rule 4 literally via `bmesh.ops.translate`, so `BlenderInspect` showed `loc=[0.0, 0.0, 0.0]` and the model considered it consistent with its "bake location" instruction.
+
+### Fixes applied after the paired run (current `main`)
+
+- `kernel.py`: `self.by_name` now also registers `self._tool_load_tool` so `ToolLoad` executes normally. Unit test strengthened to assert `"ToolLoad" in k.by_name` and `"Enabled tools: JsonQuery" in k.steps[0].output` (not just overall `res.ok`).
+- `domains.py`: Blender playbook rule 4 rewritten to apply **scale only** and keep `obj.location` at the exact world position given in the brief (explicitly warning never to apply location because inspectors check `obj.location`).
+- `cli.py`: `KernelConfig.model_tier` now receives the user's `tier_arg` (`"auto"` by default) plus `probe_score` instead of the already-resolved tier string, so `kernel.profile.source` reports `"rules"` (not `"override"`) and live probe downgrade scores are honored.
+
+### Post-hotfix verification probe (Agora-only, NOT an A/B pair)
+
+Re-ran `b03_material_render` with Agora after those three fixes (same model, budget 8000, ctx 200k, max_out 16384, `model_tier=auto`; saved in `benchmarks/results/2026-12-30-toolload-hotfix/`):
+
+- **Result**: `oracle.ok = True` (`orb_center = [0.0, 0.0, 0.5]`), `ok_flag = True`, `reason = "verified (stopped after verification plateau)"`.
+- **Efficiency**: **88.4s**, **9 iterations**, **11 tool calls** (`Bash:2, BlenderInspect:1, BlenderRun:1, Edit:2, Glob:1, ImageStats:1, Read:1, ToolLoad:1, Write:1`).
+- **ToolLoad verified working**: model called `ToolLoad` once successfully and then actually invoked `ImageStats` once (in the pre-hotfix run it errored and `ImageStats` was never called). Tier line reported `tier=medium (source=rules) active_tools=14 deferred_tools=14 temp=0.15 max_iter=60`.
+- **Tokens / cost**: `40,439` input + `13,312` cache-read + `4,269` output tokens (~¥0.0588 at the prices above, vs Claude Code's `b03` ¥0.72 on this endpoint).
+
+### Honest bottom line
+- We have **not** yet demonstrated statistical "domination" of Claude Code. What we *have* measured (n=1 per task) is:
+  - Much faster execution and far lower input tokens on 3D/Blender and Godot tasks on this endpoint (3D/game sum of runtimes 254.8s vs 1274.1s for Claude Code), with Agora's total runtime sum dropping from **1321.1s to 748.7s** and total tool calls dropping from **236 to 79**.
+  - Elimination of the worst backend iteration-cap loops (`k02` 60→12 iterations, `k01` 46→19), and all 6 after-arm tasks finishing cleanly (`ok_flag=True`, 6/6 clean finish vs 5/6 baseline).
+  - Remaining gaps: Claude Code still wins `k01` on speed and tool economy (111.4s / 5 tools vs Agora 321.2s / 33 tools), and on the pre-hotfix paired run Claude Code's oracle pass rate was 6/6 vs Agora's 5/6 (with post-hotfix `b03` passing in a separate non-paired probe). Domain verification exiting 0 cannot guarantee every numeric constraint is right; multi-seed runs (`n>=3`) with Wilson confidence intervals are tracked in [issue #6](https://github.com/yoyo636/agora/issues/6).
+
+## 5. How to reproduce
+
+See [`benchmarks/README.md`](../benchmarks/README.md) for exact commands (`benchmarks/anthropic_compat_shim.py`, `benchmarks/ab_compare.py`) and use `python3 benchmarks/summarize_results.py <results_dir> --prices 1,0.1,4` to regenerate Markdown tables from any result directory. To submit a run on your own machine or model, use the [Benchmark report issue template](https://github.com/yoyo636/agora/issues/new?template=benchmark.yml) — runs where Agora loses are just as valuable.

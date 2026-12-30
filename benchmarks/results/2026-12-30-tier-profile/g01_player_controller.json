@@ -1,0 +1,80 @@
+{
+  "agora": {
+    "arm": "agora",
+    "usage_sum": {
+      "input_tokens": 27849,
+      "output_tokens": 4120,
+      "cache_read_input_tokens": 18944
+    },
+    "usage_turns": 8,
+    "wall_s": 67.1,
+    "timed_out": false,
+    "iterations": 8,
+    "compactions": 0,
+    "reason": "model finished",
+    "ok_flag": true,
+    "retries": 0,
+    "tools": {
+      "Bash": 3,
+      "Write": 4,
+      "Edit": 2,
+      "Read": 1
+    },
+    "n_tool_calls": 10,
+    "oracle": {
+      "ok": true,
+      "returncode": 0,
+      "timed_out": false,
+      "seconds": 4.74,
+      "detail": {
+        "idle_velocity_x": 0.0,
+        "jump_velocity_y": 4.33666658401489,
+        "landed_again": true,
+        "moved_left": -1.66666685044765,
+        "moved_right": 1.66666686534882,
+        "on_floor": true,
+        "player_script": true
+      }
+    },
+    "task": "g01_player_controller"
+  },
+  "claude": {
+    "arm": "claude",
+    "wall_s": 86.3,
+    "timed_out": false,
+    "is_error": false,
+    "subtype": "success",
+    "num_turns": 8,
+    "duration_api_ms": 77547,
+    "usage": {
+      "input_tokens": 192558,
+      "output_tokens": 5344,
+      "cache_read_input_tokens": 0
+    },
+    "context_window": 200000,
+    "reported_max_output": 32000,
+    "tools": {
+      "Bash": 7
+    },
+    "n_tool_calls": 7,
+    "n_tool_results": 7,
+    "stderr_tail": "",
+    "oracle": {
+      "ok": true,
+      "returncode": 0,
+      "timed_out": false,
+      "seconds": 4.63,
+      "detail": {
+        "idle_velocity_x": 0.0,
+        "jump_velocity_y": 4.33666658401489,
+        "landed_again": true,
+        "moved_left": -1.66666685044765,
+        "moved_right": 1.66666686534882,
+        "on_floor": true,
+        "player_script": true
+      }
+    },
+    "task": "g01_player_controller"
+  },
+  "run_label": "after model-tier profiles (pre-hotfix: contains ToolLoad by_name and blender playbook rule 4 bugs)"
+}

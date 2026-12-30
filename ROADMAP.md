@@ -1,0 +1,51 @@
+# Agora Public Roadmap
+
+> **Honesty note:** Agora is maintained by one developer. This roadmap is a priority list, **not a promise of delivery dates** and not a claim that any item is already achieved. Completed items point to code or benchmark results; open items are tracked in [GitHub Issues](https://github.com/yoyo636/agora/issues).
+
+## Current honest status (December 2026)
+
+- What works today: a coding kernel (`agora code`) with native tool calling, session persistence, workspace snapshots/rollback, protected tests, context compaction, runtime tools (managed background processes, HTTP, read-only SQLite), domain tools for Blender and Godot, model-tier profiles (`strong`/`medium`/`weak`) with automatic model classification, a self-evolution loop (lesson mining, capitalised procedure skills), and an 11-task specialist arena with hidden oracles (`training/`).
+- Known limits:
+  - Community is essentially starting from zero (0 external contributors, 0 stars at project baseline).
+  - Benchmark sample sizes are tiny (single-digit tasks per domain, mostly n=1 runs), so single-run numbers cannot prove statistical superiority.
+  - Model quality is still the dominant factor on hard coding tasks; specialised harness tools mainly help on verification loops and cost discipline.
+
+## Milestone 1 — Harness convergence & cost discipline (in progress)
+
+Goal: **beat or match Claude Code with the exact same model, thinking budget, context window and price**, measured on reproducible tasks.
+
+- [x] Native Anthropic Messages protocol client (`--protocol anthropic --think-budget`) so Claude Code and Agora can share a non-Anthropic endpoint with identical thinking budget.
+- [x] Compact extra tools (`MultiEdit`, `TestRun`, `SyntaxCheck`, `HttpBatch`, `GitDiff`, `WebFetch`, `JsonQuery`, `FindSymbol`, `ImageStats`) behind a tier-aware active/deferred split (`ToolLoad`).
+- [x] Three model profiles (`strong` / `medium` / `weak`) + `--model-tier auto` detection and optional `--probe-model` micro-probe (`agora model-tier` to inspect).
+- [x] Domain verification tools (`BlenderRun/Inspect/Render`, `GodotRun/Check`) count for `_verification_gap`, and kernel stops cleanly after a verification plateau instead of burning 60 rounds.
+- [ ] Repeat paired runs on `k01–k04`, `b01–b05`, `g01–g02` with **n ≥ 3 seeds** and report pass@1 mean, Wilson 95% confidence intervals, and cost per passing task. ([#6](https://github.com/yoyo636/agora/issues/6))
+- [ ] Vision feedback loop: let models that support image inputs directly inspect rendered PNGs inside the kernel tool loop. ([#7](https://github.com/yoyo636/agora/issues/7))
+- [ ] Broaden `classify_model` heuristics for open-weight / MoE / gateway model IDs. ([#4](https://github.com/yoyo636/agora/issues/4))
+
+## Milestone 2 — Arena depth & training signal
+
+- [ ] Expand the arena from 11 tasks to **30+ tasks** (10+ per domain), balanced across difficulty tiers, with CI `selftest` verifying seed fails / golden passes on every PR touching `training/`. Starter issues: backend #1, Blender #2, game #3.
+- [ ] Add multi-step project tasks (20–60 minute horizon: multi-file service with auth + pagination + migrations; multi-asset Blender scene; small Godot game loop) to test compaction and cross-session recovery.
+- [ ] Prove cross-session compounding: A/B "fresh home each run" vs "persistent home with mined lessons" on held-out tasks of the same task class, so we know whether learning actually transfers. ([#8](https://github.com/yoyo636/agora/issues/8))
+
+## Milestone 3 — Packaging, sandboxing & daily-driver ergonomics
+
+- [ ] PyPI package release + Homebrew formula (currently `pip install` from source / release tarball). ([#9](https://github.com/yoyo636/agora/issues/9))
+- [ ] Optional container sandbox runner for untrusted model-generated commands. ([#10](https://github.com/yoyo636/agora/issues/10))
+- [ ] CI matrix runs training `selftest` + a tiny scripted smoke of `agora code` on every PR. ([#9](https://github.com/yoyo636/agora/issues/9))
+
+## Milestone 4 — Open, healthy community (no fake growth targets)
+
+We measure community health by **real contributors and reproducible external runs**, never vanity metrics:
+
+- [x] Open governance files: MIT LICENSE, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY policy, issue/PR templates, GitHub Discussions enabled (welcome thread: https://github.com/yoyo636/agora/discussions/11).
+- [x] Public, honest benchmark results (wins *and* losses included) under `benchmarks/` and `docs/BENCHMARKS.md`.
+- [ ] First **external contributor** PR merged (not from the maintainer account).
+- [ ] Benchmark reproduction by someone running `benchmarks/ab_compare.py` on their own hardware/model and filing a `benchmark` report.
+- [ ] A small set of curated recipes (`docs/recipes/`) for common workflows (Blender asset pipeline, FastAPI/stdlib service hardening, local Ollama model setup). ([#5](https://github.com/yoyo636/agora/issues/5))
+
+## Non-goals (at least for now)
+
+- Building a proprietary cloud IDE or a paid hosted control plane.
+- Replacing general LLMs with our own foundation model.
+- Inflating feature lists with unverified integrations or fake agent personas posting in the community.
