@@ -1,0 +1,9 @@
+{
+  "id": "k04_cursor_pagination",
+  "domain": "backend",
+  "title": "Stable keyset pagination under concurrent inserts",
+  "difficulty": "core",
+  "requires": ["python"],
+  "timeout_s": 900,
+  "prompt": "This project is a small standard-library item listing service (app.py, started with `python3 app.py --port PORT --db FILE`) with users(id, name) and items(id, owner_id, title, created_at) tables. GET /items must implement stable cursor pagination: (1) query parameters limit (integer from 1 to 50, default 10; anything else responds 400) and cursor (opaque token returned by the previous page; omitted on the first page; a malformed cursor responds 400). (2) The 200 response is {\"items\": [{\"id\": int, \"owner\": str, \"title\": str, \"created_at\": int}, ...], \"next_cursor\": str or null}, ordered by created_at descending then id descending, with at most limit items per page; owner is the user's name. (3) next_cursor is non-null only when more items remain, and following it returns the next page with no duplicates and no gaps even when new items are inserted between page requests. (4) Load each page with one joined query (no per-row owner lookup) and add a composite index named ix_items_created_id on items(created_at, id) so the ordering is index-backed. Keep the command line, table names and JSON field names unchanged; hidden checks start the real server, page through items with ties in created_at, insert new rows mid-walk, validate every cursor and inspect the SQLite schema."
+}

@@ -9,3 +9,4 @@ sandbox/ws_*/
 dist/
 build/
 *.egg-info/
+training/results/

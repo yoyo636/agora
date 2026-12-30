@@ -1,0 +1,20 @@
+{
+  "id": "b02_manifold_cup",
+  "domain": "blender",
+  "title": "Watertight low-poly cup",
+  "difficulty": "core",
+  "requires": [
+    "blender"
+  ],
+  "timeout_s": 600,
+  "prompt": "Write build.py so that `blender --background --factory-startup --python build.py` builds a low-poly ceramic cup named Cup as one single connected, watertight solid (a closed vessel; it does not need an open cavity, but every edge must be manifold and there must be no boundary or loose geometry). Constraints: all faces are triangles or quads and the mesh has at most 600 triangles; the cup stands on the ground plane (world bounding box min Z = 0), is 0.10 to 0.14 m tall, and fits inside 0.14 m x 0.14 m with X and Y extents each at least 0.06 m; the object sits at the world origin with applied transforms (scale 1,1,1, rotation 0) and origin at the centre of its base. Give it one Principled BSDF material named Glaze with base colour about (0.55, 0.75, 0.68) and roughness at most 0.35, with outward-facing normals. Save out/cup.blend and export out/cup.glb (GLB).",
+  "oracle": [
+    "{blender}",
+    "--background",
+    "--factory-startup",
+    "--python",
+    "{taskdir}/oracle.py",
+    "--",
+    "{workdir}"
+  ]
+}

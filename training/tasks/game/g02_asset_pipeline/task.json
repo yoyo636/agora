@@ -1,0 +1,11 @@
+{
+  "id": "g02_asset_pipeline",
+  "domain": "game",
+  "title": "Blender GLB into a verified Godot 3D scene",
+  "difficulty": "core",
+  "requires": ["godot"],
+  "draft": true,
+  "notes": "Godot 4 arena draft: oracle and golden are written but not yet executed on a machine with the engine installed. Install with `brew install --cask godot`, then run `python3 training/harness.py selftest --domain game`.",
+  "timeout_s": 900,
+  "prompt": "The project already contains assets/crate.glb (a 2 m red crate exported from Blender). Build a minimal Godot 4 project that brings it in as a static obstacle: project.godot with run/main_scene set to res://main.tscn, and main.tscn whose root is a Node3D named Level containing (a) an instanced scene from res://assets/crate.glb named Crate, and (b) a StaticBody3D named CrateCollider at (0, 1, 0) with a CollisionShape3D child using a BoxShape3D of size (2, 2, 2). Loading main.tscn with `godot --headless --path .` must succeed without errors, and the instanced Crate must contain at least one MeshInstance3D."
+}

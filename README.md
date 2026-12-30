@@ -218,6 +218,23 @@ Selection rules: `--plain` forces line mode; `--tui` forces full-screen (a clear
 
 **UI/kernel decoupling**: `agora/ui/bridge.py` is pure Python with zero Textual dependency and drives the interface through read-only kernel callbacks (`on_delta`, `on_reasoning`, `on_tool_start`, `on_step`) and `cancel_event`; `agora/ui/launcher.py` owns mode selection and `--help`; kernel business logic is untouched (lesson text is all English so Chinese never leaks into the UI).
 
+## Specialist training arena (Blender · 3D games · backend)
+
+General agents stall in scripted 3D work and backend concurrency for the same reason: nothing measures the artefact. Agora ships three domain packs plus an open training ground:
+
+- **Domain packs** (`agora/core/domains.py`): `agora code --domain blender|game|backend ...` injects a playbook and verification contract into the kernel prompt; `agora domains [blender]` prints one. Each pack also adds failure signatures that `LessonMiner` turns into procedure skills for the next session (12 domain rules, 30 in total).
+- **Arena** (`training/`): 11 tasks with deterministic hidden oracles that run outside the agent's workspace — 5 Blender (headless re-open + measure geometry, materials, render pixels), 4 backend (real HTTP server, concurrent clients, direct SQLite assertions) and 2 Godot drafts. Every runnable task carries a `golden/` solution, and `selftest` proves the starter state fails while the golden passes (9/9 green).
+- **Head-to-head runners**: `run --agent agora --model ...` versus `run --agent claude` on the same prompt, workspace, oracle and timeout; results land as JSONL + Markdown in `training/results/`.
+
+```bash
+agora domains                                   # list packs
+agora domains blender                           # print one playbook
+python3 training/harness.py selftest            # seed fails, golden passes
+python3 training/harness.py run --agent scripted --domain backend
+```
+
+Design, curriculum, fair-comparison protocol and roadmap: [docs/SPECIALIST_TRAINING.md](docs/SPECIALIST_TRAINING.md).
+
 ## How it gets stronger
 
 One capitalization cycle, six steps:

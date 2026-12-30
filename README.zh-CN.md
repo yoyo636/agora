@@ -221,6 +221,23 @@ python3 -m agora.cli ui --help
 
 **UI 与内核解耦**：`agora/ui/bridge.py` 纯 Python 零 Textual 依赖，通过内核只读回调（`on_delta`、`on_reasoning`、`on_tool_start`、`on_step`）与 `cancel_event` 驱动界面；`agora/ui/launcher.py` 负责模式选择与 `--help`；内核业务逻辑未改动（戒律文本已统一为英文以免中文泄漏进界面）。
 
+## 专项强化训练场（Blender · 3D 游戏 · 后端）
+
+通用 agent 在脚本化 3D 与后端并发上翻车的原因相同：没人量过产物。Agora 为此提供三个领域包与一套公开训练场：
+
+- **领域包**（`agora/core/domains.py`）：`agora code --domain blender|game|backend ...` 会把该领域的 playbook 与验证契约注入内核提示词；`agora domains [blender]` 可单独打印。每个包还带失败签名，`LessonMiner` 会把它们蒸馏成下一会话的 procedure 技能（领域规则 12 条，总计 30 条）。
+- **训练场**（`training/`）：11 道题，隐藏 oracle 在 agent 工作区之外运行并测真实状态——Blender 5 题（无头重开产物，量几何、材质、渲染像素）、后端 4 题（真 HTTP 服务、并发客户端、直读 SQLite）、Godot 4 草稿 2 题。每道可运行题附 `golden/` 参考解，`selftest` 证明"种子必败、金标必过"（9/9 通过）。
+- **同题对比**：`run --agent agora --model ...` 与 `run --agent claude` 使用同题面、同工作区、同 oracle、同超时；结果写入 `training/results/`（JSONL + Markdown）。
+
+```bash
+agora domains                                   # 列出领域包
+agora domains blender                           # 打印某个 playbook
+python3 training/harness.py selftest            # 种子必败、金标必过
+python3 training/harness.py run --agent scripted --domain backend
+```
+
+设计、课程、与 Claude Code 的公平对比协议与路线图：[docs/SPECIALIST_TRAINING.md](docs/SPECIALIST_TRAINING.md)。
+
 ## 它怎么变强
 
 一次资本化循环，六步：

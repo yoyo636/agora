@@ -315,7 +315,7 @@ def cmd_code(args: argparse.Namespace) -> int:
         base_url=client.base_url,
         max_iterations=args.max_iterations,
         parallel_reads=not args.no_parallel,
-        system=agent.kernel_system_prompt(SYSTEM_PROMPT),
+        system=agent.kernel_system_prompt(SYSTEM_PROMPT, domain=getattr(args, "domain", "")),
         max_output_tokens=getattr(args, "max_tokens", 4096) or 4096,
         context_tokens=getattr(args, "context_tokens", 0) or 0,
         snapshot=not getattr(args, "no_snapshot", False),
@@ -453,6 +453,21 @@ def cmd_respond(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_domains(args: argparse.Namespace) -> int:
+    """List specialist domain packs, or print one pack's playbook."""
+    from .core.domains import domain_catalog, domain_prompt, resolve_domain
+
+    if args.name:
+        pack = resolve_domain(args.name)
+        if pack is None:
+            print("unknown domain: %s (available: %s)" % (args.name, ", ".join(sorted(d["id"] for d in domain_catalog()))))
+            return 2
+        print(domain_prompt(pack.id))
+        return 0
+    _dump(domain_catalog())
+    return 0
+
+
 def cmd_policy(args: argparse.Namespace) -> int:
     agent = _agent(args)
     if args.set:
@@ -566,10 +581,17 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--set", action="append", default=[])
     p.set_defaults(func=cmd_policy)
 
+    p = sub.add_parser("domains", help="list specialist domain packs or print one pack's playbook")
+    p.add_argument("name", nargs="?", default="")
+    p.set_defaults(func=cmd_domains)
+
 
     p = sub.add_parser("code", help="run the programming kernel on a task")
     p.add_argument("task", nargs="?", default="", help="what you want done (optional when --resume is given)")
     p.add_argument("--cwd", default=".", help="project directory")
+    from .core.domains import DOMAINS
+
+    p.add_argument("--domain", default="", choices=sorted(DOMAINS) + ["none"], help="specialist domain pack: inject its playbook and verification contract")
     p.add_argument("--model", default="", help="model id, e.g. qwen2.5:3b")
     p.add_argument("--base-url", default="", help="OpenAI-compatible base URL (defaults to local ollama or AGORA_LLM_BASE_URL)")
     p.add_argument("--api-key", default="", help="API key for --base-url (defaults to AGORA_LLM_API_KEY)")

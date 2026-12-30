@@ -1,0 +1,20 @@
+{
+  "id": "b05_fix_script",
+  "domain": "blender",
+  "title": "Repair a script whose transforms and material never reach the artefact",
+  "difficulty": "hard",
+  "requires": [
+    "blender"
+  ],
+  "timeout_s": 600,
+  "prompt": "The starter build.py is supposed to build a single signpost and write out/signpost.blend and out/signpost.glb when run as `blender --background --factory-startup --python build.py`. The signpost must be one closed mesh object named Signpost: a box 0.20 m (X) x 0.20 m (Y) x 2.00 m (Z) standing on the ground, centred on the world origin in X and Y (world bounding box X and Y from -0.10 to 0.10, Z from 0 to 2.00). Its transforms must be applied: scale (1,1,1), rotation 0, and the object location at the world origin. It must use one Principled BSDF material named Cedar with base colour about (0.45, 0.3, 0.15) and roughness 0.6, and the GLB must keep the material. Fix build.py so the script runs cleanly and the saved and exported artefacts satisfy every requirement.",
+  "oracle": [
+    "{blender}",
+    "--background",
+    "--factory-startup",
+    "--python",
+    "{taskdir}/oracle.py",
+    "--",
+    "{workdir}"
+  ]
+}

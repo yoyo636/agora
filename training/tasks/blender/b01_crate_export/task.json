@@ -1,0 +1,20 @@
+{
+  "id": "b01_crate_export",
+  "domain": "blender",
+  "title": "Export a named, measured crate",
+  "difficulty": "core",
+  "requires": [
+    "blender"
+  ],
+  "timeout_s": 600,
+  "prompt": "Write build.py in the project root. When run as `blender --background --factory-startup --python build.py`, it must build a single mesh object named Crate: a cube exactly 2 m on each side, centred on the world origin (world bounding box from -1 to 1 on X, Y and Z), with one Principled BSDF material named CrateRed whose Base Color is about (0.8, 0.05, 0.03) and Roughness 0.8. The script must start from an empty scene, save out/crate.blend and export out/crate.glb (glTF binary, modifiers applied). The finished scene contains nothing except Crate. Use only Blender's built-in modules; no external downloads.",
+  "oracle": [
+    "{blender}",
+    "--background",
+    "--factory-startup",
+    "--python",
+    "{taskdir}/oracle.py",
+    "--",
+    "{workdir}"
+  ]
+}

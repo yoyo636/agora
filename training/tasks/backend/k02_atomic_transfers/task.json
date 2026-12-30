@@ -1,0 +1,9 @@
+{
+  "id": "k02_atomic_transfers",
+  "domain": "backend",
+  "title": "Concurrent transfers that never lose or overdraw money",
+  "difficulty": "hard",
+  "requires": ["python"],
+  "timeout_s": 900,
+  "prompt": "This project is a small standard-library bank transfer service (app.py, started with `python3 app.py --port PORT --db FILE`). Accounts live in the accounts table (id INTEGER PRIMARY KEY, balance INTEGER NOT NULL CHECK (balance >= 0)). POST /transfer accepts JSON {\"from\": int, \"to\": int, \"amount\": int}, moves amount from one account to the other, and responds 200 with JSON {\"from\": int, \"to\": int, \"amount\": int, \"from_balance\": int, \"to_balance\": int}. Requirements: amount must be a positive integer, from must differ from to, and both accounts must exist; invalid input responds 400 and an unknown account responds 404; insufficient funds responds 409 with a JSON error and changes nothing. Under many concurrent requests the service must stay consistent: no 500 responses, no negative balance, the total sum of balances never changes, every 200 response accounts for exactly one transfer, and a transfer either fully happens or does not happen at all. Keep the command line, table name and JSON field names unchanged; hidden checks run the real server with concurrent clients and inspect the SQLite file."
+}

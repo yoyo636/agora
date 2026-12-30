@@ -19,6 +19,7 @@ from typing import Any, Dict, List, Optional
 from .briefing import Briefing, DecisionItem, DecisionLedger, Refusal, RefusalEngine, RefusalLedger
 from .capital import Asset, CapitalBook, CycleReport
 from .community import Community
+from .domains import domain_prompt
 from .goals import Goal, GoalBook, StepOutcome
 from .grants import Decision, Grant, GrantLedger
 from .identity import Identity, ReceiptBook
@@ -667,8 +668,11 @@ class Agent:
 
         return procedures_text(self.skills)
 
-    def kernel_system_prompt(self, base: str = "") -> str:
+    def kernel_system_prompt(self, base: str = "", domain: str = "") -> str:
         base = base or ""
+        pack = domain_prompt(domain)
+        if pack:
+            base = (base + "\n\n" + pack) if base else pack
         lessons = self.procedure_lessons()
         if not lessons:
             return base

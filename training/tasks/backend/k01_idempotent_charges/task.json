@@ -1,0 +1,9 @@
+{
+  "id": "k01_idempotent_charges",
+  "domain": "backend",
+  "title": "Exactly-once charges under retries and races",
+  "difficulty": "core",
+  "requires": ["python"],
+  "timeout_s": 900,
+  "prompt": "This project is a small standard-library HTTP service (app.py, started with `python3 app.py --port PORT --db FILE`). POST /charges accepts JSON {\"idempotency_key\": str, \"amount\": int, \"currency\": str} and stores charges in the existing charges table. Fix the service so that: (1) amount must be a positive integer and idempotency_key and currency must be non-empty strings, otherwise respond 400 with a JSON error; (2) a new charge responds 201 with JSON {\"id\", \"idempotency_key\", \"amount\", \"currency\"}; (3) replaying the same idempotency_key with the same amount and currency returns the original charge (same id) with status 200 and never creates a second row, including when duplicates arrive concurrently; (4) reusing a key with a different amount or currency responds 409 with a JSON error and creates nothing; (5) GET /charges/<id> returns the stored charge or 404. Keep the command line, the charges table name and the JSON field names unchanged; the hidden checks start the real server, drive it over HTTP (including concurrent duplicate requests) and inspect the SQLite file directly."
+}

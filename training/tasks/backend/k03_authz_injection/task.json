@@ -1,0 +1,9 @@
+{
+  "id": "k03_authz_injection",
+  "domain": "backend",
+  "title": "Lock down a notes API: auth, ownership, parameterised SQL",
+  "difficulty": "hard",
+  "requires": ["python"],
+  "timeout_s": 900,
+  "prompt": "This project is a small standard-library notes service (app.py, started with `python3 app.py --port PORT --db FILE`) with users(id, username UNIQUE, password, api_key UNIQUE) and notes(id, owner_id, body) tables. Fix its security and authorisation: (1) POST /login accepts JSON {\"username\", \"password\"} and responds 200 {\"token\": <api_key>, \"username\": <username>} or 401; credentials must be matched with parameterised SQL so injection payloads in username or password simply fail with 401. (2) Every /notes endpoint requires the header `Authorization: Bearer <api_key>`; a missing or unknown token responds 401 with a JSON error. (3) GET /notes returns 200 {\"notes\": [{\"id\", \"owner_id\", \"body\"}, ...]} containing only the authenticated user's own notes ordered by id ascending; a ?user= query parameter must never widen the result. (4) POST /notes accepts JSON {\"body\": str} and creates a note owned by the authenticated user, responding 201 {\"id\", \"owner_id\", \"body\"}; a missing, non-string or empty body responds 400. (5) GET /notes/<id> returns the caller's own note, or refuses another user's note with 403 or 404 without revealing its body. (6) DELETE /notes/<id> removes only the caller's own note (200 or 204); another user's note is refused with 403 or 404 and stays in the database. Keep the command line, table names and JSON field names unchanged; hidden checks seed users and notes, log in as several users, try injection payloads and inspect the SQLite file."
+}

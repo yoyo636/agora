@@ -1,0 +1,74 @@
+# Training arena
+
+Specialist training ground for the three domain packs in `agora/core/domains.py`:
+Blender scripted 3D modelling, Godot 4 3D games, and backend engineering.
+
+Every task is a directory under `tasks/<domain>/<task>/`:
+
+```
+task.json    id, domain, difficulty, prompt, requires, timeout, oracle argv
+seed/        starter files copied into a throwaway workspace for the agent
+oracle.py    hidden verifier; runs against the workspace from outside, never inside
+golden/      reference solution overlay, used only by `selftest`
+```
+
+An agent never sees `oracle.py` or `golden/`: only `seed/` is copied into its workspace.
+Oracles start real processes (Blender in background mode, the real HTTP server + SQLite,
+Godot headless) and assert measurable state, not prose.
+
+## Commands
+
+```bash
+python3 training/harness.py list                      # all tasks, requirements, drafts
+python3 training/harness.py selftest                  # seed must fail, golden must pass
+python3 training/harness.py selftest --domain blender
+python3 training/harness.py run --agent scripted --domain blender   # golden overlay, pipeline check
+python3 training/harness.py run --agent agora --domain backend --model <model>
+python3 training/harness.py run --agent claude --domain backend
+python3 training/harness.py report training/results/<stamp>-<agent>.jsonl
+```
+
+Environment overrides: `AGORA_LLM_BASE_URL`, `AGORA_LLM_API_KEY` (Agora endpoint),
+`AGORA_BLENDER_BIN`, `AGORA_GODOT_BIN` (binary discovery).
+
+The Claude runner calls `claude -p <prompt> --permission-mode bypassPermissions`
+in the task workspace; override with `--claude-bin`, `--permission-mode`, `--agent-arg`.
+Results are written to `training/results/<timestamp>-<agent>.jsonl` plus a `.md` summary
+(the directory is git-ignored).
+
+## Current tasks
+
+| domain | task | difficulty | what the oracle measures |
+|---|---|---|---|
+| blender | `b01_crate_export` | core | named 2 m cube, world bbox, manifold, Principled material, GLB round-trip |
+| blender | `b02_manifold_cup` | core | watertight single-component lathe, tri budget, footprint, signed volume > 0, GLB |
+| blender | `b03_material_render` | hard | scene composition, Cycles CPU settings, 480x360 PNG pixel statistics (blue coverage) |
+| blender | `b04_fence_array` | core | collection membership, five post positions/sizes, shared material, GLB |
+| blender | `b05_fix_script` | hard | repair starter script: applied transforms, baked geometry, material in GLB |
+| backend | `k01_idempotent_charges` | core | 400 validation, 200 replay, 409 conflict, 8 concurrent duplicates -> 1 row |
+| backend | `k02_atomic_transfers` | hard | 400/404/409 paths, 16x6 concurrent storm, conserved total, exact balances |
+| backend | `k03_authz_injection` | hard | Bearer auth, injection login 401, ownership on read/create/delete, DB intact |
+| backend | `k04_cursor_pagination` | core | composite index, limit/cursor validation, full walk, inserts mid-walk |
+| game | `g01_player_controller` | core | **draft** (needs Godot): input map, CharacterBody3D movement/jump by physics frames |
+| game | `g02_asset_pipeline` | core | **draft** (needs Godot): crate.glb instanced, mesh AABB, StaticBody3D box collider |
+
+Draft tasks are written and shipped with golden overlays, but have not been executed on a
+machine with Godot installed. Install it (`brew install --cask godot`) and run
+`selftest --domain game` before trusting or citing them.
+
+## Adding a task
+
+1. Create `tasks/<domain>/<task_id>/task.json` with `id`, `domain`, `title`, `difficulty`,
+   `requires`, `prompt`, and (for Blender) the `oracle` argv:
+   `["{blender}", "--background", "--factory-startup", "--python", "{taskdir}/oracle.py", "--", "{workdir}"]`.
+   The default oracle argv is `["{python}", "{taskdir}/oracle.py", "{workdir}"]`.
+2. Put starter files in `seed/` (if the task starts from an existing project) and the
+   reference solution in `golden/`.
+3. Write `oracle.py` so it prints one final line
+   `ORACLE_RESULT {"ok": true|false, "checks": {...}, "errors": [...]}` and exits 0/1.
+   Assert numbers and state (dimensions, topology, HTTP status, SQLite rows, pixels).
+4. Run `selftest` — the starter state must fail and the golden solution must pass.
+   If the golden fails, fix the oracle or the golden; never soften the task spec.
+
+The full design, curriculum, fair-comparison protocol against Claude Code, and roadmap are in
+[`docs/SPECIALIST_TRAINING.md`](../docs/SPECIALIST_TRAINING.md).

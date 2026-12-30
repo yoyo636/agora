@@ -1,0 +1,20 @@
+{
+  "id": "b03_material_render",
+  "domain": "blender",
+  "title": "Three-point lit render that proves the orb is in frame",
+  "difficulty": "hard",
+  "requires": [
+    "blender"
+  ],
+  "timeout_s": 900,
+  "prompt": "Write build.py so that `blender --background --factory-startup --python build.py` builds and renders a small studio: a smooth UV sphere named Orb with radius 0.5 m centred at (0, 0, 0.5); a ground plane named Floor 6 m x 6 m at Z = 0; material Azure on Orb (Principled BSDF, base colour about (0.05, 0.25, 0.8), roughness 0.2) and material Slate on Floor (Principled BSDF, base colour about mid-grey 0.5, roughness 0.9). Add at least three light objects (a key/fill/rim rig) and a camera aimed at the orb so the orb and some floor are visible. Render a 480 x 360 PNG to out/orb.png using Cycles on CPU with at most 32 samples, and save the scene to out/orb.blend with the camera and render settings still in place. The render must not be blank: the orb should read as blue and cover at least 3 percent of the frame.",
+  "oracle": [
+    "{blender}",
+    "--background",
+    "--factory-startup",
+    "--python",
+    "{taskdir}/oracle.py",
+    "--",
+    "{workdir}"
+  ]
+}

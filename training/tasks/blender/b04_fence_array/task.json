@@ -1,0 +1,20 @@
+{
+  "id": "b04_fence_array",
+  "domain": "blender",
+  "title": "Fence of five measured posts in a named collection",
+  "difficulty": "core",
+  "requires": [
+    "blender"
+  ],
+  "timeout_s": 600,
+  "prompt": "Write build.py so that `blender --background --factory-startup --python build.py` builds a fence of five identical posts named Post_1, Post_2, Post_3, Post_4 and Post_5, all linked into one collection named Fence and nothing else in the scene. Each post is a box 0.12 m wide (X), 0.12 m deep (Y) and 1.20 m tall (Z), standing on the ground (world min Z = 0) with centres at x = 0.00, 0.80, 1.60, 2.40 and 3.20 and y = 0. Apply transforms on every post (scale 1,1,1, rotation 0) and give all five one shared Principled BSDF material named Timber with base colour about (0.35, 0.2, 0.1) and roughness 0.7. Save out/fence.blend and export out/fence.glb containing only the five posts.",
+  "oracle": [
+    "{blender}",
+    "--background",
+    "--factory-startup",
+    "--python",
+    "{taskdir}/oracle.py",
+    "--",
+    "{workdir}"
+  ]
+}

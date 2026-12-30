@@ -19,6 +19,7 @@ import re
 from dataclasses import dataclass
 from typing import Any, Dict, List, Optional
 
+from .domains import domain_lesson_rules
 from .skills import SkillStore, SkillVersion
 
 # Each rule: a signature to recognise the failure, and the discipline that
@@ -84,6 +85,10 @@ LESSON_RULES: List[Dict[str, Any]] = [
     },
 ]
 
+# Domain packs (Blender, 3D games, backend) add their own failure signatures:
+# a domain-specific mistake made once is carried into the next session too.
+LESSON_RULES.extend(domain_lesson_rules())
+
 
 @dataclass
 class Lesson:
@@ -111,6 +116,10 @@ class LessonMiner:
 
     def mine(self, events: List[Any], min_occurrences: int = 1) -> List[Lesson]:
         buckets: Dict[str, List[str]] = {}
+        # Domain signatures are more specific than the general rules (e.g. a Godot
+        # "Failed loading resource" line also matches the generic FAILED rule), so
+        # they get first refusal on each failure.
+        ordered_rules = sorted(LESSON_RULES, key=lambda rule: 0 if rule.get("domain") else 1)
         for event in events:
             if event.kind != "kernel.step":
                 continue
@@ -120,7 +129,7 @@ class LessonMiner:
             text = " ".join(str(payload.get(k) or "") for k in ("error", "output"))
             if not text.strip():
                 continue
-            for rule in LESSON_RULES:
+            for rule in ordered_rules:
                 if re.search(rule["match"], text, re.IGNORECASE):
                     buckets.setdefault(rule["id"], []).append(text[:200])
                     break
