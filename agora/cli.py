@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import json
 import sys
 from pathlib import Path
@@ -274,13 +275,29 @@ def cmd_code(args: argparse.Namespace) -> int:
     def _report_retry(attempt, total, err):
         print("[retry %d/%d] 模型请求暂失败（%s），退避后重试…" % (attempt, total, str(err)[:120]), file=sys.stderr, flush=True)
 
-    client = OpenAIChatClient(
-        model=model,
-        base_url=getattr(args, "base_url", "") or "",
-        api_key=getattr(args, "api_key", "") or "",
-        num_ctx=getattr(args, "num_ctx", 0),
-        on_retry=_report_retry,
-    )
+    protocol = getattr(args, "protocol", "openai") or "openai"
+    context_tokens = getattr(args, "context_tokens", 0) or 0
+    if protocol == "anthropic":
+        from .core.chat import AnthropicChatClient
+
+        client = AnthropicChatClient(
+            model=model,
+            base_url=getattr(args, "base_url", "") or "",
+            api_key=getattr(args, "api_key", "") or "",
+            num_ctx=context_tokens or getattr(args, "num_ctx", 0),
+            thinking_budget=getattr(args, "think_budget", 0),
+            timeout=getattr(args, "llm_timeout", 0) or 600.0,
+            on_retry=_report_retry,
+        )
+    else:
+        client = OpenAIChatClient(
+            model=model,
+            base_url=getattr(args, "base_url", "") or "",
+            api_key=getattr(args, "api_key", "") or "",
+            num_ctx=context_tokens or getattr(args, "num_ctx", 0),
+            timeout=getattr(args, "llm_timeout", 0) or 300.0,
+            on_retry=_report_retry,
+        )
     if not getattr(args, "skip_preflight", False):
         check = client.check_model()
         if not check.get("ok"):
@@ -291,8 +308,12 @@ def cmd_code(args: argparse.Namespace) -> int:
     if agent.toolsmith.coder is None:
         from .core.models import APICoder, OpenAIClient
 
+        from .core.chat import OpenAIChatClient as _OAIClient
+
+        forge_base = client.base_url if isinstance(client, _OAIClient) else (os.environ.get("AGORA_LLM_BASE_URL") or "")
+        forge_key = client.api_key
         agent.toolsmith.coder = APICoder(
-            client=OpenAIClient(base_url=client.base_url, api_key=client.api_key, model=args.forge_model or model)
+            client=OpenAIClient(base_url=forge_base, api_key=forge_key, model=args.forge_model or model)
         )
 
     session_id = ""
@@ -607,6 +628,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--api-key", default="", help="API key for --base-url (defaults to AGORA_LLM_API_KEY)")
     p.add_argument("--num-ctx", type=int, default=0, help="Ollama native context window size (default 16384 for local Ollama)")
     p.add_argument("--context-tokens", type=int, default=0, help="token budget for compaction (defaults to num_ctx)")
+    p.add_argument("--protocol", default="openai", choices=["openai", "anthropic"], help="chat wire protocol for --base-url")
+    p.add_argument("--think-budget", type=int, default=0, help="thinking budget_tokens per turn (Anthropic protocol; 0 disables thinking)")
+    p.add_argument("--llm-timeout", type=float, default=0, help="per-request LLM timeout in seconds (default 300 OpenAI / 600 Anthropic)")
     p.add_argument("--max-tokens", type=int, default=4096, help="max output tokens per LLM response")
     p.add_argument("--forge-model", default="", help="optional model used when Forge writes a new tool (defaults to --model)")
     p.add_argument("--share", action="store_true", help="offer tools forged in this session to the community market")

@@ -480,6 +480,314 @@ class ScriptedChatClient(ChatClient):
         return AssistantTurn(content=turn.get("text", ""), tool_calls=calls, finish_reason="tool_calls")
 
 
+class AnthropicChatClient(ChatClient):
+    """Native Anthropic Messages client (/v1/messages), OpenAI-shaped on the outside.
+
+    The kernel stores messages in OpenAI form (assistant tool_calls + tool roles).
+    This client converts them to Anthropic content blocks per request so the
+    harness can be benchmarked against an Anthropic-native endpoint with the exact
+    same thinking budget, context window and max_tokens as Claude Code.
+    """
+
+    def __init__(
+        self,
+        base_url: str = "",
+        api_key: str = "",
+        model: str = "",
+        timeout: float = 600.0,
+        num_ctx: int = 0,
+        thinking_budget: int = 0,
+        max_retries: int = 5,
+        retry_sleep: float = 0.5,
+        on_retry: Any = None,
+        on_delta: Optional[Any] = None,
+        on_reasoning: Optional[Any] = None,
+    ):
+        raw_base = (base_url or os.environ.get("AGORA_ANTHROPIC_BASE_URL") or os.environ.get("AGORA_LLM_BASE_URL") or "https://api.anthropic.com").rstrip("/")
+        if raw_base.endswith("/messages"):
+            self.url = raw_base
+            self.base_url = raw_base[: -len("/messages")]
+        elif raw_base.endswith("/v1"):
+            self.url = raw_base + "/messages"
+            self.base_url = raw_base
+        else:
+            self.url = raw_base + "/v1/messages"
+            self.base_url = raw_base + "/v1"
+        self.api_key = api_key or os.environ.get("AGORA_LLM_API_KEY") or os.environ.get("ANTHROPIC_API_KEY") or ""
+        self.model = model or os.environ.get("AGORA_LLM_MODEL") or ""
+        self.timeout = timeout
+        self.num_ctx = num_ctx
+        self.thinking_budget = max(0, int(thinking_budget or 0))
+        self.max_retries = max(0, max_retries)
+        self.retry_sleep = max(0.0, retry_sleep)
+        self.on_retry = on_retry
+        self.on_delta = on_delta
+        self.on_reasoning = on_reasoning
+
+    def check_model(self, timeout: float = 15.0) -> Dict[str, Any]:
+        payload = {
+            "model": self.model,
+            "max_tokens": 16,
+            "messages": [{"role": "user", "content": "ping"}],
+            "thinking": {"type": "disabled"},
+        }
+        try:
+            req = urllib.request.Request(self.url, data=json.dumps(payload).encode("utf-8"), headers=self._headers())
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            return {"ok": True, "model": self.model, "raw": data}
+        except urllib.error.HTTPError as exc:
+            return {"ok": False, "error": "HTTP %d: %s" % (exc.code, exc.read()[:160].decode("utf-8", errors="replace"))}
+        except Exception as exc:
+            return {"ok": False, "error": str(exc)}
+
+    def _headers(self) -> Dict[str, str]:
+        return {
+            "Content-Type": "application/json",
+            "anthropic-version": "2023-06-01",
+            "x-api-key": self.api_key,
+            "Authorization": "Bearer " + self.api_key,
+        }
+
+    @staticmethod
+    def convert_messages(messages: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+        out: List[Dict[str, Any]] = []
+        for m in messages:
+            role = m.get("role")
+            if role == "system":
+                continue  # kernel passes system separately
+            if role == "tool":
+                content = m.get("content")
+                block = {
+                    "type": "tool_result",
+                    "tool_use_id": m.get("tool_call_id", ""),
+                    "content": content if isinstance(content, str) else json.dumps(content, ensure_ascii=False),
+                }
+                if out and out[-1].get("role") == "user" and out[-1].get("_tool_batch"):
+                    out[-1]["content"].append(block)
+                else:
+                    out.append({"role": "user", "content": [block], "_tool_batch": True})
+                continue
+            if role == "assistant":
+                blocks: List[Dict[str, Any]] = []
+                content = m.get("content")
+                if isinstance(content, str) and content:
+                    blocks.append({"type": "text", "text": content})
+                for tc in m.get("tool_calls") or []:
+                    fn = tc.get("function") or {}
+                    raw_args = fn.get("arguments") or "{}"
+                    try:
+                        parsed = json.loads(raw_args) if isinstance(raw_args, str) else (raw_args or {})
+                    except ValueError:
+                        parsed = {}
+                    if not isinstance(parsed, dict):
+                        parsed = {"value": parsed}
+                    blocks.append({
+                        "type": "tool_use",
+                        "id": tc.get("id") or "",
+                        "name": fn.get("name") or "",
+                        "input": parsed,
+                    })
+                out.append({"role": "assistant", "content": blocks or [{"type": "text", "text": "(empty)"}]})
+                continue
+            # user
+            content = m.get("content")
+            if isinstance(content, list):
+                blocks = []
+                for c in content:
+                    if isinstance(c, dict) and c.get("type") == "text":
+                        blocks.append({"type": "text", "text": c.get("text", "")})
+                    else:
+                        blocks.append({"type": "text", "text": str(c)})
+            else:
+                blocks = [{"type": "text", "text": str(content or "")}]
+            if out and out[-1].get("role") == "user":
+                out[-1]["content"].extend(blocks)
+            else:
+                out.append({"role": "user", "content": blocks})
+        for item in out:
+            item.pop("_tool_batch", None)
+        return out
+
+    @staticmethod
+    def convert_tools(tools: Optional[List[Dict[str, Any]]]) -> List[Dict[str, Any]]:
+        out = []
+        for t in tools or []:
+            fn = t.get("function") or t
+            schema = fn.get("parameters") or {"type": "object", "properties": {}}
+            out.append({
+                "name": fn.get("name", ""),
+                "description": fn.get("description", ""),
+                "input_schema": schema,
+            })
+        return out
+
+    def _payload(self, messages, tools, system, max_tokens, temperature, stream) -> Dict[str, Any]:
+        budget = self.thinking_budget
+        max_out = max(256, int(max_tokens))
+        if budget and budget >= max_out:
+            max_out = budget + 1024
+        payload: Dict[str, Any] = {
+            "model": self.model,
+            "max_tokens": max_out,
+            "temperature": temperature,
+            "messages": self.convert_messages(messages),
+        }
+        if system:
+            payload["system"] = system
+        if tools:
+            payload["tools"] = self.convert_tools(tools)
+        if budget > 0:
+            payload["thinking"] = {"type": "enabled", "budget_tokens": budget}
+        else:
+            payload["thinking"] = {"type": "disabled"}
+        if stream:
+            payload["stream"] = True
+        return payload
+
+    def complete(self, messages, tools=None, system="", max_tokens=4096, temperature=0.2, stream=True) -> AssistantTurn:
+        payload = self._payload(messages, tools, system, max_tokens, temperature, stream)
+        last_error: Optional[Exception] = None
+        for attempt in range(self.max_retries + 1):
+            try:
+                if stream:
+                    return self._stream(payload)
+                return self._blocking(payload)
+            except ChatError as exc:
+                last_error = exc
+                if not exc.retryable:
+                    raise
+            except (urllib.error.URLError, TimeoutError, socket.timeout, http.client.HTTPException, ConnectionError, OSError) as exc:
+                last_error = exc
+            if attempt < self.max_retries and self.on_retry is not None:
+                try:
+                    self.on_retry(attempt + 1, self.max_retries, last_error)
+                except Exception:
+                    pass
+            if attempt < self.max_retries and self.retry_sleep:
+                if _is_rate_limit(last_error):
+                    raw_after = getattr(last_error, "retry_after", 0.0) if last_error else 0.0
+                    base = max(8.0, self.retry_sleep * 16)
+                    delay = raw_after if raw_after else min(45.0, base * (2 ** attempt))
+                    time.sleep(min(90.0, delay) + random.uniform(0, 1.0))
+                else:
+                    time.sleep(min(8.0, self.retry_sleep * (2 ** attempt)) + random.uniform(0, self.retry_sleep * 0.2))
+        if isinstance(last_error, ChatError):
+            raise last_error
+        raise ChatError("LLM request failed after %d attempts: %s" % (self.max_retries + 1, last_error))
+
+    def _open(self, payload: Dict[str, Any]):
+        req = urllib.request.Request(self.url, data=json.dumps(payload, ensure_ascii=False).encode("utf-8"), headers=self._headers())
+        try:
+            return urllib.request.urlopen(req, timeout=self.timeout)
+        except urllib.error.HTTPError as exc:
+            raw = exc.read()[:500].decode("utf-8", errors="replace")
+            retry_after = 0.0
+            try:
+                retry_after = float(exc.headers.get("Retry-After") or 0)
+            except (TypeError, ValueError):
+                retry_after = 0.0
+            raise ChatError("HTTP %d: %s" % (exc.code, raw), retryable=exc.code in RETRYABLE_HTTP, status=exc.code, retry_after=retry_after)
+
+    def _blocking(self, payload: Dict[str, Any]) -> AssistantTurn:
+        with self._open(payload) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        if isinstance(data, dict) and data.get("type") == "error":
+            err = data.get("error") or {}
+            raise ChatError("API error: %s" % (err.get("message") or str(data)[:200]), retryable=err.get("type") in ("overloaded_error", "api_error"))
+        return self._turn_from_blocks(data.get("content") or [], data.get("stop_reason") or "", data.get("usage") or {})
+
+    def _stream(self, payload: Dict[str, Any]) -> AssistantTurn:
+        text_parts: List[str] = []
+        think_parts: List[str] = []
+        blocks: Dict[int, Dict[str, Any]] = {}
+        finish = ""
+        usage: Dict[str, Any] = {}
+        with self._open(payload) as resp:
+            for raw_line in resp:
+                line = raw_line.decode("utf-8") if isinstance(raw_line, bytes) else str(raw_line)
+                line = line.strip()
+                if not line.startswith("data:"):
+                    continue
+                body = line[5:].strip()
+                if not body:
+                    continue
+                try:
+                    ev = json.loads(body)
+                except ValueError:
+                    continue
+                etype = ev.get("type")
+                if etype == "message_start":
+                    mu = (ev.get("message") or {}).get("usage") or {}
+                    usage.update(mu)
+                elif etype == "content_block_start":
+                    idx = int(ev.get("index", 0))
+                    cb = ev.get("content_block") or {}
+                    entry = {"type": cb.get("type", "text"), "text": cb.get("text") or "", "thinking": cb.get("thinking") or "", "id": cb.get("id") or "", "name": cb.get("name") or "", "json": ""}
+                    blocks[idx] = entry
+                    if entry["type"] == "text" and entry["text"] and self.on_delta is not None:
+                        self.on_delta(entry["text"])
+                elif etype == "content_block_delta":
+                    idx = int(ev.get("index", 0))
+                    entry = blocks.setdefault(idx, {"type": "text", "text": "", "thinking": "", "id": "", "name": "", "json": ""})
+                    d = ev.get("delta") or {}
+                    dt = d.get("type")
+                    if dt == "text_delta":
+                        t = d.get("text") or ""
+                        entry["text"] += t
+                        text_parts.append(t)
+                        if self.on_delta is not None:
+                            self.on_delta(t)
+                    elif dt == "thinking_delta":
+                        t = d.get("thinking") or ""
+                        entry["thinking"] += t
+                        think_parts.append(t)
+                        if self.on_reasoning is not None and t:
+                            self.on_reasoning(t)
+                    elif dt == "input_json_delta":
+                        entry["json"] += d.get("partial_json") or ""
+                elif etype == "content_block_stop":
+                    idx = int(ev.get("index", 0))
+                    entry = blocks.get(idx)
+                    if entry and entry.get("type") == "tool_use":
+                        raw_json = entry.get("json") or "{}"
+                        try:
+                            args = json.loads(raw_json)
+                        except ValueError:
+                            args = {}
+                        if not isinstance(args, dict):
+                            args = {"value": args}
+                        entry["_call"] = ToolCall(id=entry["id"], name=entry["name"], arguments=args, raw_arguments=raw_json)
+                elif etype == "message_delta":
+                    d = ev.get("delta") or {}
+                    if d.get("stop_reason"):
+                        finish = d["stop_reason"]
+                    if ev.get("usage"):
+                        usage.update(ev["usage"])
+                elif etype == "error":
+                    err = ev.get("error") or {}
+                    raise ChatError("stream error: %s" % (err.get("message") or str(err)[:200]), retryable=err.get("type") in ("overloaded_error", "api_error"))
+        content = "".join(e.get("text") or "" for k, e in sorted(blocks.items()) if e.get("type") == "text") or "".join(text_parts)
+        reasoning = "".join(e.get("thinking") or "" for k, e in sorted(blocks.items()) if e.get("type") == "thinking") or "".join(think_parts)
+        calls = [e["_call"] for k, e in sorted(blocks.items()) if e.get("_call")]
+        return AssistantTurn(content=content, reasoning=reasoning, tool_calls=calls, finish_reason=finish, usage=usage)
+
+    @staticmethod
+    def _turn_from_blocks(blocks: List[Dict[str, Any]], stop_reason: str, usage: Dict[str, Any]) -> AssistantTurn:
+        texts, thinks, calls = [], [], []
+        for b in blocks:
+            t = b.get("type")
+            if t == "text":
+                texts.append(b.get("text") or "")
+            elif t == "thinking":
+                thinks.append(b.get("thinking") or "")
+            elif t == "tool_use":
+                inp = b.get("input")
+                args = inp if isinstance(inp, dict) else {}
+                calls.append(ToolCall(id=b.get("id") or "", name=b.get("name") or "", arguments=args, raw_arguments=json.dumps(args, ensure_ascii=False)))
+        return AssistantTurn(content="".join(texts), reasoning="".join(thinks), tool_calls=calls, finish_reason=stop_reason, usage=usage)
+
+
 def discover_models(base_url: str = "http://localhost:11434/v1", api_key: str = "ollama") -> List[str]:
     try:
         headers = {"Authorization": "Bearer %s" % api_key} if api_key else {}
