@@ -52,11 +52,12 @@ Results are written to `training/results/<timestamp>-<agent>.jsonl` plus a `.md`
 | backend | `k04_cursor_pagination` | core | composite index, limit/cursor validation, full walk, inserts mid-walk |
 | backend | `k09_conditional_etag` | hard | strong ETag, 304 If-None-Match, 428/412 If-Match, 12 concurrent PUTs -> 1 winner |
 | backend | `k15_soft_delete_reuse` | core | partial unique index on active emails, soft-delete row kept, reuse, restore 409, create/restore races |
+| backend | `k17_rate_limit` | hard | per-key 3/1000ms window, 429 + Retry-After, window reset, restart persistence, 8 concurrent -> 3x200 |
 | backend | `k18_job_lease_queue` | hard | 16 workers x 30 jobs -> each claimed once, lease expiry reclaim, holder-checked ack/fail -> dead after 3, index |
 | game | `g01_player_controller` | core | input map, CharacterBody3D movement/jump simulated over physics frames |
 | game | `g02_asset_pipeline` | core | Godot imports crate.glb, instanced mesh AABB, StaticBody3D box collider |
 
-All 14 tasks are verified by `selftest`. The two Godot tasks were validated on Godot
+All 15 tasks are verified by `selftest`. The two Godot tasks were validated on Godot
 4.8-stable (macOS arm64); `g02` runs an import pass first, because Godot only generates
 its `.godot/imported` cache on import and an instanced GLB cannot load without it.
 

@@ -1,0 +1,9 @@
+{
+  "id": "k17_rate_limit",
+  "domain": "backend",
+  "title": "Per-key fixed-window rate limit with 429 and Retry-After",
+  "difficulty": "hard",
+  "requires": ["python"],
+  "timeout_s": 900,
+  "prompt": "This project is a small standard-library message service (app.py, started with `python3 app.py --port PORT --db FILE`) with a rate_limits(api_key, window_start, count) table. GET /health responds 200 {\"ok\": true}. POST /messages with {\"api_key\": str, \"text\": str} accepts a message; missing or non-string fields respond 400. Enforce a per-api_key fixed-window limit of 3 accepted messages per 1000 ms window: (1) An accepted request responds 200 {\"ok\": true, \"remaining\": int} where remaining is the number of requests still allowed in the current window (2, then 1, then 0). (2) A request over the limit responds 429 {\"error\": \"rate limit exceeded\"} with a Retry-After response header holding an integer number of seconds (at least 1) until the window resets, and rejected requests must not increase the stored count. (3) Limits are independent per api_key. (4) Windows are tracked in SQLite so counts survive a server restart and reset once window_start + 1000 ms has passed (a new window starts with count 0 and then 1). (5) Check and increment in one BEGIN IMMEDIATE transaction so concurrent requests for the same key are counted atomically: with 8 concurrent requests on a fresh key exactly 3 get 200 and 5 get 429. Keep the command line, table name and JSON field names unchanged."
+}

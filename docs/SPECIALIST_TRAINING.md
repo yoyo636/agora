@@ -135,7 +135,7 @@ kernel.step(ok=false, error="No module named 'bpy'")
 
 > **状态说明**：`g01`/`g02` 已在 Godot 4.8-stable（macOS arm64）上通过 `python3 training/harness.py selftest --domain game`（种子必败、金标必过）；`g02` 的 oracle 会先跑一次导入再断言碰撞体。
 
-### 3.3 后端工程（已落地 7 题，规划到 25 题）
+### 3.3 后端工程（已落地 8 题，规划到 25 题）
 
 | 能力维度 | 观测点（不变量） | 已落地 | 规划 |
 |---|---|---|---|
@@ -145,7 +145,7 @@ kernel.step(ok=false, error="No module named 'bpy'")
 | 鉴权 / 越权 / 注入 | 参数化 SQL、Bearer token、IDOR 不与 404 泄漏 | `k03` | `k10` JWT 过期与吊销、`k11` 多租户隔离、`k12` RBAC |
 | 分页与索引 | keyset 游标、插入中翻页无重复无漏行、组合索引存在 | `k04` | `k13` 搜索排序游标、`k14` 深分页压测 |
 | 迁移与回填 | 迁移重复执行幂等、回填正确、唯一索引冲突处理；软删除 + 部分唯一索引允许邮箱复用 | `k15` | `k16` 邮箱规范化列、在线加列零停机脚本 |
-| 并发控制 / 队列 | 令牌桶 429 + `Retry-After`、恰好一次/至少一次消费语义；BEGIN IMMEDIATE 原子领取 + 租约过期回收 | `k18` | `k17` 限流 |
+| 并发控制 / 队列 | 固定窗口 429 + `Retry-After`、恰好一次/至少一次消费语义；BEGIN IMMEDIATE 原子领取 + 租约过期回收 | `k17 k18` | — |
 | 安全 | 路径穿越、SSRF、webhook 签名、上传大小限制 | — | `k19 k20 k21` |
 | 性能 / 可观测 | 查询计划、p95 延迟、结构化日志、健康检查、优雅关闭 | — | `k22 k23 k24` |
 | 重构保持行为 | 旧契约不变、行为兼容测试 | — | `k25` |
@@ -182,7 +182,7 @@ agora/cli.py               `agora code --domain {blender,game,backend,none}`（�
 training/harness.py        任务加载、工作区隔离、oracle 执行、runner（scripted/agora/claude）、`learn` 多轮复利、评分与报告
 training/oracle_http.py    后端 oracle 公共库：起真服务、HTTP 请求、读 SQLite
 training/tasks/blender/    b01–b05（5 题，全部有 golden 与独立 oracle）
-training/tasks/backend/    k01–k04、k09、k15、k18（7 题，全部有 golden 与独立 oracle）
+training/tasks/backend/    k01–k04、k09、k15、k17、k18（8 题，全部有 golden 与独立 oracle）
 training/tasks/game/       g01–g02（2 道 Godot 4 题，已在 4.8-stable 上验证）
 tests/test_domains.py      领域包注入、别名、教训挖掘、CLI 参数、领域自动推断
 tests/test_domaintools.py  Blender 三工具往返、Godot 正反例、缺引擎报错
