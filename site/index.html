@@ -850,7 +850,7 @@
 
       <div class="bench-block">
         <h3>按模型算力分三档：工具多，但不臃肿</h3>
-        <p>工具目录扩充了 <code>MultiEdit</code>、<code>TestRun</code>、<code>SyntaxCheck</code>、<code>HttpBatch</code>、<code>GitDiff</code>、<code>WebFetch</code>、<code>JsonQuery</code>、<code>FindSymbol</code>、<code>ImageStats</code>、<code>ViewImage</code>（多模态视觉附件，按档位/--vision 开关）共 10 个工具，但默认只激活当前模型档位需要的子集；其余通过 <code>ToolLoad</code> 按需挂载，直接调用未激活工具时也会自动加载执行。<code>agora code</code> 默认开启 <code>--model-tier auto</code> 自动识别模型强弱档。</p>
+        <p>工具目录共 31 个：7 个基础（<code>Read</code> <code>Write</code> <code>Edit</code> <code>Glob</code> <code>Grep</code> <code>Bash</code> <code>TodoWrite</code>）、运行时与验证（<code>ProcessStart</code> <code>ProcessLogs</code> <code>ProcessStop</code> <code>ProcessList</code> <code>HttpRequest</code> <code>HttpBatch</code> <code>SqliteQuery</code> <code>TestRun</code> <code>SyntaxCheck</code>）、编辑与检索（<code>MultiEdit</code> <code>GitDiff</code> <code>FindSymbol</code> <code>JsonQuery</code> <code>ImageStats</code> <code>WebFetch</code>）、视觉（<code>ViewImage</code>，按档位与 <code>--vision</code> 开关）、自进化（<code>Forge</code> <code>Talos</code>）与领域工具（<code>BlenderRun</code> <code>BlenderInspect</code> <code>BlenderRender</code> <code>GodotRun</code> <code>GodotCheck</code>），另有 <code>ToolLoad</code>。默认只激活当前模型档位需要的子集（下表），其余通过 <code>ToolLoad</code> 按需挂载，直接调用未激活工具时也会自动加载执行。<code>agora code</code> 默认开启 <code>--model-tier auto</code> 自动识别模型强弱档。</p>
         <div class="tier-table-wrap">
           <table class="tier-table">
             <thead>
@@ -863,6 +863,24 @@
             </tbody>
           </table>
         </div>
+      </div>
+
+      <div class="bench-block">
+        <h3>费用纪律：账单看得见，上限停得下</h3>
+        <p><code>--prices input,cache_read,output</code> 按每百万 token 的 CNY 单价跨轮累计用量，结束时打印 <code>usage: … est_cost=¥…</code>，终端界面与 <code>/status</code> 同步显示；<code>--max-cost</code> 是硬上限，估算费用触线后在开始任何新工具工作前以 <code>cost budget reached</code> 停止。Anthropic 协议端点在 system、工具定义与对话尾部自动打 ephemeral prompt cache 断点，多轮循环从下一次请求起按缓存读计费（兼容网关实测：重复请求 <code>input=3002 cache_read=2560</code>，无缓存时为 5562）；网关不接受该字段时自动去标重试一次，<code>AGORA_PROMPT_CACHE=0</code> 可手动关闭。</p>
+        <p class="bench-note">2026-12-31 同模型三方实测（n=1，<code>sensenova-6.9-flash</code>）：oracle 通过 Agora 6/6、Claude Code 5/6、Kimi Code CLI 2.10.0 5/6；干净交卷 6/6、5/6、6/6；估算费用 ¥0.31 / ¥1.50 / ¥0.80。仍是方向性证据，不是统计显著结论；原始 JSON 见 <a class="text-link" href="https://github.com/yoyo636/agora/tree/main/benchmarks/results" target="_blank" rel="noopener">benchmarks/results</a>。</p>
+      </div>
+
+      <div class="bench-block">
+        <h3>跨会话学习迁移 A/B（#8）：一次诚实的零结果</h3>
+        <p>问题：在任务子集 A 上挖出的经验，能否迁移到同域未见过的任务子集 B？同一模型（<code>sensenova-6.9-flash</code>）、同一预算：control 每次从空 home 开始，treatment 只复制挖矿阶段得到的 procedure 技能（共 2 条：<code>repair_Bash</code>、<code>repair_Edit</code>），9 组同 (task, seed) 配对按固定乱序交错执行。</p>
+        <div class="tier-table-wrap"><table class="tier-table">
+<thead><tr><th>臂</th><th>隐藏 oracle 通过</th><th>干净交卷</th><th>平均耗时</th><th>平均轮次 / 工具调用</th><th>9 次总估算费用</th></tr></thead>
+<tbody>
+<tr><td>Control（空 home）</td><td>9/9（95% CI 70.1%–100%）</td><td>9/9</td><td>62.7s</td><td>8.11 / 9.00</td><td>¥0.4551</td></tr>
+<tr><td>Treatment（注入挖矿经验）</td><td>9/9（95% CI 70.1%–100%）</td><td>9/9</td><td>72.2s</td><td>9.44 / 10.44</td><td>¥0.5291</td></tr>
+</tbody></table></div>
+        <p class="bench-note">结论：在这组未见任务上，注入经验<strong>没有可测量的收益</strong>（两臂都 9/9，该模型已在这几道题的天花板），treatment 反而贵约 16%、慢约 15%。诚实的限制：挖矿只产出通用工具修复过程（<code>repair_*</code>），不是任务类专属经验；n=3 种子、单模型、单次挖矿。原始 JSON 与脚本见 <a class="text-link" href="https://github.com/yoyo636/agora/tree/main/benchmarks/results/2026-12-31-learning-ab" target="_blank" rel="noopener">results/2026-12-31-learning-ab</a> 与 <code>benchmarks/learning_transfer.py</code>。</p>
       </div>
 
       <div class="bench-block" id="benchmarks">

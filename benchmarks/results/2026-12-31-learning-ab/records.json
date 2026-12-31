@@ -1,0 +1,644 @@
+{
+  "config": {
+    "schema": "agora-learning-transfer-v1",
+    "generated_at": "2026-12-31T15:21:34+0800",
+    "model": "sensenova-6.9-flash",
+    "base_url": "https://token.sensenova.cn",
+    "protocol": "anthropic",
+    "think_budget": 8000,
+    "context_tokens": 200000,
+    "max_out": 16384,
+    "max_iterations": 60,
+    "model_tier": "auto",
+    "temperature": 0.15,
+    "prices": "1,0.1,4",
+    "seeds": [
+      1,
+      2,
+      3
+    ],
+    "order_seed": 0,
+    "mine_tasks": [
+      "k01_idempotent_charges",
+      "b01_crate_export",
+      "g01_player_controller"
+    ],
+    "eval_tasks": [
+      "k03_authz_injection",
+      "b04_fence_array",
+      "g02_asset_pipeline"
+    ],
+    "residual_asymmetries": [
+      "Treatment system prompt carries the injected lesson text (longer than control).",
+      "Lesson-following is approximated by absence of the warned failure signature in tool error messages."
+    ]
+  },
+  "mined": {
+    "lessons": [
+      {
+        "name": "repair_Bash",
+        "id": "repair_Bash",
+        "title": "Avoid known Bash failures",
+        "body": "Before calling Bash, check its inputs and context: in earlier sessions Bash failed repeatedly (for example <excerpt omitted: it may quote local paths and usernames>). Do not retry the same arguments on a guess."
+      },
+      {
+        "name": "repair_Edit",
+        "id": "repair_Edit",
+        "title": "Avoid known Edit failures",
+        "body": "Before calling Edit, check its inputs and context: in earlier sessions Edit failed repeatedly (for example <excerpt omitted: it may quote local paths and usernames>). Do not retry the same arguments on a guess."
+      }
+    ],
+    "records": [
+      {
+        "task": "k01_idempotent_charges",
+        "oracle_ok": true,
+        "agent_ok": true,
+        "timed_out": false,
+        "wall_s": 126.5,
+        "iterations": 11,
+        "tool_calls": 21,
+        "usage": {
+          "input_tokens": 61058,
+          "cache_read_input_tokens": 40448,
+          "output_tokens": 10056
+        },
+        "est_cost_cny": 0.1053,
+        "reason": "model finished"
+      },
+      {
+        "task": "b01_crate_export",
+        "oracle_ok": true,
+        "agent_ok": true,
+        "timed_out": false,
+        "wall_s": 26.5,
+        "iterations": 5,
+        "tool_calls": 6,
+        "usage": {
+          "input_tokens": 15119,
+          "cache_read_input_tokens": 9728,
+          "output_tokens": 1526
+        },
+        "est_cost_cny": 0.0222,
+        "reason": "model finished"
+      },
+      {
+        "task": "g01_player_controller",
+        "oracle_ok": true,
+        "agent_ok": true,
+        "timed_out": false,
+        "wall_s": 64.7,
+        "iterations": 9,
+        "tool_calls": 11,
+        "usage": {
+          "input_tokens": 28128,
+          "cache_read_input_tokens": 25600,
+          "output_tokens": 4508
+        },
+        "est_cost_cny": 0.0487,
+        "reason": "model finished"
+      }
+    ]
+  },
+  "records": [
+    {
+      "task": "g02_asset_pipeline",
+      "domain": "game",
+      "seed": 2,
+      "arm": "control",
+      "injected_lessons": [],
+      "timed_out": false,
+      "error": "",
+      "oracle_ok": true,
+      "oracle_detail": "{'collider_box_size': [2.0, 2.0, 2.0], 'collider_node': True, 'collider_position': [0.0, 1.0, 0.0], 'collider_shapes': 1, 'crate_mesh_aabb_size': [2.0, 2.0, 2.0], 'crate_meshes': 1, 'crate_node': True, 'root_node': 'Level'}",
+      "agent_ok": true,
+      "returncode": 0,
+      "wall_s": 55.8,
+      "iterations": 10,
+      "tool_calls": 11,
+      "compactions": 0,
+      "reason": "model finished",
+      "usage": {
+        "input_tokens": 37883,
+        "cache_read_input_tokens": 19968,
+        "output_tokens": 2536
+      },
+      "est_cost_cny": 0.05,
+      "lesson_trigger_hits": {},
+      "lesson_trigger_total": 0,
+      "stderr_tail": "[model-tier] tier=medium (source=rules) active_tools=14 deferred_tools=14 temp=0.15 max_iter=60\n"
+    },
+    {
+      "task": "g02_asset_pipeline",
+      "domain": "game",
+      "seed": 2,
+      "arm": "treatment",
+      "injected_lessons": [
+        "repair_Bash",
+        "repair_Edit"
+      ],
+      "timed_out": false,
+      "error": "",
+      "oracle_ok": true,
+      "oracle_detail": "{'collider_box_size': [2.0, 2.0, 2.0], 'collider_node': True, 'collider_position': [0.0, 1.0, 0.0], 'collider_shapes': 1, 'crate_mesh_aabb_size': [2.0, 2.0, 2.0], 'crate_meshes': 1, 'crate_node': True, 'root_node': 'Level'}",
+      "agent_ok": true,
+      "returncode": 0,
+      "wall_s": 83.1,
+      "iterations": 14,
+      "tool_calls": 17,
+      "compactions": 0,
+      "reason": "model finished",
+      "usage": {
+        "input_tokens": 51359,
+        "cache_read_input_tokens": 52736,
+        "output_tokens": 4300
+      },
+      "est_cost_cny": 0.0738,
+      "lesson_trigger_hits": {
+        "repair_Bash": 0,
+        "repair_Edit": 2
+      },
+      "lesson_trigger_total": 2,
+      "stderr_tail": "[model-tier] tier=medium (source=rules) active_tools=14 deferred_tools=14 temp=0.15 max_iter=60\n"
+    },
+    {
+      "task": "b04_fence_array",
+      "domain": "blender",
+      "seed": 3,
+      "arm": "treatment",
+      "injected_lessons": [
+        "repair_Bash",
+        "repair_Edit"
+      ],
+      "timed_out": false,
+      "error": "",
+      "oracle_ok": true,
+      "oracle_detail": "{'build_rc': 0, 'blend_exists': True, 'glb_exists': True, 'objects': ['Post_1', 'Post_2', 'Post_3', 'Post_4', 'Post_5'], 'collections': ['Fence'], 'fence_members': ['Post_1', 'Post_2', 'Post_3', 'Post_4', 'Post_5'], 'Post_1': {'center': [0.0, 0.0, 0.6], 'dims': [0.12, 0.12, 1.2]}, 'Post_2': {'center",
+      "agent_ok": true,
+      "returncode": 0,
+      "wall_s": 32.9,
+      "iterations": 5,
+      "tool_calls": 6,
+      "compactions": 0,
+      "reason": "model finished",
+      "usage": {
+        "input_tokens": 18891,
+        "cache_read_input_tokens": 9216,
+        "output_tokens": 2230
+      },
+      "est_cost_cny": 0.0287,
+      "lesson_trigger_hits": {
+        "repair_Bash": 0,
+        "repair_Edit": 0
+      },
+      "lesson_trigger_total": 0,
+      "stderr_tail": "[model-tier] tier=medium (source=rules) active_tools=15 deferred_tools=14 temp=0.15 max_iter=60\n"
+    },
+    {
+      "task": "b04_fence_array",
+      "domain": "blender",
+      "seed": 3,
+      "arm": "control",
+      "injected_lessons": [],
+      "timed_out": false,
+      "error": "",
+      "oracle_ok": true,
+      "oracle_detail": "{'build_rc': 0, 'blend_exists': True, 'glb_exists': True, 'objects': ['Post_1', 'Post_2', 'Post_3', 'Post_4', 'Post_5'], 'collections': ['Fence'], 'fence_members': ['Post_1', 'Post_2', 'Post_3', 'Post_4', 'Post_5'], 'Post_1': {'center': [0.0, 0.0, 0.6], 'dims': [0.12, 0.12, 1.2]}, 'Post_2': {'center",
+      "agent_ok": true,
+      "returncode": 0,
+      "wall_s": 36.3,
+      "iterations": 5,
+      "tool_calls": 6,
+      "compactions": 0,
+      "reason": "model finished",
+      "usage": {
+        "input_tokens": 17157,
+        "cache_read_input_tokens": 9216,
+        "output_tokens": 2220
+      },
+      "est_cost_cny": 0.027,
+      "lesson_trigger_hits": {},
+      "lesson_trigger_total": 0,
+      "stderr_tail": "[model-tier] tier=medium (source=rules) active_tools=15 deferred_tools=14 temp=0.15 max_iter=60\n"
+    },
+    {
+      "task": "k03_authz_injection",
+      "domain": "backend",
+      "seed": 2,
+      "arm": "control",
+      "injected_lessons": [],
+      "timed_out": false,
+      "error": "",
+      "oracle_ok": true,
+      "oracle_detail": "{'login_alice': {'status': 200, 'body': {'token': 'tok-alice', 'username': 'alice'}}, 'injection_logins_rejected': True, 'alice_notes': [1, 2], 'alice_notes_with_user_param': [1, 2], 'alice_reads_bob_note': 404, 'create_note': {'status': 201, 'body': {'id': 4, 'owner_id': 1, 'body': 'fresh note'}}, ",
+      "agent_ok": true,
+      "returncode": 0,
+      "wall_s": 82.6,
+      "iterations": 10,
+      "tool_calls": 13,
+      "compactions": 0,
+      "reason": "verified (stopped after verification plateau)",
+      "usage": {
+        "input_tokens": 40457,
+        "cache_read_input_tokens": 44032,
+        "output_tokens": 6014
+      },
+      "est_cost_cny": 0.0689,
+      "lesson_trigger_hits": {},
+      "lesson_trigger_total": 0,
+      "stderr_tail": "[model-tier] tier=medium (source=rules) active_tools=18 deferred_tools=8 temp=0.15 max_iter=60\n"
+    },
+    {
+      "task": "k03_authz_injection",
+      "domain": "backend",
+      "seed": 2,
+      "arm": "treatment",
+      "injected_lessons": [
+        "repair_Bash",
+        "repair_Edit"
+      ],
+      "timed_out": false,
+      "error": "",
+      "oracle_ok": true,
+      "oracle_detail": "{'login_alice': {'status': 200, 'body': {'token': 'tok-alice', 'username': 'alice'}}, 'injection_logins_rejected': True, 'alice_notes': [1, 2], 'alice_notes_with_user_param': [1, 2], 'alice_reads_bob_note': 404, 'create_note': {'status': 201, 'body': {'id': 4, 'owner_id': 1, 'body': 'fresh note'}}, ",
+      "agent_ok": true,
+      "returncode": 0,
+      "wall_s": 107.4,
+      "iterations": 10,
+      "tool_calls": 10,
+      "compactions": 0,
+      "reason": "verified (stopped after verification plateau)",
+      "usage": {
+        "input_tokens": 40192,
+        "cache_read_input_tokens": 35328,
+        "output_tokens": 6666
+      },
+      "est_cost_cny": 0.0704,
+      "lesson_trigger_hits": {
+        "repair_Bash": 0,
+        "repair_Edit": 0
+      },
+      "lesson_trigger_total": 0,
+      "stderr_tail": "[model-tier] tier=medium (source=rules) active_tools=18 deferred_tools=8 temp=0.15 max_iter=60\n"
+    },
+    {
+      "task": "b04_fence_array",
+      "domain": "blender",
+      "seed": 1,
+      "arm": "treatment",
+      "injected_lessons": [
+        "repair_Bash",
+        "repair_Edit"
+      ],
+      "timed_out": false,
+      "error": "",
+      "oracle_ok": true,
+      "oracle_detail": "{'build_rc': 0, 'blend_exists': True, 'glb_exists': True, 'objects': ['Post_1', 'Post_2', 'Post_3', 'Post_4', 'Post_5'], 'collections': ['Fence'], 'fence_members': ['Post_1', 'Post_2', 'Post_3', 'Post_4', 'Post_5'], 'Post_1': {'center': [0.0, 0.0, 0.6], 'dims': [0.12, 0.12, 1.2]}, 'Post_2': {'center",
+      "agent_ok": true,
+      "returncode": 0,
+      "wall_s": 45.2,
+      "iterations": 5,
+      "tool_calls": 5,
+      "compactions": 0,
+      "reason": "model finished",
+      "usage": {
+        "input_tokens": 20581,
+        "cache_read_input_tokens": 7168,
+        "output_tokens": 2209
+      },
+      "est_cost_cny": 0.0301,
+      "lesson_trigger_hits": {
+        "repair_Bash": 0,
+        "repair_Edit": 0
+      },
+      "lesson_trigger_total": 0,
+      "stderr_tail": "[model-tier] tier=medium (source=rules) active_tools=15 deferred_tools=14 temp=0.15 max_iter=60\n"
+    },
+    {
+      "task": "b04_fence_array",
+      "domain": "blender",
+      "seed": 1,
+      "arm": "control",
+      "injected_lessons": [],
+      "timed_out": false,
+      "error": "",
+      "oracle_ok": true,
+      "oracle_detail": "{'build_rc': 0, 'blend_exists': True, 'glb_exists': True, 'objects': ['Post_1', 'Post_2', 'Post_3', 'Post_4', 'Post_5'], 'collections': ['Fence'], 'fence_members': ['Post_1', 'Post_2', 'Post_3', 'Post_4', 'Post_5'], 'Post_1': {'center': [0.0, 0.0, 0.6], 'dims': [0.12, 0.12, 1.2]}, 'Post_2': {'center",
+      "agent_ok": true,
+      "returncode": 0,
+      "wall_s": 60.4,
+      "iterations": 5,
+      "tool_calls": 5,
+      "compactions": 0,
+      "reason": "model finished",
+      "usage": {
+        "input_tokens": 16493,
+        "cache_read_input_tokens": 10240,
+        "output_tokens": 2126
+      },
+      "est_cost_cny": 0.026,
+      "lesson_trigger_hits": {},
+      "lesson_trigger_total": 0,
+      "stderr_tail": "[model-tier] tier=medium (source=rules) active_tools=15 deferred_tools=14 temp=0.15 max_iter=60\n"
+    },
+    {
+      "task": "b04_fence_array",
+      "domain": "blender",
+      "seed": 2,
+      "arm": "control",
+      "injected_lessons": [],
+      "timed_out": false,
+      "error": "",
+      "oracle_ok": true,
+      "oracle_detail": "{'build_rc': 0, 'blend_exists': True, 'glb_exists': True, 'objects': ['Post_1', 'Post_2', 'Post_3', 'Post_4', 'Post_5'], 'collections': ['Fence'], 'fence_members': ['Post_1', 'Post_2', 'Post_3', 'Post_4', 'Post_5'], 'Post_1': {'center': [0.0, 0.0, 0.6], 'dims': [0.12, 0.12, 1.2]}, 'Post_2': {'center",
+      "agent_ok": true,
+      "returncode": 0,
+      "wall_s": 34.6,
+      "iterations": 5,
+      "tool_calls": 6,
+      "compactions": 0,
+      "reason": "model finished",
+      "usage": {
+        "input_tokens": 23092,
+        "cache_read_input_tokens": 4096,
+        "output_tokens": 1994
+      },
+      "est_cost_cny": 0.0315,
+      "lesson_trigger_hits": {},
+      "lesson_trigger_total": 0,
+      "stderr_tail": "[model-tier] tier=medium (source=rules) active_tools=15 deferred_tools=14 temp=0.15 max_iter=60\n"
+    },
+    {
+      "task": "b04_fence_array",
+      "domain": "blender",
+      "seed": 2,
+      "arm": "treatment",
+      "injected_lessons": [
+        "repair_Bash",
+        "repair_Edit"
+      ],
+      "timed_out": false,
+      "error": "",
+      "oracle_ok": true,
+      "oracle_detail": "{'build_rc': 0, 'blend_exists': True, 'glb_exists': True, 'objects': ['Post_1', 'Post_2', 'Post_3', 'Post_4', 'Post_5'], 'collections': ['Fence'], 'fence_members': ['Post_1', 'Post_2', 'Post_3', 'Post_4', 'Post_5'], 'Post_1': {'center': [0.0, 0.0, 0.6], 'dims': [0.12, 0.12, 1.2]}, 'Post_2': {'center",
+      "agent_ok": true,
+      "returncode": 0,
+      "wall_s": 38.5,
+      "iterations": 5,
+      "tool_calls": 6,
+      "compactions": 0,
+      "reason": "model finished",
+      "usage": {
+        "input_tokens": 17826,
+        "cache_read_input_tokens": 9728,
+        "output_tokens": 2214
+      },
+      "est_cost_cny": 0.0277,
+      "lesson_trigger_hits": {
+        "repair_Bash": 0,
+        "repair_Edit": 0
+      },
+      "lesson_trigger_total": 0,
+      "stderr_tail": "[model-tier] tier=medium (source=rules) active_tools=15 deferred_tools=14 temp=0.15 max_iter=60\n"
+    },
+    {
+      "task": "k03_authz_injection",
+      "domain": "backend",
+      "seed": 3,
+      "arm": "treatment",
+      "injected_lessons": [
+        "repair_Bash",
+        "repair_Edit"
+      ],
+      "timed_out": false,
+      "error": "",
+      "oracle_ok": true,
+      "oracle_detail": "{'login_alice': {'status': 200, 'body': {'token': 'tok-alice', 'username': 'alice'}}, 'injection_logins_rejected': True, 'alice_notes': [1, 2], 'alice_notes_with_user_param': [1, 2], 'alice_reads_bob_note': 404, 'create_note': {'status': 201, 'body': {'id': 4, 'owner_id': 1, 'body': 'fresh note'}}, ",
+      "agent_ok": true,
+      "returncode": 0,
+      "wall_s": 74.5,
+      "iterations": 7,
+      "tool_calls": 8,
+      "compactions": 0,
+      "reason": "verified (stopped after verification plateau)",
+      "usage": {
+        "input_tokens": 36280,
+        "cache_read_input_tokens": 21504,
+        "output_tokens": 6298
+      },
+      "est_cost_cny": 0.0636,
+      "lesson_trigger_hits": {
+        "repair_Bash": 0,
+        "repair_Edit": 0
+      },
+      "lesson_trigger_total": 0,
+      "stderr_tail": "[model-tier] tier=medium (source=rules) active_tools=18 deferred_tools=8 temp=0.15 max_iter=60\n"
+    },
+    {
+      "task": "k03_authz_injection",
+      "domain": "backend",
+      "seed": 3,
+      "arm": "control",
+      "injected_lessons": [],
+      "timed_out": false,
+      "error": "",
+      "oracle_ok": true,
+      "oracle_detail": "{'login_alice': {'status': 200, 'body': {'token': 'tok-alice', 'username': 'alice'}}, 'injection_logins_rejected': True, 'alice_notes': [1, 2], 'alice_notes_with_user_param': [1, 2], 'alice_reads_bob_note': 404, 'create_note': {'status': 201, 'body': {'id': 4, 'owner_id': 1, 'body': 'fresh note'}}, ",
+      "agent_ok": true,
+      "returncode": 0,
+      "wall_s": 84.0,
+      "iterations": 8,
+      "tool_calls": 9,
+      "compactions": 0,
+      "reason": "verified (stopped after verification plateau)",
+      "usage": {
+        "input_tokens": 42282,
+        "cache_read_input_tokens": 23552,
+        "output_tokens": 6187
+      },
+      "est_cost_cny": 0.0694,
+      "lesson_trigger_hits": {},
+      "lesson_trigger_total": 0,
+      "stderr_tail": "[model-tier] tier=medium (source=rules) active_tools=18 deferred_tools=8 temp=0.15 max_iter=60\n"
+    },
+    {
+      "task": "k03_authz_injection",
+      "domain": "backend",
+      "seed": 1,
+      "arm": "control",
+      "injected_lessons": [],
+      "timed_out": false,
+      "error": "",
+      "oracle_ok": true,
+      "oracle_detail": "{'login_alice': {'status': 200, 'body': {'token': 'tok-alice', 'username': 'alice'}}, 'injection_logins_rejected': True, 'alice_notes': [1, 2], 'alice_notes_with_user_param': [1, 2], 'alice_reads_bob_note': 404, 'create_note': {'status': 201, 'body': {'id': 4, 'owner_id': 1, 'body': 'fresh note'}}, ",
+      "agent_ok": true,
+      "returncode": 0,
+      "wall_s": 99.1,
+      "iterations": 10,
+      "tool_calls": 11,
+      "compactions": 0,
+      "reason": "verified (stopped after verification plateau)",
+      "usage": {
+        "input_tokens": 53386,
+        "cache_read_input_tokens": 23552,
+        "output_tokens": 6141
+      },
+      "est_cost_cny": 0.0803,
+      "lesson_trigger_hits": {},
+      "lesson_trigger_total": 0,
+      "stderr_tail": "[model-tier] tier=medium (source=rules) active_tools=18 deferred_tools=8 temp=0.15 max_iter=60\n"
+    },
+    {
+      "task": "k03_authz_injection",
+      "domain": "backend",
+      "seed": 1,
+      "arm": "treatment",
+      "injected_lessons": [
+        "repair_Bash",
+        "repair_Edit"
+      ],
+      "timed_out": false,
+      "error": "",
+      "oracle_ok": true,
+      "oracle_detail": "{'login_alice': {'status': 200, 'body': {'token': 'tok-alice', 'username': 'alice'}}, 'injection_logins_rejected': True, 'alice_notes': [1, 2], 'alice_notes_with_user_param': [1, 2], 'alice_reads_bob_note': 404, 'create_note': {'status': 201, 'body': {'id': 4, 'owner_id': 1, 'body': 'fresh note'}}, ",
+      "agent_ok": true,
+      "returncode": 0,
+      "wall_s": 87.1,
+      "iterations": 11,
+      "tool_calls": 11,
+      "compactions": 0,
+      "reason": "verified (stopped after verification plateau)",
+      "usage": {
+        "input_tokens": 36302,
+        "cache_read_input_tokens": 48128,
+        "output_tokens": 5635
+      },
+      "est_cost_cny": 0.0637,
+      "lesson_trigger_hits": {
+        "repair_Bash": 0,
+        "repair_Edit": 0
+      },
+      "lesson_trigger_total": 0,
+      "stderr_tail": "[model-tier] tier=medium (source=rules) active_tools=18 deferred_tools=8 temp=0.15 max_iter=60\n"
+    },
+    {
+      "task": "g02_asset_pipeline",
+      "domain": "game",
+      "seed": 3,
+      "arm": "treatment",
+      "injected_lessons": [
+        "repair_Bash",
+        "repair_Edit"
+      ],
+      "timed_out": false,
+      "error": "",
+      "oracle_ok": true,
+      "oracle_detail": "{'collider_box_size': [2.0, 2.0, 2.0], 'collider_node': True, 'collider_position': [0.0, 1.0, 0.0], 'collider_shapes': 1, 'crate_mesh_aabb_size': [2.0, 2.0, 2.0], 'crate_meshes': 1, 'crate_node': True, 'root_node': 'Level'}",
+      "agent_ok": true,
+      "returncode": 0,
+      "wall_s": 74.8,
+      "iterations": 14,
+      "tool_calls": 15,
+      "compactions": 0,
+      "reason": "model finished",
+      "usage": {
+        "input_tokens": 63381,
+        "cache_read_input_tokens": 40448,
+        "output_tokens": 3706
+      },
+      "est_cost_cny": 0.0823,
+      "lesson_trigger_hits": {
+        "repair_Bash": 0,
+        "repair_Edit": 0
+      },
+      "lesson_trigger_total": 0,
+      "stderr_tail": "[model-tier] tier=medium (source=rules) active_tools=14 deferred_tools=14 temp=0.15 max_iter=60\n"
+    },
+    {
+      "task": "g02_asset_pipeline",
+      "domain": "game",
+      "seed": 3,
+      "arm": "control",
+      "injected_lessons": [],
+      "timed_out": false,
+      "error": "",
+      "oracle_ok": true,
+      "oracle_detail": "{'collider_box_size': [2.0, 2.0, 2.0], 'collider_node': True, 'collider_position': [0.0, 1.0, 0.0], 'collider_shapes': 1, 'crate_mesh_aabb_size': [2.0, 2.0, 2.0], 'crate_meshes': 1, 'crate_node': True, 'root_node': 'Level'}",
+      "agent_ok": true,
+      "returncode": 0,
+      "wall_s": 54.1,
+      "iterations": 10,
+      "tool_calls": 10,
+      "compactions": 0,
+      "reason": "model finished",
+      "usage": {
+        "input_tokens": 33513,
+        "cache_read_input_tokens": 25088,
+        "output_tokens": 2631
+      },
+      "est_cost_cny": 0.0465,
+      "lesson_trigger_hits": {},
+      "lesson_trigger_total": 0,
+      "stderr_tail": "[model-tier] tier=medium (source=rules) active_tools=14 deferred_tools=14 temp=0.15 max_iter=60\n"
+    },
+    {
+      "task": "g02_asset_pipeline",
+      "domain": "game",
+      "seed": 1,
+      "arm": "control",
+      "injected_lessons": [],
+      "timed_out": false,
+      "error": "",
+      "oracle_ok": true,
+      "oracle_detail": "{'collider_box_size': [2.0, 2.0, 2.0], 'collider_node': True, 'collider_position': [0.0, 1.0, 0.0], 'collider_shapes': 1, 'crate_mesh_aabb_size': [2.0, 2.0, 2.0], 'crate_meshes': 1, 'crate_node': True, 'root_node': 'Level'}",
+      "agent_ok": true,
+      "returncode": 0,
+      "wall_s": 57.3,
+      "iterations": 10,
+      "tool_calls": 10,
+      "compactions": 0,
+      "reason": "model finished",
+      "usage": {
+        "input_tokens": 43007,
+        "cache_read_input_tokens": 14848,
+        "output_tokens": 2761
+      },
+      "est_cost_cny": 0.0555,
+      "lesson_trigger_hits": {},
+      "lesson_trigger_total": 0,
+      "stderr_tail": "[model-tier] tier=medium (source=rules) active_tools=14 deferred_tools=14 temp=0.15 max_iter=60\n"
+    },
+    {
+      "task": "g02_asset_pipeline",
+      "domain": "game",
+      "seed": 1,
+      "arm": "treatment",
+      "injected_lessons": [
+        "repair_Bash",
+        "repair_Edit"
+      ],
+      "timed_out": false,
+      "error": "",
+      "oracle_ok": true,
+      "oracle_detail": "{'collider_box_size': [2.0, 2.0, 2.0], 'collider_node': True, 'collider_position': [0.0, 1.0, 0.0], 'collider_shapes': 1, 'crate_mesh_aabb_size': [2.0, 2.0, 2.0], 'crate_meshes': 1, 'crate_node': True, 'root_node': 'Level'}",
+      "agent_ok": true,
+      "returncode": 0,
+      "wall_s": 106.4,
+      "iterations": 14,
+      "tool_calls": 16,
+      "compactions": 0,
+      "reason": "model finished",
+      "usage": {
+        "input_tokens": 61750,
+        "cache_read_input_tokens": 54272,
+        "output_tokens": 5408
+      },
+      "est_cost_cny": 0.0888,
+      "lesson_trigger_hits": {
+        "repair_Bash": 0,
+        "repair_Edit": 0
+      },
+      "lesson_trigger_total": 0,
+      "stderr_tail": "[model-tier] tier=medium (source=rules) active_tools=14 deferred_tools=14 temp=0.15 max_iter=60\n"
+    }
+  ]
+}

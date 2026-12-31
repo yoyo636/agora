@@ -28,7 +28,8 @@ Goal: **beat or match Claude Code with the exact same model, thinking budget, co
 
 - [ ] Expand the arena from 11 tasks to **30+ tasks** (10+ per domain), balanced across difficulty tiers, with CI `selftest` verifying seed fails / golden passes on every PR touching `training/`. Starter issues: backend #1, Blender #2, game #3.
 - [ ] Add multi-step project tasks (20–60 minute horizon: multi-file service with auth + pagination + migrations; multi-asset Blender scene; small Godot game loop) to test compaction and cross-session recovery.
-- [ ] Prove cross-session compounding: A/B "fresh home each run" vs "persistent home with mined lessons" on held-out tasks of the same task class, so we know whether learning actually transfers. ([#8](https://github.com/yoyo636/agora/issues/8))
+- [x] Prove cross-session compounding: A/B "fresh home each run" vs "persistent home with mined lessons" on held-out tasks of the same task class, so we know whether learning actually transfers. ([#8](https://github.com/yoyo636/agora/issues/8)) — implemented (`benchmarks/learning_transfer.py`) and run once on 2026-12-31 (`benchmarks/results/2026-12-31-learning-ab/`): **null result on this held-out set** — control 9/9 and treatment 9/9 oracle pass, treatment ~16% more cost and ~15% slower; the mining phase produced only generic `repair_Bash` / `repair_Edit` procedures, so task-class-specific transfer remains open (see `docs/BENCHMARKS.md` §7).
+- [ ] Follow-up on #8: mine task-class-specific procedures (not only generic `repair_*`), choose held-out tasks the model does not already solve at ceiling, and rerun the transfer A/B.
 
 ## Milestone 3 — Packaging, sandboxing & daily-driver ergonomics
 

@@ -181,3 +181,22 @@ What this does and does not say:
 ## 6. How to reproduce
 
 See [`benchmarks/README.md`](../benchmarks/README.md) for exact commands (`benchmarks/anthropic_compat_shim.py`, `benchmarks/ab_compare.py`) and use `python3 benchmarks/summarize_results.py <results_dir> --prices 1,0.1,4` to regenerate Markdown tables from any result directory. To submit a run on your own machine or model, use the [Benchmark report issue template](https://github.com/yoyo636/agora/issues/new?template=benchmark.yml) — runs where Agora loses are just as valuable.
+
+## 7. Cross-session learning transfer A/B (#8)
+
+Question: do lessons mined in task subset A actually help on **held-out** tasks of the same domains? Script: `benchmarks/learning_transfer.py`; raw results: `benchmarks/results/2026-12-31-learning-ab/` (`SUMMARY.md`, `summary.json`, `records.json`, `mined.json`). Lesson excerpts in the published JSON are redacted (they quote raw tool error output that can contain local paths and usernames).
+
+**Protocol.** Mining phase: one persistent agent home ran `k01_idempotent_charges`, `b01_crate_export`, `g01_player_controller` with the real `agora code` CLI (all three oracle pass: 126.5s / 11 iters / ¥0.1053, 26.5s / 5 iters / ¥0.0222, 64.7s / 9 iters / ¥0.0487). Evaluation phase: `k03_authz_injection`, `b04_fence_array`, `g02_asset_pipeline` × seeds 1,2,3 × 2 arms = 18 runs, interleaved with a deterministic shuffle (`--order-seed 0`). Same model and budgets as sections 2–5: `sensenova-6.9-flash`, `--protocol anthropic`, thinking budget `8000`, context `200000`, max out `16384`, `--model-tier auto` (temperature `0.15`), prices ¥1 / ¥0.1 / ¥4 per 1M tokens. **Control** = fresh empty home per run. **Treatment** = fresh home carrying only the mined procedure skills (`skills/`) copied from the mining home; same prompt apart from the injected lesson text.
+
+**Mined lessons (2):** `repair_Bash` ("Avoid known Bash failures") and `repair_Edit` ("Avoid known Edit failures") — generic tool-repair procedures, not task-class playbooks.
+
+| Arm | Oracle pass (95% Wilson CI) | Clean finish | Mean wall (s) | Mean iters | Mean tools | Mean in / cache / out tokens | Est. cost, 9 runs (CNY) | Cost per pass (CNY) |
+|---|---:|---:|---:|---:|---:|---|---:|---:|
+| Control (fresh home) | 9/9 (100%, 70.1%–100%) | 9/9 | 62.7 | 8.11 | 9.00 | 34,141 / 19,399 / 3,623 | 0.4551 | 0.0506 |
+| Treatment (mined lessons) | 9/9 (100%, 70.1%–100%) | 9/9 | 72.2 | 9.44 | 10.44 | 38,507 / 30,948 / 4,296 | 0.5291 | 0.0588 |
+
+Paired outcomes over 9 same-(task, seed) pairs: both pass 9, only treatment 0, only control 0, neither 0.
+
+**Was any injected lesson heeded?** Coarse proxy = no tool error matching the warned failure signature in that run. `repair_Bash`: injected in 9 treatment runs, warned failure hit 0 times (9 runs without trigger). `repair_Edit`: 1 run still hit it (2 trigger hits), 8 runs without trigger.
+
+**Honest bottom line.** On this held-out set the mined lessons produced **no measurable improvement**: both arms passed 9/9 (ceiling effect — this model already solves these tasks cleanly without lessons), while treatment cost ~16% more (¥0.529 vs ¥0.455), ran ~15% longer (72.2s vs 62.7s) and used ~16% more tool calls (10.44 vs 9.00). Two confounds are both real and both stated: (a) the treatment system prompt is longer by the injected lesson text, which raises input tokens; (b) the mining phase only yielded generic repair procedures (`repair_*`), not the task-class specialist procedures #8 originally aimed at — so this run tests the weakest form of transfer. Caveats: n=3 seeds, one model, one mining pass; the ceiling effect hides any benefit that a harder or unseen task class might show. Reproduce with `python3 benchmarks/learning_transfer.py --out benchmarks/results/<dir> --seeds 1,2,3` (see `benchmarks/README.md`).
