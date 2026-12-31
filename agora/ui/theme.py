@@ -38,11 +38,49 @@ TOOL_ICONS = {
     "Grep": "⌖",
     "Edit": "✎",
     "Write": "✎",
+    "MultiEdit": "✎",
     "Bash": "ϟ",
     "Forge": "Φ",
     "Talos": "Ψ",
     "TodoWrite": "≡",
+    "ToolLoad": "⤓",
+    "TestRun": "⚖",
+    "SyntaxCheck": "✓",
+    "HttpRequest": "⇄",
+    "HttpBatch": "⇄",
+    "WebFetch": "⇩",
+    "GitDiff": "±",
+    "JsonQuery": "⧉",
+    "FindSymbol": "⌕",
+    "ImageStats": "▦",
+    "ViewImage": "◉",
+    "ProcessStart": "▶",
+    "ProcessLogs": "▤",
+    "ProcessStop": "■",
+    "SqliteQuery": "⛁",
+    "BlenderRun": "⬢",
+    "BlenderInspect": "⬡",
+    "BlenderRender": "◐",
+    "GodotRun": "◆",
+    "GodotCheck": "◇",
 }
+
+# Tool categories drive the accent colour of a tool card in the TUI.
+TOOL_GROUPS = {
+    "read": ("Read", "Glob", "Grep", "FindSymbol", "JsonQuery", "GitDiff", "ImageStats", "ViewImage",
+             "SyntaxCheck", "ProcessLogs", "BlenderInspect", "BlenderRender", "WebFetch"),
+    "write": ("Edit", "Write", "MultiEdit"),
+    "run": ("Bash", "TestRun", "HttpRequest", "HttpBatch", "ProcessStart", "ProcessStop",
+            "SqliteQuery", "BlenderRun", "GodotRun", "GodotCheck"),
+    "meta": ("Forge", "Talos", "TodoWrite", "ToolLoad"),
+}
+
+
+def tool_group(name: str) -> str:
+    for group, names in TOOL_GROUPS.items():
+        if name in names:
+            return group
+    return "meta"
 
 
 def tool_icon(name: str) -> str:

@@ -221,3 +221,17 @@ class PlainUITest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ThemeCoverageTest(unittest.TestCase):
+    def test_extended_tools_have_icons_and_groups(self):
+        from agora.ui import theme
+
+        for name in (
+            "Read", "Write", "Edit", "MultiEdit", "Bash", "TestRun", "SyntaxCheck", "HttpBatch",
+            "GitDiff", "WebFetch", "JsonQuery", "FindSymbol", "ImageStats", "ViewImage",
+            "ProcessStart", "SqliteQuery", "BlenderRun", "GodotCheck", "ToolLoad",
+        ):
+            self.assertNotEqual(theme.tool_icon(name), "✦", name)
+            self.assertIn(theme.tool_group(name), ("read", "write", "run", "meta"))
+        self.assertEqual(theme.tool_icon("SomethingUnknown"), "✦")

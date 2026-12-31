@@ -193,7 +193,10 @@ class ToolCard(Vertical):
     def _header_text(self) -> Text:
         t = Text()
         icon = theme.tool_icon(self.tool_name)
-        t.append(f" {icon} ", style=f"bold {theme.BRONZE}")
+        accent = {"read": theme.AEGEAN, "write": theme.GOLD, "run": theme.BRONZE, "meta": theme.ORACLE}.get(
+            theme.tool_group(self.tool_name), theme.BRONZE
+        )
+        t.append(f" {icon} ", style=f"bold {accent}")
         t.append(self.tool_name, style=f"bold {theme.MARBLE}")
         t.append("  ")
         preview = self.preview if len(self.preview) <= 96 else self.preview[:93] + "..."
