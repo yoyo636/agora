@@ -141,12 +141,17 @@ agora --home ~/.agora code "finish what we started" --cwd . --model qwen2.5:3b -
 agora --home ~/.agora rollback <session_id> --cwd .
 agora --home ~/.agora code "..." --cwd . --num-ctx 32768
 
+# Before pointing it at a new machine: Python, home, model tier, credentials, optional binaries and an endpoint probe
+agora --home ~/.agora doctor --model qwen2.5:3b --probe
+
 # Benchmarks: throwaway project with a real failing test; reports whether it ran tests, read code, fixed it, re-ran
 python3 demo/code_benchmark.py --model qwen2.5:3b
 python3 demo/code_benchmark.py --scripted   # offline deterministic version
 ```
 
 (`python3 -m agora.cli` works anywhere `agora` does.)
+
+`agora doctor` prints one `ok` / `warn` / `fail` line per check (never the key value) and exits non-zero only when an essential check fails; `--json` gives the same rows for scripts.
 
 ### Model-tier profiles (`--model-tier auto`, default on `agora code`)
 

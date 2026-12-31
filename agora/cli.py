@@ -260,6 +260,26 @@ def cmd_fs(args: argparse.Namespace) -> int:
     return 0 if result.get("ok") else 1
 
 
+def cmd_doctor(args: argparse.Namespace) -> int:
+    """Check the local environment, optional tools and (with --probe) the model endpoint."""
+    from .core.chat import pick_model
+    from .core.doctor import format_checks, probe_endpoint, run_checks
+
+    model = getattr(args, "model", "") or pick_model()
+    protocol = getattr(args, "protocol", "openai") or "openai"
+    base_url = getattr(args, "base_url", "") or ""
+    api_key = getattr(args, "api_key", "") or ""
+    probe = None
+    if getattr(args, "probe", False):
+        probe = lambda: probe_endpoint(model, base_url, api_key, protocol=protocol)
+    checks = run_checks(Path(args.home), model, base_url=base_url, api_key=api_key, probe=probe)
+    if getattr(args, "json", False):
+        _dump(checks)
+    else:
+        print(format_checks(checks))
+    return 1 if any(c["status"] == "fail" for c in checks) else 0
+
+
 def cmd_code(args: argparse.Namespace) -> int:
     """Run the programming kernel on a real task, in a real project."""
     from .core.chat import OpenAIChatClient, pick_model
@@ -738,6 +758,15 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--json", action="store_true")
     p.set_defaults(func=cmd_model_tier)
 
+
+    p = sub.add_parser("doctor", help="check the local environment, optional tools and the model endpoint")
+    p.add_argument("--model", default="", help="model id to classify (default: auto-detected)")
+    p.add_argument("--base-url", default="", help="endpoint to probe with --probe")
+    p.add_argument("--api-key", default="", help="API key for the probe (value is never printed)")
+    p.add_argument("--protocol", default="openai", choices=["openai", "anthropic"], help="probe wire protocol")
+    p.add_argument("--probe", action="store_true", help="send one lightweight request to confirm the endpoint answers")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(func=cmd_doctor)
 
     p = sub.add_parser("code", help="run the programming kernel on a task")
     p.add_argument("task", nargs="?", default="", help="what you want done (optional when --resume is given)")

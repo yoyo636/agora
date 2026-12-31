@@ -144,6 +144,9 @@ python3 -m agora.cli --home ~/.agora code "接着刚才的改完" --cwd . --mode
 python3 -m agora.cli --home ~/.agora rollback <session_id> --cwd .
 python3 -m agora.cli --home ~/.agora code "..." --cwd . --num-ctx 32768
 
+# 换机器先自查：Python、home 可写、模型档位、凭证、可选工具，加 --probe 再探一次模型端点
+python3 -m agora.cli --home ~/.agora doctor --model qwen2.5:3b --probe
+
 # 基准：临时项目 + 真实失败测试，报告是否自己跑测试/读代码/改对/复跑
 python3 demo/code_benchmark.py --model qwen2.5:3b
 python3 demo/code_benchmark.py --scripted   # 离线确定性版本
