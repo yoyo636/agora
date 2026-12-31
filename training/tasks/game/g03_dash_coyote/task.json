@@ -1,0 +1,17 @@
+{
+  "id": "g03_dash_coyote",
+  "domain": "game",
+  "title": "Dash with cooldown and a coyote-time jump window",
+  "difficulty": "hard",
+  "requires": [
+    "godot"
+  ],
+  "notes": "Verified on Godot 4.8-stable (headless): oracle drives dash, cooldown re-dash, coyote jump inside the window and a rejected jump after the window expires.",
+  "timeout_s": 900,
+  "prompt": "Extend the Godot 4 character controller in this directory. project.godot must set run/main_scene to res://main.tscn and define the input actions move_left (A and Left arrow), move_right (D and Right arrow), jump (Space) and dash (Shift). main.tscn must have a CharacterBody3D root named Player at (0, 1, 0) with a CollisionShape3D child using a CapsuleShape3D (radius 0.4, height 1.8) and the script res://scripts/player.gd attached. scripts/player.gd extends CharacterBody3D and exports move_speed (default 5.0), jump_velocity (default 4.5), dash_speed (default 15.0), dash_duration (default 0.2), dash_cooldown (default 1.0) and coyote_time (default 0.15). In _physics_process: walking sets velocity.x from move_left/move_right as in a standard controller; pressing dash starts a dash for dash_duration seconds that sets velocity.x to dash_speed in the currently held direction (keep the last non-zero facing direction when no direction is held), and dash cannot start again until dash_cooldown seconds have passed since the previous dash started; gravity is applied when airborne; the jump action sets velocity.y to jump_velocity when the player is on the floor OR when no more than coyote_time seconds have elapsed since the player last stood on the floor (then the coyote timer is consumed); move_and_slide() runs every physics frame. A jump pressed only after the coyote window has expired must not make the player rise. The project must run with `godot --headless --path . --quit-after 5` without script or parse errors.",
+  "oracle": [
+    "{python}",
+    "{taskdir}/oracle.py",
+    "{workdir}"
+  ]
+}

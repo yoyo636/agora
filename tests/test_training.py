@@ -115,7 +115,7 @@ class ArenaContractTest(unittest.TestCase):
 
     def test_game_tasks_are_no_longer_drafts(self):
         tasks = harness.load_tasks(domain="game")
-        self.assertEqual(len(tasks), 2)
+        self.assertGreaterEqual(len(tasks), 5)
         for task in tasks:
             self.assertFalse(task.draft, "%s must be promoted once its selftest passes" % task.id)
 

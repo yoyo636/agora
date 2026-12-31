@@ -1,0 +1,21 @@
+{
+  "id": "b10_modifier_stack",
+  "domain": "blender",
+  "title": "Live Mirror + Bevel + Subdivision modifier stack and an applied GLB",
+  "difficulty": "hard",
+  "requires": [
+    "blender"
+  ],
+  "notes": "Oracle inspects the saved .blend (stack order, parameters, evaluated bounds, manifoldness) and re-imports the .glb to prove modifiers were applied on export.",
+  "timeout_s": 600,
+  "prompt": "Write build.py so that `blender --background --factory-startup --python build.py` builds a single mesh object named Pillar and nothing else in the scene. Start from a cube 0.5 m (X) x 0.5 m (Y) x 2.0 m (Z) centred at (-0.75, 0, 1.0) so its base sits on Z = 0. Add a non-destructive modifier stack in this exact order: a Mirror modifier on the X axis only (Y and Z off); a Bevel modifier with width 0.05 m and 3 segments; a Subdivision Surface modifier with viewport levels 1 and render levels 1. Keep the modifiers live (do not apply them) in the saved .blend, save it to out/pillar.blend, and export out/pillar.glb with modifiers applied so the exported mesh is the evaluated result (about 2 m wide on X, 0.5 m deep on Y, 2 m tall).",
+  "oracle": [
+    "{blender}",
+    "--background",
+    "--factory-startup",
+    "--python",
+    "{taskdir}/oracle.py",
+    "--",
+    "{workdir}"
+  ]
+}

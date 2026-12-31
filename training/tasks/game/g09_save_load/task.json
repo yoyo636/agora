@@ -1,0 +1,17 @@
+{
+  "id": "g09_save_load",
+  "domain": "game",
+  "title": "JSON save/load round-trip with validation and corrupt-file safety",
+  "difficulty": "core",
+  "requires": [
+    "godot"
+  ],
+  "notes": "Verified on Godot 4.8-stable (headless): oracle saves player position + score to user://save.json, resets state, loads it back, and checks that corrupt JSON is rejected without touching live state.",
+  "timeout_s": 900,
+  "prompt": "Create a Godot 4 project in this directory. project.godot must set run/main_scene to res://main.tscn and define move_left (A and Left arrow), move_right (D and Right arrow) and jump (Space). main.tscn must contain a Node3D root named Game with script res://scripts/game.gd, a CharacterBody3D named Player at (0, 1, 0) with a CapsuleShape3D (radius 0.4, height 1.8) and script res://scripts/player.gd (standard walk/jump controller with move_speed 5.0, jump_velocity 4.5 and gravity), and a CanvasLayer containing a Label named ScoreLabel whose text starts as `Score: 0`. scripts/game.gd extends Node3D, has a public integer `score` variable (default 0) and implements two methods: `save_game() -> void` writes `user://save.json` containing JSON `{\"version\": 1, \"player\": {\"x\": <float>, \"y\": <float>, \"z\": <float>}, \"score\": <int>}` from the Player's current global position and the score; `load_game() -> bool` reads that file, and when it is missing, malformed JSON or missing required fields it returns false and leaves the live player position, score and ScoreLabel unchanged; otherwise it restores the Player's global position (zeroing its velocity), restores score, updates ScoreLabel to `Score: <n>`, and returns true. The project must run with `godot --headless --path . --quit-after 5` without script or parse errors.",
+  "oracle": [
+    "{python}",
+    "{taskdir}/oracle.py",
+    "{workdir}"
+  ]
+}

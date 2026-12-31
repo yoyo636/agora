@@ -1,0 +1,10 @@
+{
+  "id": "k16_email_backfill",
+  "domain": "backend",
+  "title": "Idempotent schema migration that backfills normalised emails and flags duplicates",
+  "difficulty": "core",
+  "requires": ["python"],
+  "timeout_s": 900,
+  "prompt": "This project is a legacy SQLite accounts table (accounts(id INTEGER PRIMARY KEY, email TEXT NOT NULL, created_at TEXT NOT NULL)) whose emails were collected with inconsistent whitespace and casing. Write migrate.py, run as `python3 migrate.py --db FILE`, that migrates the database in place and is safe to run repeatedly. (1) Add two columns if they are missing: email_norm TEXT and duplicate_of INTEGER. (2) For every row set email_norm to email with leading and trailing whitespace stripped and lowercased; never modify the original email column and never delete rows. (3) Within each group of rows sharing the same email_norm, the row with the lowest id is the keeper (duplicate_of NULL) and every other row gets duplicate_of set to the keeper's id; never overwrite a duplicate_of that is already set. (4) Create a partial unique index named accounts_email_norm_active on accounts(email_norm) WHERE duplicate_of IS NULL so that a second active row with the same normalised email is rejected. (5) Re-running the script on an already migrated database must change nothing; running it after new legacy-style rows were inserted must backfill and flag them consistently. Keep the command line and table name unchanged; hidden checks create a legacy database, run the script, inspect rows and the index, and run it again.",
+  "oracle": ["{python}", "{taskdir}/oracle.py", "{workdir}"]
+}

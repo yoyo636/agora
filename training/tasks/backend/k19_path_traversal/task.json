@@ -1,0 +1,10 @@
+{
+  "id": "k19_path_traversal",
+  "domain": "backend",
+  "title": "Static file service that refuses traversal, absolute paths and symlink escapes",
+  "difficulty": "hard",
+  "requires": ["python"],
+  "timeout_s": 900,
+  "prompt": "This project is a small standard-library file download service (app.py, started with `python3 app.py --port PORT --data DIR`). It serves regular files from the data directory. GET /files returns 200 JSON {\"files\": [...]} listing only regular files directly inside the data directory, sorted by name, excluding hidden files (names starting with a dot), folders and symbolic links. GET /files/<name> returns 200 with the raw file bytes and Content-Length for a valid regular file in the data directory. Names are restricted to `^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$` after percent-decoding: any request whose decoded name contains a slash or backslash, starts with a dot, is empty, or fails that pattern must return 400. A valid-looking name that resolves to a symbolic link or to a location outside the data directory must return 403 without reading the target. A valid name that does not exist (or is a directory) must return 404. Unknown routes return 404 JSON {\"error\": ...}. The service must never disclose contents of files outside the data directory. Keep the command line and JSON field names unchanged; hidden checks start the real server and probe it with raw HTTP requests.",
+  "oracle": ["{python}", "{taskdir}/oracle.py", "{workdir}"]
+}

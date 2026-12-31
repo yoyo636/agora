@@ -1,0 +1,17 @@
+{
+  "id": "g05_pickup_score",
+  "domain": "game",
+  "title": "Area3D pickup coins that raise a HUD score exactly once each",
+  "difficulty": "core",
+  "requires": [
+    "godot"
+  ],
+  "notes": "Verified on Godot 4.8-stable (headless): oracle teleports the player onto each Coin, asserts ScoreLabel increments 1..3 and each Area3D frees itself; revisiting a spot must not increase the score.",
+  "timeout_s": 900,
+  "prompt": "Create a small Godot 4 pickup game in this directory. project.godot must set run/main_scene to res://main.tscn and define move_left (A and Left arrow), move_right (D and Right arrow) and jump (Space). main.tscn must contain: a Node3D root named Level with script res://scripts/game.gd; a CharacterBody3D named Player at (-3, 1, 0) with a CapsuleShape3D (radius 0.4, height 1.8) and script res://scripts/player.gd that supports walking (move_speed 5.0), gravity and jumping (jump_velocity 4.5); three Area3D nodes named Coin1, Coin2, Coin3 (any parent) at (1, 1, 0), (3, 1, 0), (5, 1, 0), each with a SphereShape3D (radius 0.6) and script res://scripts/coin.gd; and a CanvasLayer containing a Label named ScoreLabel whose initial text is exactly `Score: 0`. scripts/coin.gd must emit a `picked_up(coin, body)` signal the first time the Player body enters it, disable further monitoring and queue_free() itself so the same coin can never score twice. scripts/game.gd tracks the integer score, connects every coin's picked_up signal, and updates ScoreLabel to `Score: <n>` after each pickup. The project must run with `godot --headless --path . --quit-after 5` without script or parse errors.",
+  "oracle": [
+    "{python}",
+    "{taskdir}/oracle.py",
+    "{workdir}"
+  ]
+}

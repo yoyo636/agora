@@ -46,18 +46,24 @@ Results are written to `training/results/<timestamp>-<agent>.jsonl` plus a `.md`
 | blender | `b03_material_render` | hard | scene composition, Cycles CPU settings, 480x360 PNG pixel statistics (blue coverage) |
 | blender | `b04_fence_array` | core | collection membership, five post positions/sizes, shared material, GLB |
 | blender | `b05_fix_script` | hard | repair starter script: applied transforms, baked geometry, material in GLB |
+| blender | `b10_modifier_stack` | hard | live Mirror/Bevel/Subsurf stack, symmetric evaluated mesh, applied GLB, material |
 | backend | `k01_idempotent_charges` | core | 400 validation, 200 replay, 409 conflict, 8 concurrent duplicates -> 1 row |
 | backend | `k02_atomic_transfers` | hard | 400/404/409 paths, 16x6 concurrent storm, conserved total, exact balances |
 | backend | `k03_authz_injection` | hard | Bearer auth, injection login 401, ownership on read/create/delete, DB intact |
 | backend | `k04_cursor_pagination` | core | composite index, limit/cursor validation, full walk, inserts mid-walk |
 | backend | `k09_conditional_etag` | hard | strong ETag, 304 If-None-Match, 428/412 If-Match, 12 concurrent PUTs -> 1 winner |
 | backend | `k15_soft_delete_reuse` | core | partial unique index on active emails, soft-delete row kept, reuse, restore 409, create/restore races |
+| backend | `k16_email_backfill` | core | idempotent migration script: email_norm backfill, duplicate_of flags, partial unique index, re-run no-op |
 | backend | `k17_rate_limit` | hard | per-key 3/1000ms window, 429 + Retry-After, window reset, restart persistence, 8 concurrent -> 3x200 |
 | backend | `k18_job_lease_queue` | hard | 16 workers x 30 jobs -> each claimed once, lease expiry reclaim, holder-checked ack/fail -> dead after 3, index |
+| backend | `k19_path_traversal` | hard | raw HTTP probes: traversal/backslash/absolute -> 400, symlink escape -> 403, listing hides dots/dirs/links |
 | game | `g01_player_controller` | core | input map, CharacterBody3D movement/jump simulated over physics frames |
 | game | `g02_asset_pipeline` | core | Godot imports crate.glb, instanced mesh AABB, StaticBody3D box collider |
+| game | `g03_dash_coyote` | hard | simulated input: coyote time, jump buffer, one dash per cooldown, dash distance, no double dash |
+| game | `g05_pickup_score` | core | Area3D pickups, score label text after each touch, pickup freed once, no double count |
+| game | `g09_save_load` | core | save to user:// path, reload restores position/score, corrupt file handled, no crash |
 
-All 15 tasks are verified by `selftest`. The two Godot tasks were validated on Godot
+All 21 tasks are verified by `selftest`. The Godot tasks were validated on Godot
 4.8-stable (macOS arm64); `g02` runs an import pass first, because Godot only generates
 its `.godot/imported` cache on import and an instanced GLB cannot load without it.
 
