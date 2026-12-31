@@ -41,6 +41,11 @@ env -u PYTHONPATH .venv/bin/python -m unittest discover -s tests -v
 | `training/` | Specialist arena tasks, golden solutions, hidden oracles and runner (`harness.py`) |
 | `benchmarks/` | Reproducible paired benchmark runners and saved results |
 
+## Releases
+
+PyPI publishing uses OIDC trusted publishing via `.github/workflows/publish-pypi.yml`. The one-time PyPI
+pending-publisher setup and the release checklist live in [`docs/RELEASING.md`](docs/RELEASING.md).
+
 ## Good first areas
 
 Browse GitHub issues labelled [`good first issue`](https://github.com/yoyo636/agora/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) or [`help wanted`](https://github.com/yoyo636/agora/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22). In particular we welcome:
