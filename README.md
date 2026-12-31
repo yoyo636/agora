@@ -291,13 +291,13 @@ General agents stall in scripted 3D work and backend concurrency for the same re
 
 - **Domain packs** (`agora/core/domains.py`): `agora code --domain blender|game|backend ...` injects a playbook and verification contract into the kernel prompt; `agora domains [blender]` prints one. Each pack also adds failure signatures that `LessonMiner` turns into procedure skills for the next session (12 domain rules, 30 in total). The pack is inferred automatically from the workspace (`project.godot`, a `build.py` with `import bpy`, a `.blend`) when `--domain` is omitted.
 - **Domain tools** (`agora/core/domaintools.py`, `agora/core/runtime.py`): every session gets `ProcessStart` / `ProcessLogs` / `ProcessStop` / `ProcessList` (real background servers), `HttpRequest` (status + body, no curl parsing) and `SqliteQuery` (read-only unless `write=true`). `--domain blender` adds `BlenderRun`, `BlenderInspect` (re-opens `.blend`/`.glb` in a fresh headless Blender and reports measured sizes, topology, materials) and `BlenderRender` (Cycles render plus coverage, mean colour and dominant palette); `--domain game` adds `GodotRun` and `GodotCheck` (scene references, headless boot, first SCRIPT ERROR). The kernel also loads `AGENTS.md`/`CLAUDE.md` and detects the project's own test command before the first turn.
-- **Arena** (`training/`): 21 tasks with deterministic hidden oracles that run outside the agent's workspace — 6 Blender (headless re-open + measure geometry, materials, render pixels), 10 backend (real HTTP server, concurrent clients, direct SQLite assertions) and 5 Godot 4 tasks (SceneTree input/physics simulation, GLB import + collider, save/load). Every task carries a `golden/` solution, and `selftest` proves the starter state fails while the golden passes (21/21 green; Godot tasks verified on 4.8-stable).
+- **Arena** (`training/`): 22 tasks with deterministic hidden oracles that run outside the agent's workspace — 6 Blender (headless re-open + measure geometry, materials, render pixels), 10 backend (real HTTP server, concurrent clients, direct SQLite assertions) and 6 Godot 4 tasks (SceneTree input/physics simulation, GLB import + collider, pickups, pause menu, save/load). Every task carries a `golden/` solution, and `selftest` proves the starter state fails while the golden passes (22/22 green; Godot tasks verified on 4.8-stable).
 - **Head-to-head runners**: `run --agent agora --model ...` versus `run --agent claude` on the same prompt, workspace, oracle and timeout; `learn --rounds N` reruns the arena against one persistent agent home so the lessons distilled from failures can be measured; results land as JSONL + Markdown in `training/results/`.
 
 ```bash
 agora domains                                   # list packs
 agora domains blender                           # print one playbook
-python3 -m training.harness selftest            # seed fails, golden passes (21/21)
+python3 -m training.harness selftest            # seed fails, golden passes (22/22)
 python3 training/harness.py run --agent scripted --domain backend
 python3 training/harness.py learn --domain backend --rounds 3 --model <model>
 ```

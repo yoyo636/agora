@@ -1,0 +1,11 @@
+{
+  "id": "g06_pause_menu",
+  "domain": "game",
+  "title": "Pause menu that freezes gameplay while the HUD keeps receiving input",
+  "difficulty": "core",
+  "requires": ["godot"],
+  "notes": "Verified on Godot 4.8-stable (headless): oracle runs a few frames, toggles the pause action, asserts get_tree().paused flips, the always-processing HUD label follows, and the gameplay clock label freezes and resumes.",
+  "timeout_s": 900,
+  "prompt": "Create a small Godot 4 project in this directory. project.godot must set run/main_scene to res://main.tscn and define the input actions move_left (A and Left arrow), move_right (D and Right arrow) and pause (P). main.tscn must contain: a Node3D root named Level running script res://scripts/game.gd, with a Label named TimeLabel whose text follows the format `Time: <n>` where <n> is floor(elapsed) seconds of gameplay time, incremented while the game runs; a CharacterBody3D named Player at (-3, 1, 0) with a CapsuleShape3D (radius 0.4, height 1.8) driven by script res://scripts/player.gd (move_speed 5.0 horizontal walk, gravity); and a CanvasLayer named UI running script res://scripts/ui.gd that holds a Label named PauseLabel whose text is exactly `Running` while the game runs and `Paused` while paused. The UI layer must keep processing while the tree is paused (process_mode ALWAYS) so pressing the pause action toggles get_tree().paused on and off and PauseLabel flips accordingly; the Level and Player must stay pausable so TimeLabel stops advancing during a pause and resumes afterwards. Pressing the pause action while paused must unpause; pressing it repeatedly must not double-toggle in a single press. The project must run with `godot --headless --path . --quit-after 5` without script or parse errors.",
+  "oracle": ["{python}", "{taskdir}/oracle.py", "{workdir}"]
+}

@@ -290,13 +290,13 @@ python3 -m agora.cli ui --help
 
 - **领域包**（`agora/core/domains.py`）：`agora code --domain blender|game|backend ...` 会把该领域的 playbook 与验证契约注入内核提示词；`agora domains [blender]` 可单独打印。每个包还带失败签名，`LessonMiner` 会把它们蒸馏成下一会话的 procedure 技能（领域规则 12 条，总计 30 条）。未传 `--domain` 时会按工作区自动推断（`project.godot`、含 `import bpy` 的 `build.py`、`.blend`）。
 - **领域工具**（`agora/core/domaintools.py`、`agora/core/runtime.py`）：每个会话自带 `ProcessStart` / `ProcessLogs` / `ProcessStop` / `ProcessList`（真正后台运行的服务与日志）、`HttpRequest`（直接返回状态码与响应体，不用解析 curl）、`SqliteQuery`（默认只读，`write=true` 才可写）。`--domain blender` 追加 `BlenderRun`、`BlenderInspect`（新进程重开 `.blend`/`.glb`，报告实测尺寸、拓扑、材质数值）、`BlenderRender`（Cycles 渲染并报告覆盖率、均值色与主色板）；`--domain game` 追加 `GodotRun` 与 `GodotCheck`（场景引用、无头启动、首条 SCRIPT ERROR）。内核还会在首轮前读取 `AGENTS.md`/`CLAUDE.md` 并识别项目自带的测试命令。
-- **训练场**（`training/`）：21 道题，隐藏 oracle 在 agent 工作区之外运行并测真实状态——Blender 6 题（无头重开产物，量几何、材质、渲染像素）、后端 10 题（真 HTTP 服务、并发客户端、直读 SQLite）、Godot 4 题 5 道（SceneTree 输入与物理模拟、GLB 导入与碰撞体、存档读档）。每题附 `golden/` 参考解，`selftest` 证明"种子必败、金标必过"（21/21 通过；Godot 题在 4.8-stable 上实测）。
+- **训练场**（`training/`）：22 道题，隐藏 oracle 在 agent 工作区之外运行并测真实状态——Blender 6 题（无头重开产物，量几何、材质、渲染像素）、后端 10 题（真 HTTP 服务、并发客户端、直读 SQLite）、Godot 4 题 6 道（SceneTree 输入与物理模拟、GLB 导入与碰撞体、拾取计分、暂停菜单、存档读档）。每题附 `golden/` 参考解，`selftest` 证明"种子必败、金标必过"（22/22 通过；Godot 题在 4.8-stable 上实测）。
 - **同题对比**：`run --agent agora --model ...` 与 `run --agent claude` 使用同题面、同工作区、同 oracle、同超时；`learn --rounds N` 用同一个持久 home 多轮重跑，用来量化"失败蒸馏出的戒律"是否真的提分；结果写入 `training/results/`（JSONL + Markdown）。
 
 ```bash
 agora domains                                   # 列出领域包
 agora domains blender                           # 打印某个 playbook
-python3 -m training.harness selftest            # 种子必败、金标必过（21/21）
+python3 -m training.harness selftest            # 种子必败、金标必过（22/22）
 python3 training/harness.py run --agent scripted --domain backend
 python3 training/harness.py learn --domain backend --rounds 3 --model <model>
 ```

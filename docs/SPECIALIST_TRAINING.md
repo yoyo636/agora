@@ -117,7 +117,7 @@ kernel.step(ok=false, error="No module named 'bpy'")
 
 **评分容差**：尺寸 ±2%（核心）/ ±1%（硬题），颜色 ±0.08–0.1（线性空间），位置 ±0.01 m，三角预算硬门槛。
 
-### 3.2 3D 游戏（Godot 4；已落地 5 题，规划 15 题）
+### 3.2 3D 游戏（Godot 4；已落地 6 题，规划 15 题）
 
 选 **Godot 4** 作为主竞技场：开源、可 `--headless`、CI 可安装、`.tscn`/`.gd` 文本化便于 diff；Unity 仅作可选赛道（batchmode 依赖许可证，不进 CI）。
 
@@ -126,7 +126,7 @@ kernel.step(ok=false, error="No module named 'bpy'")
 | 工程骨架 / 输入映射 | `project.godot`、`main_scene`、三个 InputMap action 均有绑定 | `g01` | — |
 | 角色控制器 | 无头脚本注入 `Input.action_press`，按物理帧断言右移/左移/回零/跳跃/落地；土狼时间、跳跃缓冲、冲刺冷却与次数 | `g01 g03` | — |
 | 资产管线 | 实例化 `crate.glb` 后有 `MeshInstance3D` 且 AABB≈2m；`StaticBody3D`+`BoxShape3D(2,2,2)` | `g02` | `g04` 多资产碰撞与导航 |
-| 场景组合 / 信号 | 节点路径、信号触发后的状态变化；拾取后计分标签文本逐次断言、道具只结算一次 | `g05` | `g06` 暂停菜单 |
+| 场景组合 / 信号 | 节点路径、信号触发后的状态变化；拾取后计分标签文本逐次断言、道具只结算一次；暂停时游戏时钟冻结、HUD 仍响应输入 | `g05 g06` | — |
 | 动画 | `AnimationPlayer` 播放 `.glb` 动画剪辑并断言骨骼姿态 | — | `g07` 行走循环切换 |
 | 敌人 / 物理 | 状态机、`NavigationAgent3D` 寻路、追击距离 | — | `g08` 敌人巡逻+追击 |
 | 存档 / 资源 | JSON 或 `ResourceSaver` 往返一致；存档后重载节点恢复位置与分数、坏档不崩溃 | `g09` | — |
@@ -183,7 +183,7 @@ training/harness.py        任务加载、工作区隔离、oracle 执行、runn
 training/oracle_http.py    后端 oracle 公共库：起真服务、HTTP 请求、读 SQLite
 training/tasks/blender/    b01–b05、b10（6 题，全部有 golden 与独立 oracle）
 training/tasks/backend/    k01–k04、k09、k15–k19（10 题，全部有 golden 与独立 oracle）
-training/tasks/game/       g01–g03、g05、g09（5 道 Godot 4 题，已在 4.8-stable 上验证）
+training/tasks/game/       g01–g03、g05、g06、g09（6 道 Godot 4 题，已在 4.8-stable 上验证）
 tests/test_domains.py      领域包注入、别名、教训挖掘、CLI 参数、领域自动推断
 tests/test_domaintools.py  Blender 三工具往返、Godot 正反例、缺引擎报错
 tests/test_runtime.py      进程/HTTP/SQLite 往返、项目约定加载、内核接线、验证缺口回归
@@ -274,7 +274,7 @@ python3 training/harness.py report training/results/<stamp>-<agent>.jsonl
 
 | 阶段 | 目标 | 关键交付 | 验收 KPI |
 |---|---|---|---|
-| **P0（已完成）** | 赛道、规则、测量工具可用 | 3 个领域包、21 道题（Blender 6 / 后端 10 / 游戏 5）、harness | selftest 21/21 全绿；scripted 端到端 1.00 |
+| **P0（已完成）** | 赛道、规则、测量工具可用 | 3 个领域包、22 道题（Blender 6 / 后端 10 / 游戏 6）、harness | selftest 22/22 全绿；scripted 端到端 1.00 |
 | **P1（第 1 周）** | 拿到第一张真实成绩单 | 装 Godot 并验证 2 道草稿题；本地 3B/前沿模型各跑一遍；`claude -p` 接上；产出 4 臂对比表；锁定超越阈值 | 每域首轮 ≥ 10 次真实运行；结果可复现；确定基线数字 |
 | **P2（第 2 周）** | 题库到 60 题 | Blender 20 / 后端 25 / 游戏 15；hard ≥ 40%；20% holdout；每题 golden + selftest；CI 加 `selftest` 门 | 60 题 selftest 全绿；隐藏 oracle 无泄题（测试守护）；单题 oracle < 60s（渲染题 < 120s） |
 | **P3（第 3 周）** | 证明"越训越强" | 两轮复利实验：第 1 轮 mine 领域戒律 → 第 2 轮同题重测；领域 playbook A/B；技能回归门 | 领域包提升 ≥ 10pp；教训复用提升 ≥ 10pp（同模型、同题、N≥20/域，p<0.05 或 CI 不重叠） |

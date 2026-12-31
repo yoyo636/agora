@@ -61,9 +61,10 @@ Results are written to `training/results/<timestamp>-<agent>.jsonl` plus a `.md`
 | game | `g02_asset_pipeline` | core | Godot imports crate.glb, instanced mesh AABB, StaticBody3D box collider |
 | game | `g03_dash_coyote` | hard | simulated input: coyote time, jump buffer, one dash per cooldown, dash distance, no double dash |
 | game | `g05_pickup_score` | core | Area3D pickups, score label text after each touch, pickup freed once, no double count |
+| game | `g06_pause_menu` | core | pause action toggles get_tree().paused, ALWAYS-mode HUD label flips, gameplay clock freezes then resumes |
 | game | `g09_save_load` | core | save to user:// path, reload restores position/score, corrupt file handled, no crash |
 
-All 21 tasks are verified by `selftest`. The Godot tasks were validated on Godot
+All 22 tasks are verified by `selftest`. The Godot tasks were validated on Godot
 4.8-stable (macOS arm64); `g02` runs an import pass first, because Godot only generates
 its `.godot/imported` cache on import and an instanced GLB cannot load without it.
 
