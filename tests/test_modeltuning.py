@@ -43,6 +43,51 @@ class ModelClassificationTest(unittest.TestCase):
         for model, expected in cases.items():
             self.assertEqual(classify_model(model)[0], expected, model)
 
+    def test_gateway_and_moe_model_ids(self):
+        cases = {
+            # MoE ids: total vs active params must not be confused with dense sizes
+            "qwen/qwen3-30b-a3b-instruct": "medium",
+            "qwen/qwen3-235b-a22b": "strong",
+            "qwen3-coder-30b-a3b-instruct": "medium",
+            "mixtral-8x7b": "medium",
+            # reasoning / coding flagships must not be weak or silently medium
+            "kimi-k2.6": "strong",
+            "kimi-k2-thinking": "strong",
+            "minimax-m2": "strong",
+            "deepseek-v3.2": "strong",
+            "qwen3-coder-480b": "strong",
+            "gpt-5.1-codex": "strong",
+            "gpt-5-codex": "strong",
+            "o3": "strong",
+            "glm-4.6": "strong",
+            "grok-4": "strong",
+            # 'gemini' must not be matched by the 'mini' lightweight tag
+            "gemini-2.5-pro": "strong",
+            "gemini-3-pro": "strong",
+            # small instruct models reliably weak
+            "meta-llama/llama-3.1-8b-instruct": "weak",
+            "gemma-3-4b-it": "weak",
+            "qwen2.5-1.5b": "weak",
+            "llama-3.2-3b": "weak",
+            # lightweight variants stay medium
+            "claude-haiku-4-5": "medium",
+            "gpt-5-mini": "medium",
+            "gpt-5.2-mini": "medium",
+            "o4-mini": "medium",
+            "glm-4.5-air": "medium",
+            "qwq-32b": "medium",
+            "gemini-2.5-flash": "medium",
+        }
+        for model, expected in cases.items():
+            self.assertEqual(classify_model(model)[0], expected, model)
+
+    def test_moe_reason_mentions_total_and_active(self):
+        tier, _score, reasons, _src = classify_model("qwen/qwen3-30b-a3b-instruct")
+        self.assertEqual(tier, "medium")
+        joined = " ".join(reasons)
+        self.assertIn("30B total", joined)
+        self.assertIn("3B active", joined)
+
     def test_override_wins_and_probe_can_downgrade(self):
         p = resolve_profile("claude-opus-5-5", tier="weak", domain="backend")
         self.assertEqual(p.tier, "weak")

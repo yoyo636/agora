@@ -253,6 +253,13 @@ class ModelProfile:
 
 
 _PARAM_RE = re.compile(r"(?<![\d.])(\d{1,3}(?:\.\d+)?)\s*b(?:$|[^a-z])", re.IGNORECASE)
+_MOE_ACTIVE_RE = re.compile(r"(?<![\d.])(\d{1,3}(?:\.\d+)?)\s*b\s*[-_]?a\s*(\d{1,3}(?:\.\d+)?)\s*b", re.IGNORECASE)
+_MOE_EXPERTS_RE = re.compile(r"(?<![\d.])(\d{1,2})\s*x\s*(\d{1,3}(?:\.\d+)?)\s*b", re.IGNORECASE)
+
+
+def _has_tag(name: str, tag: str) -> bool:
+    """Match a variant tag as a whole token ('gemini' must never be read as 'mini')."""
+    return re.search(r"(?:^|[-_/:.]|\s)%s(?:$|[-_/:.]|\s)" % re.escape(tag), name) is not None
 
 
 def _param_billions(model: str) -> Optional[float]:
@@ -263,6 +270,22 @@ def _param_billions(model: str) -> Optional[float]:
         val = float(m.group(1))
         if 0.2 <= val <= 2000:
             return val
+    return None
+
+
+def _moe_params(model: str) -> Optional[Tuple[float, float]]:
+    """Return (total_b, active_b) for MoE ids such as '30b-a3b' or '8x7b'."""
+    name = model.lower()
+    m = _MOE_ACTIVE_RE.search(name)
+    if m:
+        total, active = float(m.group(1)), float(m.group(2))
+        if 0.2 <= total <= 2000 and 0.2 <= active <= total:
+            return total, active
+    m = _MOE_EXPERTS_RE.search(name)
+    if m:
+        experts, each = int(m.group(1)), float(m.group(2))
+        if 2 <= experts <= 64 and 0.2 <= each <= 200:
+            return experts * each, each
     return None
 
 
@@ -279,49 +302,85 @@ def classify_model(
     def bump(points: float, why: str) -> None:
         nonlocal score
         score += points
-        reasons.append("%s (%+d)" % (why, points))
+        reasons.append(("%s (%+d)" % (why, points)) if points else ("%s (0)" % why))
+
+    moe = _moe_params(name)
+    params = None if moe is not None else _param_billions(name)
 
     # Frontier coding families
     if "opus" in name:
         bump(55, "Claude Opus family")
-    if "sonnet" in name and "haiku" not in name:
+    if "sonnet" in name and not _has_tag(name, "haiku"):
         if "sonnet-4" in name and not re.search(r"sonnet-4[-.]6", name):
             bump(30, "Claude Sonnet 4.x")
         else:
             bump(42, "Claude Sonnet frontier")
-    if re.search(r"\bgpt-5(?:[.-]\d+)?(?:$|[-:]pro)", name) or "gpt-5-pro" in name or "gpt-5.2" in name:
-        if "mini" not in name and "nano" not in name:
-            bump(45, "GPT-5 flagship")
-    if any(k in name for k in ("o3-pro", "o4-pro")) and "mini" not in name:
-        bump(45, "OpenAI reasoning flagship")
-    if any(k in name for k in ("deepseek-r1", "deepseek-r2", "deepseek-reasoner", "deepseek-v4-pro", "deepseek-v4.1-pro")):
-        bump(42, "DeepSeek reasoning/pro")
+    if re.search(r"\bgpt-5(?:[.-]\d+)?(?:$|[-_:])", name) and not any(
+        _has_tag(name, t) for t in ("mini", "nano", "lite")
+    ):
+        bump(45, "GPT-5 flagship")
+    if re.search(r"\bo[34](?:-pro)?\b", name) and not _has_tag(name, "mini"):
+        bump(40, "OpenAI o-series reasoning flagship")
+    if any(k in name for k in ("deepseek-r1", "deepseek-r2", "deepseek-reasoner")):
+        bump(42, "DeepSeek reasoning")
+    if re.search(r"deepseek-v[34](?:[.-]\d+)?(?:$|[-_:])", name) and not any(
+        _has_tag(name, t) for t in ("flash", "lite")
+    ):
+        bump(35, "DeepSeek V3/V4 flagship")
+    if re.search(r"kimi[-_]?k[23]", name) and not _has_tag(name, "lite"):
+        bump(35, "Kimi K2/K3 flagship")
+    if "gemini" in name and _has_tag(name, "pro") and not _has_tag(name, "lite"):
+        bump(35, "Gemini Pro flagship")
+    if re.search(r"\bgrok-[34]\b", name) and not any(_has_tag(name, t) for t in ("fast", "mini", "lite")):
+        bump(35, "Grok flagship")
+    if re.search(r"minimax[-_]?m2", name) and not _has_tag(name, "lite"):
+        bump(30, "MiniMax M2 flagship MoE")
     if any(k in name for k in ("qwen3-max", "qwen-max", "qwen3.5-max", "qwen-plus-max")):
         bump(40, "Qwen Max")
-    if re.search(r"glm-5(?:[.-]\d+)?(?:$|[-:])(?!.*air)", name) and "air" not in name:
+    if "qwen3-coder" in name or "qwen-coder" in name:
+        large = (params is None or params >= 60) and (moe is None or moe[0] >= 60)
+        if large and not _has_tag(name, "lite"):
+            bump(35, "Qwen Coder flagship")
+    if "qwq" in name:
+        bump(15, "QwQ reasoning family")
+    if re.search(r"glm-5(?:[.-]\d+)?(?:$|[-_:])", name) and not _has_tag(name, "air"):
         bump(35, "GLM-5 flagship")
+    if re.search(r"glm-4\.[56]", name) and not _has_tag(name, "air"):
+        bump(25, "GLM-4.5/4.6 flagship")
 
     # Mid / fast / flash-class models: strong enough to code, prone to over-verification
-    if any(k in name for k in ("sensenova-6.9", "sensenova-6.8", "sensechat")) and "lite" not in name:
+    if any(k in name for k in ("sensenova-6.9", "sensenova-6.8", "sensechat")) and not _has_tag(name, "lite"):
         bump(5, "SenseNova fast flagship/flash class")
-    elif "flash" in name and "lite" not in name:
+    elif "flash" in name and not _has_tag(name, "lite"):
         bump(5, "Flash-class fast model")
-    if any(k in name for k in ("haiku", "mini", "air", "turbo")) and "opus" not in name:
-        if "mini" in name and "gpt-5" in name:
+    if not _has_tag(name, "opus") and any(_has_tag(name, t) for t in ("haiku", "mini", "air", "turbo")):
+        if _has_tag(name, "mini") and "gpt-5" in name:
             bump(0, "GPT-5 mini tier")
+        elif _has_tag(name, "air") and "glm" in name:
+            bump(-5, "GLM Air lightweight variant")
         else:
             bump(-5, "Lightweight/fast variant tag")
     if "deepseek-chat" in name or "deepseek-flash" in name or "v4.1-flash" in name or "v4-flash" in name:
         bump(3, "DeepSeek fast serving tier")
 
     # Small / lite / weak-model signals
-    if any(k in name for k in ("flash-lite", "nano", "tiny", "edge", "onnx")):
+    if "flash-lite" in name or any(_has_tag(name, t) for t in ("nano", "tiny", "edge", "onnx")):
         bump(-40, "Ultra-lightweight tag")
-    elif "lite" in name:
+    elif _has_tag(name, "lite"):
         bump(-25, "Lite model tag")
 
-    params = _param_billions(name)
-    if params is not None:
+    if moe is not None:
+        total, active = moe
+        if total >= 100:
+            if active >= 8:
+                bump(35, "MoE %.0fB total / %.0fB active (flagship-scale)" % (total, active))
+            else:
+                bump(30, "MoE %.0fB total / %.0fB active (sparse flagship)" % (total, active))
+        elif total >= 30:
+            bump(0, "MoE %.0fB total / %.0fB active (mid-size)" % (total, active))
+        else:
+            bump(-30, "MoE %.0fB total / %.0fB active (small)" % (total, active))
+    elif params is not None:
         if params <= 4:
             bump(-50, "Parameter size %.1fB (<=4B)" % params)
         elif params <= 14:
@@ -340,7 +399,7 @@ def classify_model(
             bump(8, "Large context metadata %.0f" % ctx_val)
         if "parameter" in meta_str:
             found = _param_billions(meta_str)
-            if found is not None and params is None:
+            if found is not None and params is None and moe is None:
                 if found <= 14:
                     bump(-30, "Metadata params %.1fB" % found)
                 elif found >= 64:
