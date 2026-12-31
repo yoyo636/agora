@@ -44,8 +44,12 @@ For every paired task:
   this run still had the `ToolLoad` `by_name` omission and old Blender playbook rule 4 (see `docs/BENCHMARKS.md` section 4).
 - `results/2026-12-30-toolload-hotfix/` — separate Agora-only verification probe on `b03` after fixing `ToolLoad`
   registration and Blender playbook rule 4. **Not an A/B pair** (Claude Code was not re-run for it).
-- `summarize_results.py` — renders Markdown per-task tables and aggregates (including optional token price
-  estimates via `--prices input,cache,output` in CNY per million tokens) directly from a results directory.
+- `summarize_results.py` — renders Markdown per-task tables and aggregates directly from any results
+  directory (legacy single-run layout and the multi-seed `{"runs": [...]}` layout). For multi-seed runs it adds
+  95% Wilson confidence intervals for the oracle pass rate, clean-finish rate, mean wall time, token totals,
+  estimated total cost and **estimated cost per passing task**. Token prices come from
+  `--prices input,cache_read,output` (CNY per million tokens) or from the run's `run_metadata.json`. Also
+  supports `--json-out PATH` and `--format json` for machine-readable output.
 
 ## Prerequisites
 
@@ -88,6 +92,43 @@ For every paired task:
 
 3. Inspect the hidden oracle verdict (`oracle.ok` in each task JSON — the agent never sees this check),
    `wall_s`, `iterations` / `num_turns`, `n_tool_calls`, `usage` / `usage_sum` and `reason`.
+
+## Multi-seed runs (n >= 3)
+
+`ab_compare.py` defaults to `--seeds 1,2,3`. Every `(task, seed)` job runs in its own fresh workspace,
+isolated `AGORA_HOME` and isolated Claude config dir; the job order is shuffled deterministically from
+`--order-seed` so slow endpoint drift is not aligned with one task or arm, and both arms of a pair start
+simultaneously. Results are written as `<task>.json = {"task": id, "runs": [{"seed": n, "agora": {...},
+"claude": {...}}, ...]}`; `workdir` is stripped and any `sk-...` token is redacted before writing.
+`run_metadata.json` records model, budgets, seeds, order seed, prices and the residual asymmetries.
+
+```bash
+python3 benchmarks/ab_compare.py \
+    --model sensenova-6.9-flash \
+    --base-url https://token.sensenova.cn --protocol anthropic \
+    --claude-base-url http://127.0.0.1:18999 \
+    --think-budget 8000 --context-tokens 200000 --max-out 16384 \
+    --model-tier auto --seeds 1,2,3 --prices 1,0.1,4 \
+    --tasks k01_idempotent_charges k02_atomic_transfers \
+            b02_manifold_cup b03_material_render \
+            g01_player_controller g02_asset_pipeline \
+    --out benchmarks/results/2027-01-02-multiseed
+
+# Regenerate the exact Markdown tables (and JSON) from saved results at any time:
+python3 benchmarks/summarize_results.py benchmarks/results/2027-01-02-multiseed --json-out /tmp/summary.json
+```
+
+Useful flags:
+- `--arms agora` / `--arms claude` — run a single arm (cheaper; useful for smoke tests before a full paired run).
+- `--seeds 1,2,3` — number of independent runs per task (each seed is a fresh run, not a different prompt).
+- `--order-seed N` — deterministic job shuffle seed (recorded in metadata for reproducibility).
+- `--prices 1,0.1,4` — CNY per 1M tokens (`input,cache_read,output`); stored in metadata, never hardcoded.
+
+The run also writes `summary.json` and `SUMMARY.md` into the output directory. `summarize_results.py` computes
+the 95% Wilson score interval (`p +/- ...`) on the aggregate oracle pass rate, and `cost per passing task`
+is `estimated total cost / number of oracle passes` (reported only when at least one run passed and at least one
+run has usage). Paired outcomes per same-seed pair (both pass / only Agora / only Claude Code / neither) are
+summarised so gains and regressions are visible side by side.
 
 ## Interpreting results honestly
 

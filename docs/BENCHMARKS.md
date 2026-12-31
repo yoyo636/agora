@@ -2,6 +2,17 @@
 
 > **中文速览**：在完全相同模型（`sensenova-6.9-flash`）、thinking budget（`8000`）、上下文窗口（`200,000`）与最大输出（`16,384`）下，用同一隐藏 oracle 对比 Agora 与 Claude Code `2.1.178`。分档优化前 Agora 后端容易陷入过度验证（`k02` 撞满 60 轮、`k01` 跑了 46 轮）；加入三档画像、精简挂载扩充工具、验证平台期早停后，`k01`/`k02` 收敛明显改善，3D/游戏四题总墙钟约 254.8s（Claude Code 为 1274.1s）。但原版 `b03` 因暴露出的两个真实 bug（`ToolLoad` 未进调度表 + Blender playbook 第 4 条误导 apply location）未过隐藏 oracle。两处 bug 已修复，单题复测 `b03` 通过（88.4s、9 轮）。所有配对数据均为 **n=1**，不构成统计显著的胜率结论。原始脱敏 JSON 在 `benchmarks/results/`。
 
+### Multi-seed protocol (n >= 3)
+
+`benchmarks/ab_compare.py --seeds 1,2,3` reruns every paired task in isolated workspaces, homes and Claude
+config dirs with deterministically shuffled job order (`--order-seed`) and records prices + residual
+asymmetries in `run_metadata.json`. `benchmarks/summarize_results.py` reports, per arm, oracle pass rate with
+a 95% Wilson score interval, clean-finish rate, mean wall time, tool calls, token totals, estimated total cost
+and cost per passing task, plus paired outcomes (both pass / only Agora / only Claude Code / neither). Results
+are meant to be stored under `benchmarks/results/YYYY-MM-DD-multiseed/` and regenerated with one command.
+Numbers for that run are published in this file once collected; until then every table below is **n=1 per task**
+and must be read as directional evidence only.
+
 ## 1. Protocol and what was controlled
 
 - **Model**: `sensenova-6.9-flash` for both arms (same weights, same upstream gateway `https://token.sensenova.cn`).

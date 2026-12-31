@@ -23,9 +23,17 @@ Examples:
         --base-url https://token.sensenova.cn --protocol anthropic \
         --claude-base-url http://127.0.0.1:18999 \
         --think-budget 8000 --context-tokens 200000 --max-out 16384 \
-        --model-tier auto \
+        --model-tier auto --seeds 1,2,3 --prices 1,0.1,4 \
         --tasks k02_atomic_transfers b03_material_render g01_player_controller \
         --out benchmarks/results/my-run
+
+Multi-seed mode (``--seeds 1,2,3``) runs every task ``seed`` times in isolated
+workspaces and isolated ``AGORA_HOME`` / Claude config directories, shuffles the
+(task, seed) execution order (deterministic from ``--order-seed``) so slow
+endpoint drift is not aligned with one arm, strips ``workdir`` and redacts
+``sk-...`` tokens before writing results, and records prices + residual
+asymmetries in ``run_metadata.json``. Use ``--arms agora`` for a cheaper
+single-arm run.
 """
 
 from __future__ import annotations
@@ -33,6 +41,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import random
 import re
 import shutil
 import signal
@@ -44,8 +53,60 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "training"))
+sys.path.insert(0, str(ROOT / "benchmarks"))
 
 import harness  # noqa: E402  (uses repo training harness only, no external deps)
+import summarize_results  # noqa: E402  (same-directory summarizer, stdlib only)
+
+_SECRET_RE = re.compile(r"sk-[A-Za-z0-9_\-]{6,}")
+
+RESIDUAL_ASYMMETRIES = [
+    "Claude Code does not expose a portable --temperature flag; it runs at endpoint default while Agora uses its model-tier profile temperature (or --temperature when given).",
+    "Agora's system prompt and tool schemas are smaller than Claude Code's by design; that is the harness difference under test.",
+    "Token accounting differs: Agora sums per-turn input_tokens/cache_read_input_tokens/output_tokens from an in-process wrapper; Claude Code numbers come from its stream-json result event. On third-party gateways Claude Code's cache_read_input_tokens is often 0.",
+    "On non-Anthropic endpoints Claude Code traffic goes through benchmarks/anthropic_compat_shim.py (thinking.type=adaptive -> enabled + budget_tokens); the shim's own forwarding overhead is not counted in token usage.",
+]
+
+
+def sanitize(obj):
+    """Strip workdir/api keys and redact sk-... tokens recursively before persisting."""
+    if isinstance(obj, dict):
+        out = {}
+        for k, v in obj.items():
+            if k in ("workdir", "api_key", "key", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_API_KEY"):
+                continue
+            out[k] = sanitize(v)
+        return out
+    if isinstance(obj, list):
+        return [sanitize(x) for x in obj]
+    if isinstance(obj, str):
+        return _SECRET_RE.sub("sk-***", obj)
+    return obj
+
+
+def parse_seeds(spec):
+    seeds = []
+    for part in str(spec).replace(" ", "").split(","):
+        if not part:
+            continue
+        try:
+            n = int(part)
+        except ValueError:
+            raise SystemExit("--seeds expects comma-separated integers, e.g. 1,2,3")
+        if n < 1:
+            raise SystemExit("--seeds values must be >= 1")
+        if n not in seeds:
+            seeds.append(n)
+    if not seeds:
+        raise SystemExit("--seeds must contain at least one integer")
+    return seeds
+
+
+def build_jobs(tasks, seeds, order_seed=0):
+    """Deterministic shuffled (task, seed) job list; pair both arms within each job."""
+    jobs = [(tid, seed) for tid in tasks for seed in seeds]
+    random.Random(order_seed).shuffle(jobs)
+    return jobs
 
 
 def _kill_group(proc: subprocess.Popen) -> None:
@@ -78,8 +139,8 @@ sys.exit(main(cli_argv))
 """
 
 
-def run_agora(args, task, wd: Path, key: str) -> dict:
-    home = Path(args.home_base) / ("%s-agora-%d" % (task.id, int(time.time() * 1000)))
+def run_agora(args, task, wd: Path, key: str, seed: int = 1) -> dict:
+    home = Path(args.home_base) / ("%s-s%d-agora-%d" % (task.id, seed, int(time.time() * 1000)))
     shutil.rmtree(home, ignore_errors=True)
     usage_path = home / "usage.jsonl"
     home.mkdir(parents=True, exist_ok=True)
@@ -155,12 +216,12 @@ def run_agora(args, task, wd: Path, key: str) -> dict:
         "usage_sum": usage_sum, "usage_turns": usage_turns,
         "retries": err_txt.count("[retry"), "tier_line": tier_m.group(1) if tier_m else "",
         "tools": tools, "n_tool_calls": sum(tools.values()),
-        "workdir": str(wd),
+        "workdir": str(wd), "seed": seed,
     }
 
 
-def run_claude(args, task, wd: Path, key: str) -> dict:
-    cfg = Path(args.home_base) / ("claude-cfg-%s-%d" % (task.id, int(time.time() * 1000)))
+def run_claude(args, task, wd: Path, key: str, seed: int = 1) -> dict:
+    cfg = Path(args.home_base) / ("claude-cfg-%s-s%d-%d" % (task.id, seed, int(time.time() * 1000)))
     shutil.rmtree(cfg, ignore_errors=True)
     cfg.mkdir(parents=True, exist_ok=True)
     env = dict(os.environ)
@@ -213,31 +274,75 @@ def run_claude(args, task, wd: Path, key: str) -> dict:
         "subtype": result.get("subtype"), "num_turns": result.get("num_turns"),
         "usage": {k: (result.get("usage") or {}).get(k) for k in ("input_tokens", "output_tokens", "cache_read_input_tokens")},
         "context_window": mu.get("contextWindow"), "tools": tools, "n_tool_calls": sum(tools.values()),
-        "workdir": str(wd),
+        "workdir": str(wd), "seed": seed,
     }
 
 
-def evaluate(args, tid: str, key: str) -> None:
+def evaluate(args, tid: str, seed: int, key: str) -> dict:
     task = harness.load_tasks(task_id=tid)[0]
-    wd_a = harness.prepare_workspace(task)
-    wd_c = harness.prepare_workspace(task)
-    print("[%s] paired run start (timeout=%ds)" % (tid, task.timeout_s), flush=True)
-    with ThreadPoolExecutor(max_workers=2) as ex:
-        fa = ex.submit(run_agora, args, task, wd_a, key)
-        fc = ex.submit(run_claude, args, task, wd_c, key)
-        ra, rc = fa.result(), fc.result()
-    ra["oracle"] = harness.run_oracle(task, wd_a)
-    rc["oracle"] = harness.run_oracle(task, wd_c)
-    ra["task"] = rc["task"] = tid
-    ra["temperature_applied"] = args.temperature if args.temperature is not None else "profile-default"
-    rc["temperature_applied"] = "claude-code-default"
-    ra.pop("workdir", None)
-    rc.pop("workdir", None)
-    out = Path(args.out)
-    out.mkdir(parents=True, exist_ok=True)
-    (out / (tid + ".json")).write_text(json.dumps({"agora": ra, "claude": rc}, ensure_ascii=False, indent=2), encoding="utf-8")
-    print("[%s] AGORA oracle=%s wall=%.1fs tools=%d | CLAUDE oracle=%s wall=%.1fs tools=%d"
-          % (tid, ra["oracle"]["ok"], ra["wall_s"], ra["n_tool_calls"], rc["oracle"]["ok"], rc["wall_s"], rc["n_tool_calls"]), flush=True)
+    arms = [a for a in args.arms if a in ("agora", "claude")]
+    workspaces = {}
+    for arm in arms:
+        workspaces[arm] = harness.prepare_workspace(task)
+    print("[%s seed=%d] paired run start (timeout=%ds)" % (tid, seed, task.timeout_s), flush=True)
+    results = {}
+    with ThreadPoolExecutor(max_workers=len(arms)) as ex:
+        futs = {}
+        if "agora" in arms:
+            futs["agora"] = ex.submit(run_agora, args, task, workspaces["agora"], key, seed)
+        if "claude" in arms:
+            futs["claude"] = ex.submit(run_claude, args, task, workspaces["claude"], key, seed)
+        for arm, fut in futs.items():
+            results[arm] = fut.result()
+    run = {"seed": seed}
+    for arm in arms:
+        r = results[arm]
+        r["oracle"] = harness.run_oracle(task, workspaces[arm])
+        r["task"] = tid
+        r["temperature_applied"] = (
+            args.temperature if args.temperature is not None else "profile-default"
+        ) if arm == "agora" else "claude-code-default"
+        run[arm] = r
+    parts = []
+    for arm in arms:
+        parts.append("%s oracle=%s wall=%.1fs tools=%d" % (
+            arm.upper(), run[arm]["oracle"]["ok"], run[arm]["wall_s"], run[arm]["n_tool_calls"]))
+    print("[%s seed=%d] %s" % (tid, seed, " | ".join(parts)), flush=True)
+    return run
+
+
+def write_task_result(out_dir: Path, tid: str, runs: list) -> None:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    payload = sanitize({"task": tid, "runs": sorted(runs, key=lambda r: r.get("seed", 0))})
+    (out_dir / (tid + ".json")).write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def write_metadata(out_dir: Path, args, seeds, prices) -> None:
+    meta = {
+        "schema": "agora-ab-multiseed-v1",
+        "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+        "tasks": list(args.tasks),
+        "seeds": list(seeds),
+        "arms": [a for a in args.arms if a in ("agora", "claude")],
+        "model": args.model,
+        "base_url": args.base_url,
+        "protocol": args.protocol,
+        "claude_base_url": args.claude_base_url,
+        "think_budget": args.think_budget,
+        "context_tokens": args.context_tokens,
+        "max_out": args.max_out,
+        "max_iterations": args.max_iterations,
+        "model_tier": args.model_tier,
+        "temperature": args.temperature,
+        "effort": args.effort,
+        "order_seed": args.order_seed,
+        "prices_cny_per_1m_tokens": (
+            {"input": prices[0], "cache_read": prices[1], "output": prices[2]} if prices else None
+        ),
+        "residual_asymmetries": RESIDUAL_ASYMMETRIES,
+    }
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "run_metadata.json").write_text(json.dumps(sanitize(meta), ensure_ascii=False, indent=2), encoding="utf-8")
 
 
 def main() -> None:
@@ -256,12 +361,36 @@ def main() -> None:
     ap.add_argument("--model-tier", default="auto")
     ap.add_argument("--temperature", type=float, default=None, help="pass temperature explicitly to Agora (Claude Code uses its default)")
     ap.add_argument("--effort", default="medium")
+    ap.add_argument("--seeds", default="1,2,3", help="comma-separated seed/run indices, e.g. 1,2,3")
+    ap.add_argument("--order-seed", type=int, default=0, help="seed for deterministically shuffling (task, seed) job order")
+    ap.add_argument("--arms", default="agora,claude", help="comma-separated arms to run: agora,claude")
+    ap.add_argument("--prices", default="", help="CNY per 1M tokens as input,cache_read,output, recorded in run_metadata.json")
     args = ap.parse_args()
+    seeds = parse_seeds(args.seeds)
+    args.arms = [a.strip() for a in args.arms.split(",") if a.strip()]
+    bad = [a for a in args.arms if a not in ("agora", "claude")]
+    if bad:
+        raise SystemExit("unknown arm(s): %s (expected agora,claude)" % ", ".join(bad))
+    prices = summarize_results.parse_prices(args.prices) if args.prices else None
     key = os.environ.get("AGORA_LLM_API_KEY") or os.environ.get("ANTHROPIC_API_KEY")
     if not key:
         raise SystemExit("set AGORA_LLM_API_KEY in the environment (do not hardcode keys)")
-    for tid in args.tasks:
-        evaluate(args, tid, key)
+    out_dir = Path(args.out)
+    jobs = build_jobs(args.tasks, seeds, args.order_seed)
+    print("multi-seed plan: %d tasks x %d seeds = %d jobs (arms=%s, order-seed=%d)" % (
+        len(args.tasks), len(seeds), len(jobs), ",".join(args.arms), args.order_seed), flush=True)
+    collected = {}
+    for idx, (tid, seed) in enumerate(jobs, start=1):
+        print("--- job %d/%d: %s seed=%d ---" % (idx, len(jobs), tid, seed), flush=True)
+        run = evaluate(args, tid, seed, key)
+        collected.setdefault(tid, []).append(run)
+        write_task_result(out_dir, tid, collected[tid])
+    write_metadata(out_dir, args, seeds, prices)
+    summary = summarize_results.summarize(str(out_dir), prices)
+    (out_dir / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
+    md = summarize_results.render(str(out_dir), prices)
+    (out_dir / "SUMMARY.md").write_text(md + "\n", encoding="utf-8")
+    print("wrote %s (%d task files, summary.json, SUMMARY.md)" % (out_dir, len(collected)), flush=True)
 
 
 if __name__ == "__main__":
