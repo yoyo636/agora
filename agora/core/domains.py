@@ -330,6 +330,32 @@ def infer_domain(working_dir: Any) -> str:
     return ""
 
 
+_TASK_CLASS_PATTERNS = (
+    ("backend", "http-service", r"python3\s+app\.py\s+--port|app\.py.*--port"),
+    ("backend", "sqlite-migration", r"migrate\.py|legacy SQLite|backfill"),
+    ("blender", "build-script", r"build\.py"),
+    ("game", "godot-project", r"project\.godot"),
+)
+
+
+def classify_task(task: str, domain: str = "") -> str:
+    """Coarse task class shared by tasks of the same shape.
+
+    Task-class procedures are mined from passing sessions and only injected
+    into sessions of the same class, so the class has to be derivable from the
+    brief alone (no task ids, no workspace paths). Examples: a standard-library
+    HTTP service task with an ``app.py`` becomes ``backend/http-service``; a
+    ``build.py`` Blender script becomes ``blender/build-script``.
+    """
+    pack = resolve_domain(domain)
+    key = pack.id if pack is not None else ((domain or "").strip().lower() or "general")
+    text = task or ""
+    for wanted, name, pattern in _TASK_CLASS_PATTERNS:
+        if wanted == key and re.search(pattern, text, re.IGNORECASE):
+            return "%s/%s" % (key, name)
+    return "%s/general" % key
+
+
 def domain_prompt(name: str) -> str:
     """Render the prompt block for a domain, or an empty string for none/unknown."""
     pack = resolve_domain(name)

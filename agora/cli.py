@@ -430,7 +430,7 @@ def cmd_code(args: argparse.Namespace) -> int:
         base_url=client.base_url,
         max_iterations=effective_iters,
         parallel_reads=not args.no_parallel,
-        system=agent.kernel_system_prompt(SYSTEM_PROMPT, domain=domain if domain != "none" else ""),
+        system=agent.kernel_system_prompt(SYSTEM_PROMPT, domain=domain if domain != "none" else "", task=args.task),
         max_output_tokens=getattr(args, "max_tokens", 4096) or 4096,
         context_tokens=getattr(args, "context_tokens", 0) or 0,
         snapshot=not getattr(args, "no_snapshot", False),
@@ -447,6 +447,7 @@ def cmd_code(args: argparse.Namespace) -> int:
         sandbox_image=getattr(args, "sandbox_image", "") or "",
         sandbox_network=bool(getattr(args, "sandbox_network", False)),
         sandbox_runner=sandbox_runner,
+        task_prompt=args.task or "",
     )
     kernel = Kernel(agent=agent, config=config, client=client, session_file=session_path, extra_tools=domain_tools(domain))
     if session_path is not None:
@@ -505,6 +506,11 @@ def cmd_code(args: argparse.Namespace) -> int:
         lessons = agent.mine_lessons()
         if lessons:
             print("戒律入典: %s" % ", ".join("%s(x%d)" % (l.title, l.occurrences) for l in lessons))
+        procedure = agent.mine_task_procedure(
+            args.task or "", domain if domain != "none" else "", result.steps, result.ok
+        )
+        if procedure is not None:
+            print("任务类经验入典: %s (v%d)" % (procedure.name, procedure.version))
         report = agent.cycle().as_dict()
         if report.get("action"):
             print("点金: %s %s" % (report["action"], report.get("detail", {})))

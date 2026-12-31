@@ -19,7 +19,7 @@ from typing import Any, Dict, List, Optional
 from .briefing import Briefing, DecisionItem, DecisionLedger, Refusal, RefusalEngine, RefusalLedger
 from .capital import Asset, CapitalBook, CycleReport
 from .community import Community
-from .domains import domain_prompt
+from .domains import classify_task, domain_prompt
 from .goals import Goal, GoalBook, StepOutcome
 from .grants import Decision, Grant, GrantLedger
 from .identity import Identity, ReceiptBook
@@ -662,18 +662,34 @@ class Agent:
             )
         return lessons
 
-    def procedure_lessons(self) -> str:
-        """Instructions carried into the next session."""
+    def mine_task_procedure(self, task: str, domain: str, steps: list, ok: bool) -> Any:
+        """Distill a task-class procedure from a session that finished green."""
+        from .lessons import LessonMiner, procedure_from_steps
+
+        procedure = procedure_from_steps(task or "", domain or "", steps or [], bool(ok))
+        if procedure is None:
+            return None
+        skill = LessonMiner(self.skills).promote_task_procedure(procedure, source="kernel")
+        if skill is not None:
+            self.trace.append(
+                "task_procedure.mined",
+                {"skill": skill.name, "version": skill.version, "task_class": procedure["task_class"]},
+            )
+        return skill
+
+    def procedure_lessons(self, task_class: str = "") -> str:
+        """Instructions carried into the next session (class-filtered when known)."""
         from .lessons import procedures_text
 
-        return procedures_text(self.skills)
+        return procedures_text(self.skills, task_class=task_class)
 
-    def kernel_system_prompt(self, base: str = "", domain: str = "") -> str:
+    def kernel_system_prompt(self, base: str = "", domain: str = "", task: str = "") -> str:
         base = base or ""
         pack = domain_prompt(domain)
         if pack:
             base = (base + "\n\n" + pack) if base else pack
-        lessons = self.procedure_lessons()
+        task_class = classify_task(task, domain) if task else ""
+        lessons = self.procedure_lessons(task_class=task_class)
         if not lessons:
             return base
         return base + "\n\nDiscipline carried over from earlier sessions (learned from real failures):\n" + lessons

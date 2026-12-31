@@ -274,6 +274,7 @@ class KernelConfig:
     sandbox_image: str = ""
     sandbox_network: bool = False
     sandbox_runner: Optional[Any] = None  # pre-built/checked ContainerSandbox (CLI preflights before any model call)
+    task_prompt: str = ""  # the brief, so task-class lessons can be filtered before the first step
 
 
 class Kernel:
@@ -389,7 +390,10 @@ class Kernel:
                 % (sandbox_runner.runtime, "enabled" if sandbox_runner.network else "disabled", sandbox_runner.image)
             )
         if self.agent is not None and hasattr(self.agent, "procedure_lessons"):
-            lessons = self.agent.procedure_lessons()
+            from .domains import classify_task
+
+            task_class = classify_task(self.config.task_prompt, self.config.domain) if self.config.task_prompt else ""
+            lessons = self.agent.procedure_lessons(task_class=task_class)
             if lessons and lessons not in self.system:
                 self.system += (
                     "\n\nDiscipline carried over from earlier sessions (learned from real failures):\n" + lessons
@@ -690,7 +694,7 @@ class Kernel:
     def run(self, prompt: str) -> KernelResult:
         result = KernelResult(session_id=self.session_id)
         resumed = bool(self.messages)
-        self._task_prompt = prompt or self._task_prompt
+        self._task_prompt = prompt or self._task_prompt or self.config.task_prompt
         self._task_wants_change = bool(CHANGE_RE.search(prompt or self._task_prompt))
         self.ctx.state["protect_tests"] = bool(re.search(r"测试|test", prompt or self._task_prompt, re.IGNORECASE))
         self._nudges = 0

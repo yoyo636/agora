@@ -17,9 +17,9 @@ from __future__ import annotations
 import hashlib
 import re
 from dataclasses import dataclass
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Sequence
 
-from .domains import domain_lesson_rules
+from .domains import classify_task, domain_lesson_rules
 from .skills import SkillStore, SkillVersion
 
 # Each rule: a signature to recognise the failure, and the discipline that
@@ -169,8 +169,170 @@ class LessonMiner:
             out.append(skill)
         return out
 
+    def promote_task_procedure(self, procedure: Dict[str, Any], source: str = "kernel") -> Optional[SkillVersion]:
+        """Store a task-class procedure as a versioned procedure skill.
 
-def procedures_text(skills: SkillStore, limit: int = 12) -> str:
+        Returns None when the active version already carries the identical
+        body, so running the same task twice does not churn versions.
+        """
+        task_class = str(procedure.get("task_class") or "")
+        if not task_class:
+            return None
+        name = task_procedure_name(task_class)
+        existing = self.skills.versions(name)
+        if existing and str((existing[-1].entry or {}).get("text") or "") == str(procedure.get("body") or ""):
+            return None
+        version = (max(v.version for v in existing) + 1) if existing else 1
+        skill = SkillVersion(
+            name=name,
+            version=version,
+            kind="procedure",
+            entry={
+                "text": procedure.get("body", ""),
+                "title": procedure.get("title", name),
+                "task_class": task_class,
+                "source": source,
+                "files": list(procedure.get("files") or []),
+                "tool_order": list(procedure.get("tool_order") or []),
+            },
+            tests=[{"steps": int(procedure.get("steps") or 0)}],
+            notes="distilled from a passing %s session" % task_class,
+        )
+        self.skills.promote(skill)
+        return skill
+
+
+CHANGE_TOOLS = ("Write", "Edit", "MultiEdit")
+_LOCAL_PATH_RE = re.compile(
+    r"(?:/Users|/private/Users|/private/var|/var/folders|/tmp|/home)/[^\s\'\"`,;]+"
+)
+_MAX_FILE_NAMES = 6
+_MAX_RECOVERY_NOTES = 3
+
+
+def _safe_snippet(text: Any, limit: int = 110) -> str:
+    """One-line, path-free excerpt suitable for a procedure body."""
+    cleaned = _LOCAL_PATH_RE.sub("<path>", str(text or ""))
+    cleaned = re.sub(r"\s+", " ", cleaned).strip()
+    if len(cleaned) > limit:
+        cleaned = cleaned[: limit - 1].rstrip() + "…"
+    return cleaned
+
+
+def _base_name(args: Any) -> str:
+    if not isinstance(args, dict):
+        return ""
+    raw = str(args.get("file_path") or args.get("path") or "")
+    return raw.replace("\\", "/").rsplit("/", 1)[-1]
+
+
+def procedure_from_steps(
+    task: str, domain: str, steps: Sequence[Any], ok: bool
+) -> Optional[Dict[str, Any]]:
+    """Distill a task-class working procedure from a session that finished green.
+
+    Only *successful* sessions teach a procedure: a failed trace would turn a
+    dead end into advice. The procedure records the shape that actually worked
+    in this class — files touched, the order tools were used in, which checks
+    ran after the last edit, and which failures were recovered from — without
+    copying task-specific values (measurements, names of the hidden oracle).
+    """
+    if not ok or not steps:
+        return None
+    task_class = classify_task(task, domain)
+
+    successful = [step for step in steps if bool(getattr(step, "ok", False))]
+    if not successful:
+        return None
+
+    files: List[str] = []
+    for step in successful:
+        if getattr(step, "tool", "") not in CHANGE_TOOLS:
+            continue
+        name = _base_name(getattr(step, "args", None))
+        if name and name not in files:
+            files.append(name)
+    files = files[:_MAX_FILE_NAMES]
+
+    order: List[str] = []
+    for step in successful:
+        tool = str(getattr(step, "tool", ""))
+        if tool and tool not in order:
+            order.append(tool)
+
+    last_edit = -1
+    for index, step in enumerate(steps):
+        if bool(getattr(step, "ok", False)) and getattr(step, "tool", "") in CHANGE_TOOLS:
+            last_edit = index
+    verified: Dict[str, int] = {}
+    if last_edit >= 0:
+        for step in steps[last_edit + 1 :]:
+            if bool(getattr(step, "ok", False)):
+                tool = str(getattr(step, "tool", ""))
+                if tool:
+                    verified[tool] = verified.get(tool, 0) + 1
+
+    notes: List[str] = []
+    seen_tools: List[str] = []
+    failure_samples: Dict[str, str] = {}
+    failed_counts: Dict[str, int] = {}
+    recovered_tools: List[str] = []
+    for step in steps:
+        tool = str(getattr(step, "tool", ""))
+        if not tool:
+            continue
+        if tool not in seen_tools:
+            seen_tools.append(tool)
+        if bool(getattr(step, "ok", False)):
+            if failure_samples.get(tool) is not None and tool not in recovered_tools:
+                recovered_tools.append(tool)
+            continue
+        failed_counts[tool] = failed_counts.get(tool, 0) + 1
+        if tool not in failure_samples:
+            detail = _safe_snippet(getattr(step, "error", "") or getattr(step, "output", ""))
+            failure_samples[tool] = detail
+    for tool in seen_tools:
+        if tool not in recovered_tools:
+            continue
+        sample = failure_samples.get(tool) or ""
+        note = "%s failed %d time(s) then succeeded" % (tool, failed_counts.get(tool, 1))
+        if sample:
+            note += " (first error: %s)" % sample
+        notes.append(note)
+    notes = notes[:_MAX_RECOVERY_NOTES]
+
+    parts: List[str] = []
+    if files:
+        parts.append("Files changed: %s." % ", ".join(files))
+    if order:
+        parts.append("Working order: %s." % " -> ".join(order))
+    if verified:
+        parts.append(
+            "After the last edit the run verified with %s before declaring done."
+            % ", ".join("%s x%d" % (tool, count) for tool, count in verified.items())
+        )
+    if notes:
+        parts.append("Recovered mid-run: %s." % "; ".join(notes))
+    parts.append(
+        "Follow that order: make the change, run the verification check, and only declare done once it passes."
+    )
+    body = " ".join(parts)
+    return {
+        "task_class": task_class,
+        "title": "Working procedure for %s" % task_class,
+        "body": body,
+        "files": files,
+        "tool_order": order,
+        "verified_with": verified,
+        "steps": len(successful),
+    }
+
+
+def task_procedure_name(task_class: str) -> str:
+    return "taskclass_%s" % re.sub(r"[^A-Za-z0-9]+", "_", task_class).strip("_")
+
+
+def procedures_text(skills: SkillStore, limit: int = 12, task_class: str = "") -> str:
     """Render active procedure skills as instructions for the next session."""
     lines: List[str] = []
     for name, skill in sorted(skills.all_active().items()):
@@ -180,11 +342,15 @@ def procedures_text(skills: SkillStore, limit: int = 12) -> str:
         body = str(entry.get("text") or "").strip()
         if not body:
             continue
+        # A task-class procedure only makes sense in a session of that class;
+        # generic discipline lessons (no task_class) apply everywhere.
+        wanted = str(entry.get("task_class") or "")
+        if wanted and wanted != task_class:
+            continue
         lines.append("- %s: %s" % (entry.get("title") or name, body))
         if len(lines) >= limit:
             break
     return "\n".join(lines)
-
 
 def skill_fingerprint(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()[:12]
