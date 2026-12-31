@@ -101,23 +101,23 @@ kernel.step(ok=false, error="No module named 'bpy'")
 
 ## 3. 领域能力矩阵与课程
 
-### 3.1 Blender 3D 建模（已落地 6 题，规划到 20 题）
+### 3.1 Blender 3D 建模（已落地 10 题，规划到 20 题）
 
 | 能力维度 | 观测点（oracle 怎么测） | 已落地 | 规划 |
 |---|---|---|---|
 | 场景卫生 / 幂等 | 工厂空场景重建、对象集合精确相等 | `b01 b04 b05` | `b06` 双次运行同哈希 |
 | 变换与度量 | 世界包围盒、scale/rotation/location 应用 | `b01 b04 b05` | `b07` 父子层级与局部坐标 |
-| 拓扑质量 | 流形边=0、单一连通分量、无游离点、n-gon=0、有符号体积>0、三角预算 | `b02` | `b08` 布尔打孔杯（低模 manifold） |
-| 程序化建模 | 车削剖面、阵列、共享网格数据；保留未应用的镜像+倒角+细分修改器栈并导出应用后网格 | `b02 b04 b10` | `b09` 曲线扫掠管道、`b11` Geometry Nodes 散布 |
-| 材质节点 | Principled 参数、共享材质、节点图 | `b01 b03 b04 b05` | `b12` 程序化棋盘格 + UV 展开（`texcoord` 全部在 0..1） |
-| 摄影机 / 灯光 / 渲染 | Cycles CPU 采样、分辨率、像素覆盖率/色彩统计、三灯对象计数 | `b03` | `b13` 特写+景深、`b14` 合成节点输出 |
-| 动画与绑定 | 骨骼数、顶点组权重、关键帧区间、glTF `animations` | — | `b15` 两骨骼摆臂 1→24 帧 |
-| 导出互操作 | `.glb` 重导入尺寸/材质/动画、集合导出、LOD | `b01 b04 b05` | `b16` Draco 压缩、`b17` 多 LOD 导出 |
-| 调试修复 | 种子脚本必败、金标必过 | `b05` | `b18–b20` 三类真实故障（材质丢失、坐标未烘焙、导出选错集合） |
+| 拓扑质量 | 流形边=0、单一连通分量、无游离点、n-gon=0、有符号体积>0、三角预算；布尔结果与 GLB 焊接后水密 | `b02 b12 b13` | `b08` 布尔打孔杯（低模 manifold） |
+| 程序化建模 | 车削剖面、阵列、共享网格数据；保留未应用的镜像+倒角+细分修改器栈并导出应用后网格；EXACT 布尔留活并导出应用结果；曲线倒角封盖转管道 | `b02 b04 b10 b12 b13` | `b09` Geometry Nodes 散布 |
+| 材质节点 | Principled 参数、共享材质、节点图 | `b01 b03 b04 b05` | `b15` 程序化棋盘格 + UV 展开（`texcoord` 全部在 0..1） |
+| 摄影机 / 灯光 / 渲染 | Cycles CPU 采样、分辨率、像素覆盖率/色彩统计、三灯对象计数、两帧像素差证明转动 | `b03 b14` | `b16` 特写+景深、`b17` 合成节点输出 |
+| 动画与绑定 | 骨骼数、顶点组权重、姿态驱动的求值形变、关键帧区间与线性插值、glTF 蒙皮（骨骼+权重） | `b11 b14` | `b18` glTF 动画剪辑导出 |
+| 导出互操作 | `.glb` 重导入尺寸/材质/蒙皮/集合导出 | `b01 b04 b05 b11 b12 b13` | `b19` Draco 压缩、`b20` 多 LOD 导出 |
+| 调试修复 | 种子脚本必败、金标必过 | `b05` | `b21–b23` 三类真实故障（材质丢失、坐标未烘焙、导出选错集合） |
 
 **评分容差**：尺寸 ±2%（核心）/ ±1%（硬题），颜色 ±0.08–0.1（线性空间），位置 ±0.01 m，三角预算硬门槛。
 
-### 3.2 3D 游戏（Godot 4；已落地 7 题，规划 15 题）
+### 3.2 3D 游戏（Godot 4；已落地 10 题，规划 15 题）
 
 选 **Godot 4** 作为主竞技场：开源、可 `--headless`、CI 可安装、`.tscn`/`.gd` 文本化便于 diff；Unity 仅作可选赛道（batchmode 依赖许可证，不进 CI）。
 
@@ -126,14 +126,15 @@ kernel.step(ok=false, error="No module named 'bpy'")
 | 工程骨架 / 输入映射 | `project.godot`、`main_scene`、三个 InputMap action 均有绑定 | `g01` | — |
 | 角色控制器 | 无头脚本注入 `Input.action_press`，按物理帧断言右移/左移/回零/跳跃/落地；土狼时间、跳跃缓冲、冲刺冷却与次数 | `g01 g03` | — |
 | 资产管线 | 实例化 `crate.glb` 后有 `MeshInstance3D` 且 AABB≈2m；`StaticBody3D`+`BoxShape3D(2,2,2)` | `g02` | `g04` 多资产碰撞与导航 |
-| 场景组合 / 信号 | 节点路径、信号触发后的状态变化；拾取后计分标签文本逐次断言、道具只结算一次；暂停时游戏时钟冻结、HUD 仍响应输入 | `g05 g06` | — |
+| 场景组合 / 信号 | 节点路径、信号触发后的状态变化；拾取后计分标签文本逐次断言、道具只结算一次；暂停时游戏时钟冻结、HUD 仍响应输入；检查点更新复活点、死亡区扣命 3→2→1→0、Game Over 停止处理并忽略后续坠落 | `g05 g06 g12` | — |
+| 背包 / HUD 状态 | 三个 Area3D 拾取叠加进 HUD 文本（`Gold: 10 \| Apple: 1`）、拾取节点自释放不重复计数、`add_item`/`use_item`/`count_of` 及零/负计数护栏 | `g11` | `g13` 拖拽合成与堆叠上限 |
 | 动画 | 运行时注册 `idle`/`walk` 剪辑，按输入切换，断言播放头推进与节点位移动画 | `g07` | glTF 骨骼剪辑姿态断言 |
-| 敌人 / 物理 | 状态机、`NavigationAgent3D` 寻路、追击距离 | — | `g08` 敌人巡逻+追击 |
+| 敌人 / 物理 | 状态机、巡逻 2 m/s、3 m 水平探测切换 Chase（3.5 m/s）、0.5 m 停距、回 Patrol | `g10` | `g08` `NavigationAgent3D` 寻路与追击 |
 | 存档 / 资源 | JSON 或 `ResourceSaver` 往返一致；存档后重载节点恢复位置与分数、坏档不崩溃 | `g09` | — |
-| 导出与包体 | 导出产物存在、非空、可启动 | — | `g10` 导出 Web/macOS |
-| 性能预算 | draw call / 三角数 / 帧时间上限 | — | `g11` 50 个实例化箱子预算 |
+| 导出与包体 | 导出产物存在、非空、可启动 | — | `g14` 导出 Web/macOS |
+| 性能预算 | draw call / 三角数 / 帧时间上限 | — | `g15` 50 个实例化箱子预算 |
 
-> **状态说明**：`g01`/`g02` 已在 Godot 4.8-stable（macOS arm64）上通过 `python3 training/harness.py selftest --domain game`（种子必败、金标必过）；`g02` 的 oracle 会先跑一次导入再断言碰撞体。
+> **状态说明**：`g01`–`g03`、`g05`–`g07`、`g09`–`g12` 已在 Godot 4.8-stable（macOS arm64）上通过 `python3 training/harness.py selftest --domain game`（10/10，种子必败、金标必过）；`g02` 的 oracle 会先跑一次导入再断言碰撞体。
 
 ### 3.3 后端工程（已落地 10 题，规划到 25 题）
 
@@ -181,9 +182,9 @@ agora/core/agent.py        kernel_system_prompt(base, domain=...) 注入领域�
 agora/cli.py               `agora code --domain {blender,game,backend,none}`（缺省自动推断）；`agora domains [name]`
 training/harness.py        任务加载、工作区隔离、oracle 执行、runner（scripted/agora/claude）、`learn` 多轮复利、评分与报告
 training/oracle_http.py    后端 oracle 公共库：起真服务、HTTP 请求、读 SQLite
-training/tasks/blender/    b01–b05、b10（6 题，全部有 golden 与独立 oracle）
+training/tasks/blender/    b01–b05、b10–b14（10 题，全部有 golden 与独立 oracle）
 training/tasks/backend/    k01–k04、k09、k15–k19（10 题，全部有 golden 与独立 oracle）
-training/tasks/game/       g01–g03、g05–g07、g09（7 道 Godot 4 题，已在 4.8-stable 上验证）
+training/tasks/game/       g01–g03、g05–g07、g09–g12（10 道 Godot 4 题，已在 4.8-stable 上验证）
 tests/test_domains.py      领域包注入、别名、教训挖掘、CLI 参数、领域自动推断
 tests/test_domaintools.py  Blender 三工具往返、Godot 正反例、缺引擎报错
 tests/test_runtime.py      进程/HTTP/SQLite 往返、项目约定加载、内核接线、验证缺口回归
@@ -274,7 +275,7 @@ python3 training/harness.py report training/results/<stamp>-<agent>.jsonl
 
 | 阶段 | 目标 | 关键交付 | 验收 KPI |
 |---|---|---|---|
-| **P0（已完成）** | 赛道、规则、测量工具可用 | 3 个领域包、23 道题（Blender 6 / 后端 10 / 游戏 7）、harness | selftest 23/23 全绿；scripted 端到端 1.00 |
+| **P0（已完成）** | 赛道、规则、测量工具可用 | 3 个领域包、30 道题（Blender 10 / 后端 10 / 游戏 10）、harness | selftest 30/30 全绿；scripted 端到端 1.00 |
 | **P1（第 1 周）** | 拿到第一张真实成绩单 | 装 Godot 并验证 2 道草稿题；本地 3B/前沿模型各跑一遍；`claude -p` 接上；产出 4 臂对比表；锁定超越阈值 | 每域首轮 ≥ 10 次真实运行；结果可复现；确定基线数字 |
 | **P2（第 2 周）** | 题库到 60 题 | Blender 20 / 后端 25 / 游戏 15；hard ≥ 40%；20% holdout；每题 golden + selftest；CI 加 `selftest` 门 | 60 题 selftest 全绿；隐藏 oracle 无泄题（测试守护）；单题 oracle < 60s（渲染题 < 120s） |
 | **P3（第 3 周）** | 证明"越训越强" | 两轮复利实验：第 1 轮 mine 领域戒律 → 第 2 轮同题重测；领域 playbook A/B；技能回归门 | 领域包提升 ≥ 10pp；教训复用提升 ≥ 10pp（同模型、同题、N≥20/域，p<0.05 或 CI 不重叠） |
@@ -300,7 +301,7 @@ python3 training/harness.py report training/results/<stamp>-<agent>.jsonl
 
 ## 9. 下一步（建议按序执行）
 
-1. ✅ 已装 Godot 4.8-stable，`selftest --domain game` 2/2 通过，两道题已转正。
+1. ✅ 已装 Godot 4.8-stable，`selftest --domain game` 10/10 通过（原两道草稿已转正，题库扩到 g10–g12）。
 2. ✅ 真实模型已在三赛道各跑通一题（见 5.2）；待办：按第 6 节协议跑满 3 次×全部 11 题×四臂（含 `claude -p`），把均值与 Wilson 区间填进结果表。
 3. 做 P3 的两轮复利实验：`learn --domain backend --rounds 3`，确认领域包/教训带来的增益可统计；把领域技能包用 `--share` 推入社区市场。
 4. 按 P2 清单扩题到 60，并把 `selftest` 接入 `.github/workflows/tests.yml`（无 Blender/Godot 的 CI 只跑 backend + 任务契约检查）。

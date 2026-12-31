@@ -1,0 +1,21 @@
+{
+  "id": "b12_boolean_hole",
+  "domain": "blender",
+  "title": "Live Boolean bore through a plate that survives export",
+  "difficulty": "hard",
+  "requires": [
+    "blender"
+  ],
+  "notes": "Oracle re-runs build.py, checks the .blend keeps a live Boolean DIFFERENCE modifier (EXACT solver) on an un-applied block, then inspects the evaluated mesh and the re-imported .glb: watertight, correct volume, and a ray straight through the bore misses the mesh.",
+  "timeout_s": 600,
+  "prompt": "Write build.py so that `blender --background --factory-startup --python build.py` builds a drilled plate and nothing else. Scene contents: exactly two objects, a mesh named Block and a mesh named Bore. Block is a flat plate 2.00 m (X) x 2.00 m (Y) x 0.40 m (Z) centred on X = Y = 0 with its base on Z = 0, and its transforms applied (location 0, rotation 0, scale 1). Bore is a cylinder with radius 0.40 m, 32 sides and depth 2.00 m centred on (0, 0, 0.2), so it passes straight through the plate. Keep Block a plain 8-vertex box mesh and cut it non-destructively: a Boolean DIFFERENCE modifier on Block using the EXACT solver, targeting Bore, left live (not applied) in the saved file. Save to out/plate.blend, then export out/plate.glb containing only Block with modifiers applied. The evaluated plate must be watertight (every edge manifold) and the bore must be open all the way through: nothing on the line X = 0, Y = 0 between Z = 0 and Z = 0.40, a solid wall at about X = 0.40, and an evaluated volume of about 1.40 cubic metres.",
+  "oracle": [
+    "{blender}",
+    "--background",
+    "--factory-startup",
+    "--python",
+    "{taskdir}/oracle.py",
+    "--",
+    "{workdir}"
+  ]
+}

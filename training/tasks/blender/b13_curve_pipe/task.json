@@ -1,0 +1,21 @@
+{
+  "id": "b13_curve_pipe",
+  "domain": "blender",
+  "title": "Capped bevel curve converted to a watertight pipe mesh",
+  "difficulty": "core",
+  "requires": [
+    "blender"
+  ],
+  "notes": "Oracle re-runs build.py, checks the saved .blend holds a single mesh object named Pipe (manifold, capped, correct bounds and tube volume), then re-imports the .glb to confirm the same closed pipe was exported.",
+  "timeout_s": 600,
+  "prompt": "Write build.py so that `blender --background --factory-startup --python build.py` builds a bent pipe from a curve and exports it. Start from an empty scene and create a 3D curve whose single POLY spline named Path runs through the points (0, 0, 0), (1, 0, 1) and (2, 0, 0) (so it rises to Z = 1 in the middle). Give the curve a round bevel: bevel_depth 0.05 m, bevel_resolution 2, resolution_u 1, and use_fill_caps enabled so both ends are capped. Convert the curve to a mesh in place so the final scene contains exactly one object, a mesh named Pipe with no modifier and no curve datablock left, with smooth shading on its faces. The saved Pipe mesh itself must be watertight (every edge manifold, no boundary edges; weld any duplicate vertices the conversion leaves where the caps meet the tube), have its cross-section diameter of 0.10 m, span about 2.07 m on X, about 0.10 m on Y and about 1.09 m on Z, and enclose a tube volume of roughly 0.017 cubic metres. Save out/pipe.blend and export out/pipe.glb containing only the Pipe mesh.",
+  "oracle": [
+    "{blender}",
+    "--background",
+    "--factory-startup",
+    "--python",
+    "{taskdir}/oracle.py",
+    "--",
+    "{workdir}"
+  ]
+}

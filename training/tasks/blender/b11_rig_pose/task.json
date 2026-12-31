@@ -1,0 +1,21 @@
+{
+  "id": "b11_rig_pose",
+  "domain": "blender",
+  "title": "Two-bone armature that bends a weighted beam, saved posed and exported skinned",
+  "difficulty": "hard",
+  "requires": [
+    "blender"
+  ],
+  "notes": "Oracle re-runs build.py, inspects the .blend rest geometry, bone hierarchy, vertex weights, armature modifier and the posed evaluation, then re-imports the .glb to prove the skin (armature + weights) survived export.",
+  "timeout_s": 600,
+  "prompt": "Write build.py so that `blender --background --factory-startup --python build.py` builds a rigged beam and nothing else. Scene contents: exactly two objects, a mesh named Beam and an armature named Rig. Beam is a box 0.20 m (X) x 0.20 m (Y) x 2.00 m (Z) with its base on Z = 0 and centred on X = Y = 0, with applied transforms (location 0, rotation 0, scale 1). Rig is an armature object at the origin with exactly two bones: Base from (0, 0, 0) to (0, 0, 1) and Upper from (0, 0, 1) to (0, 0, 2), with Upper parented to Base. Beam has exactly two vertex groups: Upper (every vertex at rest Z = 2.0 has weight 1.0) and Base (every vertex at rest Z = 0 has weight 1.0), with no other groups. Beam has an Armature modifier that points at Rig. Pose the Upper bone by rotating it 45 degrees about its local X axis (keep that pose in the saved file) so the top of the beam bends about the joint at Z = 1: in the evaluated mesh the top corners must swing out to about |Y| = 0.78 and Z = 1.78, while the beam stays 0.20 m wide on X and its base stays on Z = 0. Save the posed scene to out/rig.blend, then clear the pose back to rest and export out/rig.glb containing the skinned Beam and the Rig armature (vertex group and armature binding intact in the GLB).",
+  "oracle": [
+    "{blender}",
+    "--background",
+    "--factory-startup",
+    "--python",
+    "{taskdir}/oracle.py",
+    "--",
+    "{workdir}"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "id": "g10_enemy_patrol",
+  "domain": "game",
+  "title": "Waypoint patrol enemy that switches to chase inside a detection range",
+  "difficulty": "core",
+  "requires": ["godot"],
+  "notes": "Verified on Godot 4.8-stable (headless): oracle steps physics frames, measures the enemy's patrol displacement (2 m/s), moves the player inside the 3 m detection range to assert the state flips to Chase and the enemy closes in at 3.5 m/s and stops at 0.5 m, then moves the player away to assert it returns to Patrol.",
+  "timeout_s": 900,
+  "prompt": "Create a small Godot 4 stealth prototype in this directory. project.godot must set run/main_scene to res://main.tscn and define the input actions move_left (A and Left arrow), move_right (D and Right arrow) and jump (Space). main.tscn must contain: a Node3D root named Level running script res://scripts/level.gd; a StaticBody3D named Floor at (0, -0.1, 0) with a BoxShape3D 60 x 0.2 x 60 so the player stands on it; a CharacterBody3D named Player at (0, 1, 0) with a CapsuleShape3D (radius 0.4, height 1.8) and script res://scripts/player.gd (plain gravity, no input handling needed); a CharacterBody3D named Enemy at (-4, 1, 0) with a CapsuleShape3D (radius 0.5, height 1.8) and script res://scripts/enemy.gd; and a CanvasLayer named UI holding a Label named StateLabel whose text is `Patrol` or `Chase`. The enemy walks back and forth along the X axis between the waypoints (-4, 1, 0) and (4, 1, 0) at 2.0 m/s, keeping Y at 1.0, and exposes a public String `state` that is `Patrol` while patrolling. Each physics frame it compares the horizontal (XZ) distance to the Player with a 3.0 m detection range: when the player is within 3.0 m it switches to `Chase` (updating StateLabel too), moves toward the player on the XZ plane at 3.5 m/s, and stops once it is within 0.5 m of the player without overshooting; when the player is farther than 3.0 m it switches back to `Patrol`, updates StateLabel, and resumes walking toward its current waypoint at 2.0 m/s. The project must run with `godot --headless --path . --quit-after 5` without script or parse errors.",
+  "oracle": ["{python}", "{taskdir}/oracle.py", "{workdir}"]
+}

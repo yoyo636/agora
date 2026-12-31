@@ -1,0 +1,21 @@
+{
+  "id": "b14_turntable",
+  "domain": "blender",
+  "title": "Keyframed turntable with two rendered frames proving the motion",
+  "difficulty": "hard",
+  "requires": [
+    "blender"
+  ],
+  "notes": "Oracle re-runs build.py, inspects the action fcurve (data path, keyframes, linear interpolation), evaluates the rotation at frame 13 against the frame range, and compares the two rendered PNGs pixel by pixel (non-blank, clearly different).",
+  "timeout_s": 900,
+  "prompt": "Write build.py so that `blender --background --factory-startup --python build.py` builds a small turntable shot. Scene contents: exactly one mesh named Gem (an icosphere with 2 subdivisions and radius 0.5 m, origin at its centre, located at (0, 0, 0.5) so it rests on the floor), exactly one mesh named Stage (a 6 m x 6 m plane at Z = 0), one camera aimed at Gem, and at least one light. Animate Gem around its own vertical axis: an action on Gem with keyframes on rotation_euler[2] of 0.0 at frame 1 and 2*pi at frame 48, linear interpolation between them, and the scene frame range set to 1..48. Render two 320 x 240 PNGs with Cycles on CPU using at most 16 samples to out/frame_001.png (frame 1) and out/frame_013.png (frame 13); both must be non-blank and visibly different because of the rotation. Save the animated scene (camera, light, action and render settings intact) to out/turntable.blend.",
+  "oracle": [
+    "{blender}",
+    "--background",
+    "--factory-startup",
+    "--python",
+    "{taskdir}/oracle.py",
+    "--",
+    "{workdir}"
+  ]
+}

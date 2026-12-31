@@ -1,0 +1,11 @@
+{
+  "id": "g11_inventory",
+  "domain": "game",
+  "title": "Stacking inventory: Area3D pickups, HUD counts and consuming items",
+  "difficulty": "core",
+  "requires": ["godot"],
+  "notes": "Verified on Godot 4.8-stable (headless): oracle teleports the player onto three pickups, asserts the stacking HUD text Gold: 0 | Apple: 0 changes to Gold: 10 | Apple: 1, revisits a collected pickup to prove it cannot double-count, then exercises add_item/use_item/count_of and the zero/negative guards.",
+  "timeout_s": 900,
+  "prompt": "Create a small Godot 4 pickup inventory prototype in this directory. project.godot must set run/main_scene to res://main.tscn and define the input actions move_left (A and Left arrow), move_right (D and Right arrow) and jump (Space). main.tscn must contain: a Node3D root named Level running script res://scripts/game.gd; a StaticBody3D named Floor at (0, -0.1, 0) with a BoxShape3D 60 x 0.2 x 60; a CharacterBody3D named Player at (-3, 1, 0) with a CapsuleShape3D (radius 0.4, height 1.8) and script res://scripts/player.gd (plain gravity); three Area3D pickups named Gold_1 at (-2, 1, 0), Gold_2 at (0, 1, 0) and Apple_1 at (2, 1, 0), each with a SphereShape3D radius 0.6 collider and script res://scripts/pickup.gd exposing @export item_id and @export amount, configured as gold/5, gold/5 and apple/1; and a CanvasLayer named UI holding a Label named InventoryLabel whose text is exactly `Gold: <g> | Apple: <a>` (start `Gold: 0 | Apple: 0`). scripts/game.gd extends Node3D and provides: `add_item(item_id: String, count: int) -> void` which adds count to that item (ignoring counts that are zero or negative) and refreshes InventoryLabel; `use_item(item_id: String) -> bool` which returns false and changes nothing when the item count is zero, otherwise removes one, refreshes the label and returns true; `count_of(item_id: String) -> int` returning the stored count (0 for unknown items). pickup.gd extends Area3D: when the Player body enters, it calls add_item(item_id, amount) on the Level root and then frees itself, so each pickup counts exactly once and revisiting the spot never adds again. The project must run with `godot --headless --path . --quit-after 5` without script or parse errors.",
+  "oracle": ["{python}", "{taskdir}/oracle.py", "{workdir}"]
+}

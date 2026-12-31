@@ -47,6 +47,10 @@ Results are written to `training/results/<timestamp>-<agent>.jsonl` plus a `.md`
 | blender | `b04_fence_array` | core | collection membership, five post positions/sizes, shared material, GLB |
 | blender | `b05_fix_script` | hard | repair starter script: applied transforms, baked geometry, material in GLB |
 | blender | `b10_modifier_stack` | hard | live Mirror/Bevel/Subsurf stack, symmetric evaluated mesh, applied GLB, material |
+| blender | `b11_rig_pose` | hard | two-bone armature, vertex-weight split, posed evaluation swings the top to |Y|=0.78, skinned GLB with bones and weights |
+| blender | `b12_boolean_hole` | hard | live Boolean EXACT DIFFERENCE on an un-applied box, watertight evaluated result, volume 1.40 m3, centre ray misses the bore, applied GLB |
+| blender | `b13_curve_pipe` | core | POLY bevel curve with capped ends converted to one watertight welded mesh, tube bounds/volume, GLB round-trip |
+| blender | `b14_turntable` | hard | icosphere + floor + camera + light, linear 0->2*pi rotation action on rotation_euler[2], frame-13 yaw check, two 320x240 Cycles PNGs differ |
 | backend | `k01_idempotent_charges` | core | 400 validation, 200 replay, 409 conflict, 8 concurrent duplicates -> 1 row |
 | backend | `k02_atomic_transfers` | hard | 400/404/409 paths, 16x6 concurrent storm, conserved total, exact balances |
 | backend | `k03_authz_injection` | hard | Bearer auth, injection login 401, ownership on read/create/delete, DB intact |
@@ -64,8 +68,11 @@ Results are written to `training/results/<timestamp>-<agent>.jsonl` plus a `.md`
 | game | `g06_pause_menu` | core | pause action toggles get_tree().paused, ALWAYS-mode HUD label flips, gameplay clock freezes then resumes |
 | game | `g07_walk_cycle` | core | AnimationPlayer idle/walk clips from input, walk playhead advances, Visual bobs, jump does not override walk |
 | game | `g09_save_load` | core | save to user:// path, reload restores position/score, corrupt file handled, no crash |
+| game | `g10_enemy_patrol` | core | waypoint patrol at 2 m/s, 3 m horizontal detection flips state/label to Chase at 3.5 m/s, stops at 0.5 m, returns to Patrol |
+| game | `g11_inventory` | core | three Area3D pickups stack gold 5+5 and apple 1 in the HUD label, pickups free themselves and never double-count, add_item/use_item/count_of guards |
+| game | `g12_checkpoint_respawn` | hard | checkpoints update respawn point, KillZone takes lives 3->2->1->0, respawns at start/(2,1,0)/(5,1,0), Game Over stops processing and ignores later falls |
 
-All 23 tasks are verified by `selftest`. The Godot tasks were validated on Godot
+All 30 tasks are verified by `selftest`. The Godot tasks were validated on Godot
 4.8-stable (macOS arm64); `g02` runs an import pass first, because Godot only generates
 its `.godot/imported` cache on import and an instanced GLB cannot load without it.
 
