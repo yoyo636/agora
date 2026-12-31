@@ -207,6 +207,13 @@ agora ui --plain        # 纯行模式，零额外依赖
 agora status
 ```
 
+macOS / Linux 用 Homebrew 也可以（formula 见 [`Formula/agora.rb`](Formula/agora.rb)，已发布到 tap 仓库 [`yoyo636/homebrew-agora`](https://github.com/yoyo636/homebrew-agora)，固定到 v0.2.1 的 sdist 与其 sha256）：
+
+```bash
+brew install yoyo636/agora/agora
+agora --help
+```
+
 也可以不安装，直接 clone 仓库运行（此时把下面的 `agora` 换成 `python3 -m agora.cli`）：
 
 ```bash
