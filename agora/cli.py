@@ -291,6 +291,29 @@ def cmd_code(args: argparse.Namespace) -> int:
     if not args.task and not args.resume:
         print("请提供任务描述，或用 --resume <session_id> 续跑已有会话。")
         return 2
+    sandbox_runner = None
+    sandbox_kind = getattr(args, "sandbox", "") or ""
+    if sandbox_kind:
+        from .core.container import DEFAULT_IMAGE, ContainerSandbox, SandboxUnavailable
+
+        try:
+            sandbox_runner = ContainerSandbox(
+                runtime=sandbox_kind,
+                workspace=cwd,
+                image=getattr(args, "sandbox_image", "") or DEFAULT_IMAGE,
+                network=bool(getattr(args, "sandbox_network", False)),
+            )
+            sandbox_version = sandbox_runner.preflight()
+        except SandboxUnavailable as exc:
+            print("沙箱不可用：%s" % exc, file=sys.stderr, flush=True)
+            return 2
+        if getattr(args, "verbose", False):
+            print(
+                "[sandbox] %s %s image=%s network=%s"
+                % (sandbox_kind, sandbox_version, sandbox_runner.image, "enabled" if sandbox_runner.network else "disabled"),
+                file=sys.stderr,
+                flush=True,
+            )
 
     def _report_retry(attempt, total, err):
         print("[retry %d/%d] 模型请求暂失败（%s），退避后重试…" % (attempt, total, str(err)[:120]), file=sys.stderr, flush=True)
@@ -414,6 +437,10 @@ def cmd_code(args: argparse.Namespace) -> int:
         vision=vision_cfg,
         prices=prices,
         max_cost_cny=max_cost,
+        sandbox=sandbox_kind,
+        sandbox_image=getattr(args, "sandbox_image", "") or "",
+        sandbox_network=bool(getattr(args, "sandbox_network", False)),
+        sandbox_runner=sandbox_runner,
     )
     kernel = Kernel(agent=agent, config=config, client=client, session_file=session_path, extra_tools=domain_tools(domain))
     if session_path is not None:
@@ -791,6 +818,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--vision", default="auto", choices=["auto", "on", "off"], help="image attachment via ViewImage: auto follows the model tier profile (strong/medium on, weak off), on/off forces it")
     p.add_argument("--prices", default="", help="token prices in CNY per 1M tokens as input,cache_read,output; enables the end-of-run cost estimate")
     p.add_argument("--max-cost", type=float, default=0.0, help="stop before new tool work once the estimated session cost reaches this CNY amount (requires --prices)")
+    p.add_argument("--sandbox", default="", choices=["docker", "podman"], help="run Bash/TestRun inside a disposable container; fails closed if the runtime or its daemon is unavailable")
+    p.add_argument("--sandbox-image", default="", help="container image for --sandbox (default: python:3.12-slim)")
+    p.add_argument("--sandbox-network", action="store_true", help="allow network access inside the sandbox container (default: none)")
     p.add_argument("--temperature", type=float, default=None, help="sampling temperature override (default comes from model tier profile, or 0.2 when off)")
     p.add_argument("--no-parallel", action="store_true")
     p.add_argument("--resume", default="", help="resume an existing session id or path to its sessions/<id>.jsonl file")

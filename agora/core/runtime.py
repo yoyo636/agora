@@ -209,6 +209,11 @@ def _table(ctx: ToolContext) -> ProcessTable:
 
 
 def tool_process_start(args: Dict[str, Any], ctx: ToolContext) -> str:
+    if ctx.state.get("container_runner") is not None:
+        return (
+            "Error: ProcessStart is disabled in --sandbox mode because it would run on the host. "
+            "Use Bash (it already runs inside the disposable container), or run the agent without --sandbox."
+        )
     name = str(args.get("name") or "").strip()
     command = str(args.get("command") or "").strip()
     if not name:

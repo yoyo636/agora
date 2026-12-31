@@ -35,7 +35,7 @@ Goal: **beat or match Claude Code with the exact same model, thinking budget, co
 ## Milestone 3 — Packaging, sandboxing & daily-driver ergonomics
 
 - [ ] PyPI package release + Homebrew formula (currently `pip install` from source / release tarball). ([#9](https://github.com/yoyo636/agora/issues/9))
-- [ ] Optional container sandbox runner for untrusted model-generated commands. ([#10](https://github.com/yoyo636/agora/issues/10))
+- [x] Optional container sandbox runner for untrusted model-generated commands. ([#10](https://github.com/yoyo636/agora/issues/10)) — `agora code --sandbox docker|podman` (`--sandbox-image`, `--sandbox-network`): Bash/TestRun run in a disposable container (`/work` mount, `--cap-drop=ALL`, `no-new-privileges`, pids/memory/cpu limits, `--user uid:gid`, `--network none` by default), fail-closed preflight before any model call, container removed on timeout, `ProcessStart` refused, 10 unit tests + live OrbStack/Docker 29.4 check; `SECURITY.md` describes the boundary and what stays host-side.
 - [x] CI matrix runs training `selftest` + a tiny scripted smoke of `agora code` on every PR. ([#9](https://github.com/yoyo636/agora/issues/9)) — `.github/workflows/tests.yml`: `tests` on Python 3.9/3.11/3.13 plus an offline `arena-smoke` job (`training.harness selftest --domain backend`, `tests/smoke_code_cli.py` against a local fake endpoint, no network, no keys).
 
 ## Milestone 4 — Open, healthy community (no fake growth targets)

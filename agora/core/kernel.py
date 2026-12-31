@@ -270,6 +270,10 @@ class KernelConfig:
     vision: Optional[bool] = None  # None = follow the profile default, True/False = force
     prices: Optional[Dict[str, float]] = None  # CNY per 1M tokens: input, cache_read, output
     max_cost_cny: float = 0.0  # stop before new tool work once estimated cost reaches this (0 = unlimited)
+    sandbox: str = ""  # "" = host; "docker" | "podman" = run Bash/TestRun in a disposable container
+    sandbox_image: str = ""
+    sandbox_network: bool = False
+    sandbox_runner: Optional[Any] = None  # pre-built/checked ContainerSandbox (CLI preflights before any model call)
 
 
 class Kernel:
@@ -340,6 +344,19 @@ class Kernel:
             ensure_dir(Path(self.session_file).parent)
         self.ctx = ToolContext(working_dir=self.config.working_dir, agent=agent)
         self.ctx.state["vision_enabled"] = self.vision_enabled
+        sandbox_runner = self.config.sandbox_runner
+        if sandbox_runner is None and self.config.sandbox:
+            from .container import DEFAULT_IMAGE, ContainerSandbox
+
+            sandbox_runner = ContainerSandbox(
+                runtime=self.config.sandbox,
+                workspace=self.config.working_dir,
+                image=self.config.sandbox_image or DEFAULT_IMAGE,
+                network=self.config.sandbox_network,
+            )
+            sandbox_runner.preflight()
+        if sandbox_runner is not None:
+            self.ctx.state["container_runner"] = sandbox_runner
         self.messages: List[Dict[str, Any]] = []
         self.steps: List[StepRecord] = []
         self.usage: Dict[str, Any] = {}
@@ -362,6 +379,14 @@ class Kernel:
                 "\n\nVision: you can look at images directly. Call ViewImage with a PNG/JPEG path to attach the image "
                 "to your next message and inspect it. Keep ImageStats for cheap pixel statistics (colour coverage, "
                 "bounding boxes) when you do not need to see the picture."
+            )
+        if sandbox_runner is not None:
+            self.system += (
+                "\n\nSandbox: Bash (and TestRun, which runs through Bash) executes inside a disposable %s container. "
+                "The workspace is mounted at /work as the working directory; the container filesystem is discarded "
+                "after every command and network access is %s. Use workspace-relative paths; host paths outside the "
+                "workspace are not mounted, and only tools shipped in the image %r are available. ProcessStart is disabled."
+                % (sandbox_runner.runtime, "enabled" if sandbox_runner.network else "disabled", sandbox_runner.image)
             )
         if self.agent is not None and hasattr(self.agent, "procedure_lessons"):
             lessons = self.agent.procedure_lessons()

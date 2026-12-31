@@ -120,6 +120,7 @@ uv tool install "git+https://github.com/yoyo636/agora"   # 或 pipx install "git
 - **不破坏协议结构的压缩**：切割点绝不拆开 `assistant.tool_calls` 与其 `role:"tool"` 回复；无可压缩的旧回合时对超大工具输出做保留首尾的中段折叠，避免单条大文件输出撑爆上下文
 - **会话完整落盘与断点续跑**：每条真实消息（含完整 `tool` 输出与 tool_call）即时写入 `sessions/<id>.jsonl`；`--resume <session_id>` 恢复上下文（自动补齐中断产生的悬空 `tool_calls` 再续跑）；Ctrl-C 不抛栈，收尾退出码 `130`
 - **工作区快照与一键回滚**：`agora code` 默认在运行前把项目源码文件快照到 `<home>/checkpoints/<session_id>/`（跳过 `.git`、虚拟环境、构建目录和超大二进制）。无论改动来自 `Edit`/`Write` 还是 `Bash`（改/删/新建文件），`agora rollback <session_id>` 都能精确恢复与清除；缺失 manifest 时拒绝动任何文件；`--no-snapshot` 可关闭
+- **可选容器沙箱**（`--sandbox docker|podman`）：每条 `Bash`（以及经 `Bash` 运行的 `TestRun`）命令都在一次性容器里执行——工作区挂到 `/work`，`--cap-drop=ALL`、`no-new-privileges`、pids/内存/CPU 限额、`--user <uid>:<gid>`，默认 `--network none`（要联网需显式传 `--sandbox-network`）；每条命令结束和超时都会删除容器。运行时或守护进程不可用会**失败闭合**（任何模型调用之前以退出码 2 退出），绝不静默回退到宿主机执行；沙箱模式下 `ProcessStart` 被拒绝。默认镜像 `python:3.12-slim`（`--sandbox-image` 换你的工具链）。已在 Docker 29.4 上实测：工作区写入保留、容器内网络不可达、`CapEff 0000000000000000`、超时后容器已清理。哪些工具仍在宿主机见 `SECURITY.md`。
 - **模型预检**：运行前先核对服务端 `/models` 列表，模型名打错立即退出（退出码 2）并列出可用模型；陈旧 manifest 导致的生成 404 在首轮以 `llm_error` 干净退出
 - **参数与编辑护栏**：模型吐出非法 JSON 参数时不执行工具、直接回传纠正提示；`Edit` 行号替换后回显当前上下文行与新总行数，避免连续行号编辑错位
 - **跨轮重复失败熔断**：同一 `(tool, args)` 在本会话连续失败 2 次后，第三次起直接拦截执行并回传换思路提示，阻断小模型对同一组错参数死磕几十轮的死循环
@@ -146,6 +147,9 @@ python3 -m agora.cli --home ~/.agora code "..." --cwd . --num-ctx 32768
 
 # 换机器先自查：Python、home 可写、模型档位、凭证、可选工具，加 --probe 再探一次模型端点
 python3 -m agora.cli --home ~/.agora doctor --model qwen2.5:3b --probe
+
+# 不可信模型 / 防提示注入：Bash 在一次性容器里跑（Docker/Podman 不可用会直接失败，不会退回宿主机）
+python3 -m agora.cli --home ~/.agora code "修复失败的测试" --cwd ~/myproj --sandbox docker --sandbox-image python:3.12-slim
 
 # 基准：临时项目 + 真实失败测试，报告是否自己跑测试/读代码/改对/复跑
 python3 demo/code_benchmark.py --model qwen2.5:3b

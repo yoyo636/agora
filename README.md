@@ -117,6 +117,7 @@ They are **not all mounted at once**. Model-tier profiles mount a tier-specific 
 - **Protocol-safe compaction**: cut points never split an `assistant.tool_calls` message from its `role:"tool"` replies; when there are no old rounds to compact, oversized tool outputs are folded in the middle keeping head and tail, so a single huge file dump cannot burst the context.
 - **Complete session persistence and resume**: every real message (including full `tool` output and tool_call) is written immediately to `sessions/<id>.jsonl`; `--resume <session_id>` restores the context (auto-filling dangling `tool_calls` left by an interruption before continuing); Ctrl-C exits cleanly with code `130`.
 - **Workspace snapshot and one-command rollback**: `agora code` snapshots project sources to `<home>/checkpoints/<session_id>/` before running (skipping `.git`, virtualenvs, build dirs and large binaries). Whether changes come from `Edit`/`Write` or `Bash` (modify/delete/create files), `agora rollback <session_id>` restores and removes them precisely; a missing manifest refuses to touch any file; `--no-snapshot` disables it.
+- **Optional container sandbox** (`--sandbox docker|podman`): wraps every `Bash` (and `TestRun`) command in a disposable container — workspace mounted at `/work`, `--cap-drop=ALL`, `no-new-privileges`, pids/memory/cpu limits, `--user <uid>:<gid>`, `--network none` unless `--sandbox-network`; the container is removed after each command and on timeout. A missing runtime or unreachable daemon **fails closed** (exit 2 before any model call) and never falls back to host execution; `ProcessStart` is refused in sandbox mode. Default image `python:3.12-slim` (`--sandbox-image` for your toolchain). Verified live on Docker 29.4: workspace writes persisted, network unreachable, `CapEff 0000000000000000`, container gone after timeout. See `SECURITY.md` for what stays host-side.
 - **Model preflight**: the server's `/models` list is checked before running; a typo'd model name exits immediately (code 2) with the available models listed; a 404 caused by a stale manifest exits cleanly as `llm_error` on the first round.
 - **Argument and edit guardrails**: invalid JSON tool arguments are not executed and return a correction hint; `Edit` line replacement echoes the surrounding lines and new total line count, preventing drift across consecutive line-number edits.
 - **Cross-round repeated-failure fuse**: after the same `(tool, args)` fails twice consecutively in a session, the third attempt is intercepted with a "change approach" hint, breaking the loop where small models grind the same bad arguments for dozens of rounds.
@@ -143,6 +144,9 @@ agora --home ~/.agora code "..." --cwd . --num-ctx 32768
 
 # Before pointing it at a new machine: Python, home, model tier, credentials, optional binaries and an endpoint probe
 agora --home ~/.agora doctor --model qwen2.5:3b --probe
+
+# Untrusted model or prompt-injected task: Bash runs inside a disposable container (fails closed if Docker/Podman is unavailable)
+agora --home ~/.agora code "fix the failing tests" --cwd ~/myproj --sandbox docker --sandbox-image python:3.12-slim
 
 # Benchmarks: throwaway project with a real failing test; reports whether it ran tests, read code, fixed it, re-ran
 python3 demo/code_benchmark.py --model qwen2.5:3b

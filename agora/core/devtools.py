@@ -327,25 +327,36 @@ def tool_bash(args: Dict[str, Any], ctx: ToolContext) -> str:
             _err("This command is destructive and was not authorised. "
                  "Call Talos with the command to request the bronze seal, or ask the owner.")
         )
-    try:
-        proc = subprocess.run(
-            command,
-            shell=True,
-            cwd=str(ctx.working_dir),
-            capture_output=True,
-            text=True,
-            timeout=timeout,
-        )
-    except subprocess.TimeoutExpired:
-        return "Command timed out after %ds" % timeout
-    out = (proc.stdout or "")[:MAX_OUTPUT]
-    err = (proc.stderr or "")[:8000]
+    runner = ctx.state.get("container_runner")
+    if runner is not None:
+        try:
+            boxed = runner.run(command, cwd=str(ctx.working_dir), timeout=timeout)
+        except OSError as exc:
+            return _err("sandbox runtime failed to start: %s" % exc)
+        if boxed.timed_out:
+            return "Command timed out after %ds" % timeout
+        return_code, stdout, stderr = boxed.returncode, boxed.stdout, boxed.stderr
+    else:
+        try:
+            proc = subprocess.run(
+                command,
+                shell=True,
+                cwd=str(ctx.working_dir),
+                capture_output=True,
+                text=True,
+                timeout=timeout,
+            )
+        except subprocess.TimeoutExpired:
+            return "Command timed out after %ds" % timeout
+        return_code, stdout, stderr = proc.returncode, proc.stdout, proc.stderr
+    out = (stdout or "")[:MAX_OUTPUT]
+    err = (stderr or "")[:8000]
     parts = []
     if out:
         parts.append(out.rstrip())
     if err:
         parts.append("[stderr]\n" + err.rstrip())
-    parts.append("[exit %d]" % proc.returncode)
+    parts.append("[exit %d]" % return_code)
     return "\n".join(parts)
 
 
