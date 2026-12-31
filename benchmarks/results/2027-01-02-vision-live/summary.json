@@ -1,0 +1,102 @@
+{
+  "config": {
+    "schema": "agora-vision-live-v1",
+    "generated_at": "2027-01-01T04:59:05+0800",
+    "task": "v01_match_reference",
+    "model": "sensenova-6.9-flash",
+    "base_url": "https://token.sensenova.cn",
+    "protocol": "anthropic",
+    "think_budget": 8000,
+    "context_tokens": 200000,
+    "max_out": 16384,
+    "max_iterations": 40,
+    "model_tier": "auto",
+    "temperature": 0.15,
+    "prices": "1,0.1,4",
+    "seeds": [
+      1,
+      2,
+      3
+    ],
+    "arms": [
+      "on",
+      "off"
+    ],
+    "order_seed": 0,
+    "residual_asymmetries": [
+      "vision-off still has ImageStats (text pixel statistics) and BlenderRender's pixel summary; the arms differ only in ViewImage.",
+      "The prompt does not describe the target layout, so the reference PNG is the only source of truth."
+    ]
+  },
+  "summary": {
+    "arms": {
+      "off": {
+        "runs": 3,
+        "oracle_pass": 3,
+        "clean_finish": 3,
+        "timed_out": 0,
+        "mean_wall_s": 149.27,
+        "mean_iterations": 18.67,
+        "mean_tool_calls": 20.33,
+        "mean_cost_cny": 0.16,
+        "total_cost_cny": 0.4852,
+        "runs_with_image_attached": 0,
+        "total_images_attached": 0,
+        "tool_totals": {
+          "Bash": 26,
+          "BlenderInspect": 1,
+          "BlenderRender": 1,
+          "BlenderRun": 7,
+          "Edit": 5,
+          "ImageStats": 2,
+          "Read": 4,
+          "ToolLoad": 3,
+          "ViewImage": 3,
+          "Write": 9
+        }
+      },
+      "on": {
+        "runs": 3,
+        "oracle_pass": 3,
+        "clean_finish": 3,
+        "timed_out": 0,
+        "mean_wall_s": 107.53,
+        "mean_iterations": 10.33,
+        "mean_tool_calls": 12.33,
+        "mean_cost_cny": 0.09,
+        "total_cost_cny": 0.2721,
+        "runs_with_image_attached": 3,
+        "total_images_attached": 4,
+        "tool_totals": {
+          "Bash": 16,
+          "BlenderRun": 4,
+          "Edit": 3,
+          "Read": 3,
+          "ToolLoad": 3,
+          "ViewImage": 4,
+          "Write": 4
+        }
+      }
+    },
+    "paired": {
+      "both_pass": 3,
+      "only_on": 0,
+      "only_off": 0,
+      "neither": 0
+    },
+    "pairs": {
+      "1": {
+        "on": true,
+        "off": true
+      },
+      "2": {
+        "on": true,
+        "off": true
+      },
+      "3": {
+        "on": true,
+        "off": true
+      }
+    }
+  }
+}

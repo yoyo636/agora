@@ -63,6 +63,10 @@ For every paired task:
   `k01`/`b01`/`g01`; held-out `k18_job_lease_queue`, `b14_turntable`, `g12_checkpoint_respawn` × seeds 1,2,3 ×
   2 arms (18 runs): both arms 9/9 oracle and clean, treatment ¥0.8906 vs ¥1.0019, mean wall 112.9 s vs 112.5 s;
   see `docs/BENCHMARKS.md` section 12.
+- `vision_live.py` + `vision_live/` — live vision feedback A/B (#7): a Blender reference-matching task
+  (`v01_match_reference`, task/oracle/seed files under `vision_live/`) run with `--vision on` vs `--vision off`.
+  Both arms pass 3/3; vision-on uses 44.7% fewer iterations, 39.3% fewer tool calls and 43.9% less estimated
+  cost (see `docs/BENCHMARKS.md` section 13). Results: `results/2027-01-02-vision-live/`.
 - `prompt_footprint.py` — zero-cost probe of the fixed per-turn `prompt footprint`: runs Agora and Claude Code
   once each against a local capture stub and splits the first request into system prompt, tool schemas and
   conversation, reporting exact byte/char counts plus a `ceil(chars/4)` token estimate. No model is called.

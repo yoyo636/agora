@@ -326,3 +326,33 @@ python3 benchmarks/learning_transfer.py --out benchmarks/results/2027-01-01-lear
 python3 benchmarks/learning_transfer.py --out benchmarks/results/2027-01-01-learning-followup --mine-only --resume-mining
 python3 benchmarks/learning_transfer.py --out benchmarks/results/2027-01-01-learning-followup --skip-mining --resume-eval --max-runs 1 --seeds 1,2,3 --llm-timeout 30
 ```
+
+## 13. Live vision feedback A/B — `ViewImage` vs text-only statistics (#7) (2027-01-02)
+
+Question: #7 shipped a vision feedback loop (`ViewImage` attaches a PNG/JPEG to the next request; `--vision auto|on|off`), but the live benchmark note was still pending. Can the model actually look at a render, and does looking help compared with the text-only tools (`ImageStats`, `BlenderRender`'s pixel summary, plain `Bash`)? Script: `benchmarks/vision_live.py`; task, oracle and reference image: `benchmarks/vision_live/`; raw results: `benchmarks/results/2027-01-02-vision-live/` (`SUMMARY.md`, `summary.json`, `records.json`).
+
+**Vision really works on this gateway.** The endpoint's `/v1/models` lists image input for `sensenova-6.9-flash` (and `sensenova-6.8-flash-lite`), and a direct probe confirms it on both wire protocols: a 256×256 PNG (green bar top, red circle left, blue square bottom right) sent as an OpenAI `image_url` data URL and as an Anthropic `image` block was described correctly (shape, colour, position for all three) by both models. An earlier note in this repo assumed the gateway was text-only; that was wrong.
+
+**Task (`v01_match_reference`).** `build.py` builds four-colour emission blocks under an orthographic camera and renders `out/render.png` (480×360). The starter renders three blocks with the wrong colours at the wrong positions; `reference.png` shows the target (four blocks: red top-left, green top-right, blue bottom-left, yellow bottom-right). The prompt never describes the layout — it only says the render must match `reference.png` — so the reference image is the only source of truth. The hidden oracle (`benchmarks/vision_live/oracle.py`) deletes any stale `out/render.png`, re-runs `build.py` under Blender itself (a copied PNG cannot pass), decodes both PNGs with pure stdlib, classifies 432 probe pixels into colour classes (nearest prototype) and requires ≥ 97% agreement plus all four block centres correct. Self-check: the starter fails (45/432 mismatches, 89.58%), the golden script passes at 100%.
+
+**Protocol.** 1 task × seeds 1,2,3 × 2 arms = 6 runs, deterministic shuffled order (`--order-seed 0`), fresh home + fresh workspace copy per run. Same model/budgets/prices as §8/§12 (`sensenova-6.9-flash`, anthropic protocol, think budget 8000, context 200000, max out 16384, `--model-tier auto`, temperature 0.15, prices ¥1 / ¥0.1 / ¥4 per 1M, `--domain blender`, `--llm-timeout 120`, 40-iteration cap). The only difference: `--vision on` (ViewImage available) vs `--vision off` (text-only; ViewImage refused, ImageStats/BlenderRender/Bash remain).
+
+| Arm | Oracle pass | Clean finish | Mean wall (s) | Mean iters | Mean tools | Images attached | Mean cost (CNY) | Total 3 runs (CNY) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| vision-on (`--vision on`) | 3/3 | 3/3 | 107.5 | 10.33 | 12.33 | 4 | 0.0907 | 0.2721 |
+| vision-off (`--vision off`) | 3/3 | 3/3 | 149.3 | 18.67 | 20.33 | 0 | 0.1617 | 0.4852 |
+
+Paired outcomes over seeds 1,2,3: both pass 3, only vision-on 0, only vision-off 0, neither 0. Tool totals across the 3 runs — vision-on: `Bash` 16, `ViewImage` 4 (all attached), `BlenderRun` 4, `Write` 4, `Edit` 3, `ToolLoad` 3, `Read` 3; vision-off: `Bash` 26, `BlenderRun` 7, `Write` 9, `Edit` 5, `ViewImage` 3 (all refused as disabled, 0 images attached), `ImageStats` 2, `BlenderInspect` 1, `BlenderRender` 1, `ToolLoad` 3, `Read` 4.
+
+**What the text-only arm actually did** (inspected on a kept extra run, not one of the six): it first tried `ViewImage`, got `ViewImage is disabled because the active model profile has no vision support (or --vision off was set)`, queried `ImageStats` (global mean colour only), then wrote two pure-stdlib PNG analysis scripts via `Write`+`Bash` — decode + connected components + subpixel world coordinates — to recover the reference layout numerically, edited `build.py`, re-rendered with `BlenderRun` and compared. So the task is solvable without eyes, at the price of writing your own image-analysis code and roughly eight extra iterations.
+
+**Honest bottom line.** Same pass rate (both arms 3/3, single task, n=3 per arm — still a ceiling sample, so this is **not** a pass-rate win). What it does measure is the cost of seeing: direct vision cut iterations by 44.7%, tool calls by 39.3%, estimated cost by 43.9% (¥0.0907 vs ¥0.1617 per run) and wall time by 28.0%, for the same verified result and fewer input tokens (mean 45.9k vs 96.7k). Combined with the pre-run probe (the model described shapes it could only know from the attached pixels), this is live evidence that the `ViewImage` path works end to end on a real endpoint and substitutes for writing bespoke image decoders. Residual asymmetries: the vision-off arm keeps ImageStats/BlenderRender/Bash (it can write its own decoder, as one run did); the oracle checks a flat colour layout, not shading or aesthetics; one task, three seeds per arm.
+
+Reproduce (export `AGORA_LLM_API_KEY`):
+
+```bash
+python3 benchmarks/vision_live.py --out benchmarks/results/2027-01-02-vision-live --seeds 1,2,3 --arms on,off
+# resumable on a sandboxed machine:
+python3 benchmarks/vision_live.py --out benchmarks/results/2027-01-02-vision-live --seeds 1,2,3 --arms on,off --resume --max-runs 2
+python3 benchmarks/vision_live/oracle.py --workspace <dir> --reference benchmarks/vision_live/seed/reference.png
+```

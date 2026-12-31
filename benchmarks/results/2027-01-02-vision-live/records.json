@@ -1,0 +1,229 @@
+{
+  "config": {
+    "schema": "agora-vision-live-v1",
+    "generated_at": "2027-01-01T04:59:05+0800",
+    "task": "v01_match_reference",
+    "model": "sensenova-6.9-flash",
+    "base_url": "https://token.sensenova.cn",
+    "protocol": "anthropic",
+    "think_budget": 8000,
+    "context_tokens": 200000,
+    "max_out": 16384,
+    "max_iterations": 40,
+    "model_tier": "auto",
+    "temperature": 0.15,
+    "prices": "1,0.1,4",
+    "seeds": [
+      1,
+      2,
+      3
+    ],
+    "arms": [
+      "on",
+      "off"
+    ],
+    "order_seed": 0,
+    "residual_asymmetries": [
+      "vision-off still has ImageStats (text pixel statistics) and BlenderRender's pixel summary; the arms differ only in ViewImage.",
+      "The prompt does not describe the target layout, so the reference PNG is the only source of truth."
+    ]
+  },
+  "records": [
+    {
+      "task": "v01_match_reference",
+      "seed": 3,
+      "arm": "on",
+      "timed_out": false,
+      "error": "",
+      "oracle_ok": true,
+      "oracle_detail": "{'build_rc': 0, 'render_exists': True, 'size': [480, 360], 'probes': 432, 'mismatches': 0, 'match_pct': 100.0, 'block_labels': {'red': 'red', 'green': 'green', 'blue': 'blue', 'yellow': 'yellow'}}",
+      "agent_ok": true,
+      "returncode": 0,
+      "wall_s": 55.6,
+      "iterations": 8,
+      "tool_calls": 11,
+      "reason": "verified (stopped after verification plateau)",
+      "usage": {
+        "input_tokens": 35208,
+        "cache_read_input_tokens": 22528,
+        "output_tokens": 4432
+      },
+      "est_cost_cny": 0.0552,
+      "tool_counts": {
+        "Read": 1,
+        "ViewImage": 2,
+        "ToolLoad": 1,
+        "Bash": 4,
+        "Write": 1,
+        "Edit": 1,
+        "BlenderRun": 1
+      },
+      "images_attached": 2,
+      "stderr_tail": "[model-tier] tier=medium (source=rules) active_tools=15 deferred_tools=14 temp=0.15 max_iter=40\n"
+    },
+    {
+      "task": "v01_match_reference",
+      "seed": 2,
+      "arm": "on",
+      "timed_out": false,
+      "error": "",
+      "oracle_ok": true,
+      "oracle_detail": "{'build_rc': 0, 'render_exists': True, 'size': [480, 360], 'probes': 432, 'mismatches': 0, 'match_pct': 100.0, 'block_labels': {'red': 'red', 'green': 'green', 'blue': 'blue', 'yellow': 'yellow'}}",
+      "agent_ok": true,
+      "returncode": 0,
+      "wall_s": 156.1,
+      "iterations": 11,
+      "tool_calls": 13,
+      "reason": "verified (stopped after verification plateau)",
+      "usage": {
+        "input_tokens": 44230,
+        "cache_read_input_tokens": 42496,
+        "output_tokens": 16190
+      },
+      "est_cost_cny": 0.1132,
+      "tool_counts": {
+        "Read": 1,
+        "ViewImage": 1,
+        "ToolLoad": 1,
+        "Bash": 6,
+        "Write": 2,
+        "Edit": 1,
+        "BlenderRun": 1
+      },
+      "images_attached": 1,
+      "stderr_tail": "[model-tier] tier=medium (source=rules) active_tools=15 deferred_tools=14 temp=0.15 max_iter=40\n"
+    },
+    {
+      "task": "v01_match_reference",
+      "seed": 1,
+      "arm": "off",
+      "timed_out": false,
+      "error": "",
+      "oracle_ok": true,
+      "oracle_detail": "{'build_rc': 0, 'render_exists': True, 'size': [480, 360], 'probes': 432, 'mismatches': 0, 'match_pct': 100.0, 'block_labels': {'red': 'red', 'green': 'green', 'blue': 'blue', 'yellow': 'yellow'}}",
+      "agent_ok": true,
+      "returncode": 0,
+      "wall_s": 166.4,
+      "iterations": 19,
+      "tool_calls": 22,
+      "reason": "model finished",
+      "usage": {
+        "input_tokens": 94901,
+        "cache_read_input_tokens": 101376,
+        "output_tokens": 16134
+      },
+      "est_cost_cny": 0.1696,
+      "tool_counts": {
+        "Read": 1,
+        "ToolLoad": 1,
+        "ViewImage": 1,
+        "BlenderRun": 4,
+        "Bash": 9,
+        "Write": 3,
+        "Edit": 1,
+        "BlenderInspect": 1,
+        "BlenderRender": 1
+      },
+      "images_attached": 0,
+      "stderr_tail": "[model-tier] tier=medium (source=rules) active_tools=14 deferred_tools=15 temp=0.15 max_iter=40\n"
+    },
+    {
+      "task": "v01_match_reference",
+      "seed": 1,
+      "arm": "on",
+      "timed_out": false,
+      "error": "",
+      "oracle_ok": true,
+      "oracle_detail": "{'build_rc': 0, 'render_exists': True, 'size': [480, 360], 'probes': 432, 'mismatches': 0, 'match_pct': 100.0, 'block_labels': {'red': 'red', 'green': 'green', 'blue': 'blue', 'yellow': 'yellow'}}",
+      "agent_ok": true,
+      "returncode": 0,
+      "wall_s": 110.9,
+      "iterations": 12,
+      "tool_calls": 13,
+      "reason": "model finished",
+      "usage": {
+        "input_tokens": 58395,
+        "cache_read_input_tokens": 32256,
+        "output_tokens": 10520
+      },
+      "est_cost_cny": 0.1037,
+      "tool_counts": {
+        "Read": 1,
+        "ViewImage": 1,
+        "ToolLoad": 1,
+        "Bash": 6,
+        "Write": 1,
+        "BlenderRun": 2,
+        "Edit": 1
+      },
+      "images_attached": 1,
+      "stderr_tail": "[model-tier] tier=medium (source=rules) active_tools=15 deferred_tools=14 temp=0.15 max_iter=40\n"
+    },
+    {
+      "task": "v01_match_reference",
+      "seed": 3,
+      "arm": "off",
+      "timed_out": false,
+      "error": "",
+      "oracle_ok": true,
+      "oracle_detail": "{'build_rc': 0, 'render_exists': True, 'size': [480, 360], 'probes': 432, 'mismatches': 0, 'match_pct': 100.0, 'block_labels': {'red': 'red', 'green': 'green', 'blue': 'blue', 'yellow': 'yellow'}}",
+      "agent_ok": true,
+      "returncode": 0,
+      "wall_s": 99.3,
+      "iterations": 11,
+      "tool_calls": 12,
+      "reason": "model finished",
+      "usage": {
+        "input_tokens": 42482,
+        "cache_read_input_tokens": 43520,
+        "output_tokens": 8789
+      },
+      "est_cost_cny": 0.082,
+      "tool_counts": {
+        "Read": 1,
+        "ToolLoad": 1,
+        "ViewImage": 1,
+        "ImageStats": 1,
+        "Bash": 5,
+        "Write": 1,
+        "Edit": 1,
+        "BlenderRun": 1
+      },
+      "images_attached": 0,
+      "stderr_tail": "[model-tier] tier=medium (source=rules) active_tools=14 deferred_tools=15 temp=0.15 max_iter=40\n"
+    },
+    {
+      "task": "v01_match_reference",
+      "seed": 2,
+      "arm": "off",
+      "timed_out": false,
+      "error": "",
+      "oracle_ok": true,
+      "oracle_detail": "{'build_rc': 0, 'render_exists': True, 'size': [480, 360], 'probes': 432, 'mismatches': 0, 'match_pct': 100.0, 'block_labels': {'red': 'red', 'green': 'green', 'blue': 'blue', 'yellow': 'yellow'}}",
+      "agent_ok": true,
+      "returncode": 0,
+      "wall_s": 182.1,
+      "iterations": 26,
+      "tool_calls": 27,
+      "reason": "model finished",
+      "usage": {
+        "input_tokens": 152862,
+        "cache_read_input_tokens": 221184,
+        "output_tokens": 14645
+      },
+      "est_cost_cny": 0.2336,
+      "tool_counts": {
+        "Read": 2,
+        "ToolLoad": 1,
+        "ViewImage": 1,
+        "ImageStats": 1,
+        "Bash": 12,
+        "Write": 5,
+        "Edit": 3,
+        "BlenderRun": 2
+      },
+      "images_attached": 0,
+      "stderr_tail": "[model-tier] tier=medium (source=rules) active_tools=14 deferred_tools=15 temp=0.15 max_iter=40\n"
+    }
+  ]
+}

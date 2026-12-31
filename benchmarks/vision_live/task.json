@@ -1,0 +1,6 @@
+{
+  "id": "v01_match_reference",
+  "title": "Make the render match the reference image",
+  "prompt": "This folder holds build.py, a Blender script that builds a flat studio of coloured blocks and renders out/render.png (480 x 360). reference.png in this folder is the target image. The current build.py renders something that does not match reference.png. Fix build.py so that `blender --background --factory-startup --python build.py` writes out/render.png that matches reference.png: same background, same coloured blocks, with the same colours at the same positions and sizes. Keep the output path (out/render.png), the resolution (480 x 360) and the script's entry point unchanged. Do not edit reference.png.",
+  "timeout_s": 900
+}
