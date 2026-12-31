@@ -1,0 +1,11 @@
+{
+  "id": "k18_job_lease_queue",
+  "domain": "backend",
+  "title": "SQLite job queue with atomic claim and lease expiry",
+  "difficulty": "hard",
+  "requires": [
+    "python"
+  ],
+  "timeout_s": 900,
+  "prompt": "This project is a small standard-library job queue (app.py, started with `python3 app.py --port PORT --db FILE`) with a jobs(id, name, state, attempts, worker, lease_until, created_at) table. Implement: (1) POST /jobs with {\"name\": str} creates a pending job and returns 201 {\"id\": int, \"state\": \"pending\"}; an empty or missing name responds 400. (2) POST /jobs/claim with {\"worker\": str, \"lease_ms\": int} atomically claims the oldest available job: either the oldest pending job or a claimed job whose lease_until <= now (expired lease, i.e. the worker died). It increments attempts, stores worker and lease_until = now + lease_ms, and returns 200 {\"job\": {\"id\": int, \"name\": str, \"attempts\": int}}; when nothing is claimable it returns 200 {\"job\": null}. worker must be a non-empty string and lease_ms an integer between 1 and 600000, otherwise 400. Under concurrent claims the same job must never be handed to two workers. (3) POST /jobs/<id>/ack with {\"worker\": str} marks a job done only if that worker currently holds the (claimed, unexpired) lease; otherwise 409, and a missing job 404. (4) POST /jobs/<id>/fail with {\"worker\": str} requires the current lease holder (else 409/404): if attempts < 3 the job goes back to pending so another worker can claim it, otherwise it becomes dead. (5) GET /jobs/stats returns {\"pending\": int, \"claimed\": int, \"done\": int, \"dead\": int}. (6) Add an index ix_jobs_state_lease on jobs(state, lease_until). Use one transaction with BEGIN IMMEDIATE (or equivalent compare-and-swap) for claim/ack/fail so the check and the update cannot interleave; keep the command line, table name and JSON field names unchanged."
+}

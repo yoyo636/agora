@@ -9,14 +9,11 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from .core.agent import Agent
-from .core.grants import Grant
-from .core.memory import MemoryItem
-from .core.obligations import Obligation
-from .core.util import new_id, now
-
 
 def _agent(args: argparse.Namespace) -> Agent:
+    from .core.agent import Agent
+    from .core.util import new_id
+
     use_llm = getattr(args, "llm", False)
     agent = Agent(Path(args.home), name=args.name, use_llm=use_llm)
     if getattr(args, "allow_destructive", False):
@@ -112,6 +109,9 @@ def cmd_capital(args: argparse.Namespace) -> int:
 
 
 def cmd_memory(args: argparse.Namespace) -> int:
+    from .core.memory import MemoryItem
+    from .core.util import new_id
+
     agent = _agent(args)
     if args.action == "add":
         item = agent.memory.add(MemoryItem(id=new_id("mem"), kind=args.kind, text=args.text, source="cli"))
@@ -124,6 +124,9 @@ def cmd_memory(args: argparse.Namespace) -> int:
 
 
 def cmd_grants(args: argparse.Namespace) -> int:
+    from .core.grants import Grant
+    from .core.util import new_id, now
+
     agent = _agent(args)
     if args.action == "add":
         grant = Grant(
@@ -146,6 +149,9 @@ def cmd_grants(args: argparse.Namespace) -> int:
 
 
 def cmd_obligations(args: argparse.Namespace) -> int:
+    from .core.obligations import Obligation
+    from .core.util import new_id, now
+
     agent = _agent(args)
     if args.action == "add":
         obligation = Obligation(

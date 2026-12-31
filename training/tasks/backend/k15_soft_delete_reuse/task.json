@@ -1,0 +1,11 @@
+{
+  "id": "k15_soft_delete_reuse",
+  "domain": "backend",
+  "title": "Soft delete with a partial unique index so deleted emails are reusable",
+  "difficulty": "core",
+  "requires": [
+    "python"
+  ],
+  "timeout_s": 900,
+  "prompt": "This project is a small standard-library account service (app.py, started with `python3 app.py --port PORT --db FILE`) with an accounts(id, email, display_name, created_at, deleted_at) table. Change it so accounts are soft-deleted and a deleted account's email can be reused: (1) POST /accounts with {\"email\": str, \"display_name\": str} creates an active account (deleted_at NULL) and returns 201 {\"id\": int, \"email\": str, \"display_name\": str}; empty or non-string fields respond 400; an email already held by an active account responds 409. (2) GET /accounts returns 200 {\"accounts\": [...]} containing only active accounts (ordered by id ascending); GET /accounts/<id> returns 200 for an active account and 404 for a missing or deleted one. (3) DELETE /accounts/<id> soft-deletes by setting deleted_at to the current unix time in milliseconds and returns 200 {\"ok\": true, \"id\": int}; it must never physically delete the row; a missing or already-deleted account responds 404. (4) POST /accounts/<id>/restore clears deleted_at and returns 200 {\"id\": int, \"email\": str, \"display_name\": str}; a missing or active account responds 404, and if another active account currently holds the same email it responds 409. (5) The schema must enforce email uniqueness only among active rows with a partial unique index named ix_accounts_email_active on accounts(email) WHERE deleted_at IS NULL, and must not keep a table-level UNIQUE(email) constraint, so a deleted account's email can be registered again while the old row stays for audit. Concurrent creates or restores for the same email must be resolved atomically: exactly one wins and the rest get 409. Keep the command line, table name and JSON field names unchanged."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "k09_conditional_etag",
+  "domain": "backend",
+  "title": "ETag conditional GET/PUT with optimistic concurrency",
+  "difficulty": "hard",
+  "requires": [
+    "python"
+  ],
+  "timeout_s": 900,
+  "prompt": "This project is a small standard-library document service (app.py, started with `python3 app.py --port PORT --db FILE`) with a docs(id, title, body, version, updated_at) table. Implement HTTP conditional requests: (1) POST /docs with {\"title\": str, \"body\": str} creates a document with version 1 and responds 201 with the JSON body {\"id\": int, \"title\": str, \"body\": str, \"version\": int} and a strong ETag response header. (2) GET /docs/<id> responds 200 with that JSON body and the current ETag; a missing document responds 404. If the request carries If-None-Match equal to the current ETag, respond 304 with the ETag header and an empty body instead of 200. (3) PUT /docs/<id> with {\"title\": str, \"body\": str} requires the If-Match request header: missing If-Match responds 428, a value that does not match the current ETag responds 412, and on success it stores the new title and body, increments version, updates updated_at, and responds 200 with the new JSON body and the new ETag. A missing document responds 404. (4) ETag values must be strong (a quoted string such as \"\\\"3\\\"\") and must change on every successful update. Title and body must both be strings; otherwise respond 400. (5) Concurrent PUTs that present the same ETag must be resolved atomically so exactly one succeeds with 200, the rest get 412, and the stored row equals the winner (do a compare-and-swap UPDATE ... WHERE id = ? AND version = ?, not a read-then-write in Python). Keep the command line, table name and JSON field names unchanged."
+}
