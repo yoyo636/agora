@@ -268,6 +268,57 @@ class ProfileKernelTest(unittest.TestCase):
         plain = self._kernel([], tier="medium", domain="none")
         self.assertEqual(plain._verification_gap(bash_only), "")
 
+    def test_blender_and_game_contracts_reject_bash_only_verification(self):
+        from agora.core.kernel import KernelResult, StepRecord
+
+        for domain, tools in (
+            ("blender", ("BlenderRun", "BlenderInspect", "BlenderRender")),
+            ("game", ("GodotRun", "GodotCheck")),
+        ):
+            k = self._kernel([], tier="medium", domain=domain)
+            bash_only = KernelResult()
+            bash_only.steps = [
+                StepRecord(index=1, tool="Write", ok=True, output="Wrote build.py"),
+                StepRecord(index=2, tool="Bash", ok=True, output="syntax ok\n[exit 0]"),
+            ]
+            gap = k._verification_gap(bash_only)
+            self.assertIn("verification contract", gap, domain)
+            self.assertIn(tools[1], gap, domain)
+            for tool in tools:
+                ok = KernelResult()
+                ok.steps = [
+                    StepRecord(index=1, tool="Write", ok=True, output="Wrote build.py"),
+                    StepRecord(index=2, tool=tool, ok=True, output="ok"),
+                ]
+                self.assertEqual(k._verification_gap(ok), "", (domain, tool))
+            # A failing domain tool is not evidence, and a later Bash does not rescue it.
+            failed = KernelResult()
+            failed.steps = [
+                StepRecord(index=1, tool="Write", ok=True, output="Wrote build.py"),
+                StepRecord(index=2, tool=tools[1], ok=False, error="Error: not found"),
+                StepRecord(index=3, tool="Bash", ok=True, output="syntax ok\n[exit 0]"),
+            ]
+            self.assertIn("verification contract", k._verification_gap(failed), domain)
+
+    def test_blender_edit_bash_only_gets_contract_nudge(self):
+        (self.wd / "build.py").write_text("print(1)\n", encoding="utf-8")
+        script = [
+            {"tools": [("Read", {"file_path": "build.py"})]},
+            {"tools": [("Edit", {"file_path": "build.py", "old_string": "print(1)", "new_string": "print(2)"})]},
+            {"tools": [("Bash", {"command": "python3 -m py_compile build.py"})]},
+        ] + [{"text": "Updated build.py and checked syntax."}] * 8
+        k = self._kernel(script, tier="medium", domain="blender", max_iterations=20)
+        res = k.run("tweak build.py")
+        self.assertFalse(res.ok)
+        self.assertIn("verification contract", res.reason)
+        self.assertIn("BlenderInspect", res.reason)
+        nudges = [
+            str(m.get("content")) for m in k.messages
+            if m.get("role") == "user" and "verification contract" in str(m.get("content"))
+        ]
+        self.assertTrue(nudges)
+        self.assertIn("Blender", nudges[0])
+
     def test_backend_edit_bash_only_gets_contract_nudge(self):
         (self.wd / "server.py").write_text("x = 1\n", encoding="utf-8")
         script = [

@@ -45,6 +45,8 @@ VERIFY_TOOLS = (
 # keep the generic VERIFY_TOOLS rule.
 DOMAIN_EVIDENCE_TOOLS: Dict[str, Tuple[str, ...]] = {
     "backend": ("HttpRequest", "HttpBatch", "SqliteQuery", "TestRun"),
+    "blender": ("BlenderRun", "BlenderInspect", "BlenderRender"),
+    "game": ("GodotRun", "GodotCheck"),
 }
 
 # Tools that are never exposed by default under a tier profile, so they stay
@@ -79,8 +81,8 @@ _DOMAIN_ACTIVE: Dict[str, Dict[str, Tuple[str, ...]]] = {
 }
 
 VERIFY_HINTS = {
-    "blender": "BlenderRun / BlenderInspect / BlenderRender (or Bash)",
-    "game": "GodotCheck / GodotRun (or Bash)",
+    "blender": "BlenderInspect / BlenderRender after the last edit (BlenderRun to build)",
+    "game": "GodotCheck / GodotRun after the last edit",
     "backend": "HttpRequest / HttpBatch against the running server, plus SqliteQuery to read the store back (or TestRun)",
     "default": "Bash or TestRun",
 }
