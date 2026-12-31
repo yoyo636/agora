@@ -407,6 +407,19 @@ def cmd_code(args: argparse.Namespace) -> int:
         file=sys.stderr,
         flush=True,
     )
+    if not args.verbose and getattr(sys.stderr, "isatty", lambda: False)():
+        # Interactive runs get live per-tool progress on stderr; stdout stays clean
+        # for scripts and the benchmark harness.
+        def _print_step_progress(step):
+            detail = (step.output or step.error).replace("\n", " ")[:90]
+            print(
+                "  %s %-11s %5.2fs  %s" % ("✓" if step.ok else "✗", step.tool, step.duration, detail),
+                file=sys.stderr,
+                flush=True,
+            )
+
+        kernel.on_step = _print_step_progress
+
     if args.verbose:
         def _print_step_live(step):
             mark = "ok " if step.ok else "ERR"
