@@ -114,6 +114,7 @@ Summary over 6 paired tasks:
 - `kernel.py`: `self.by_name` now also registers `self._tool_load_tool` so `ToolLoad` executes normally. Unit test strengthened to assert `"ToolLoad" in k.by_name` and `"Enabled tools: JsonQuery" in k.steps[0].output` (not just overall `res.ok`).
 - `domains.py`: Blender playbook rule 4 rewritten to apply **scale only** and keep `obj.location` at the exact world position given in the brief (explicitly warning never to apply location because inspectors check `obj.location`).
 - `cli.py`: `KernelConfig.model_tier` now receives the user's `tier_arg` (`"auto"` by default) plus `probe_score` instead of the already-resolved tier string, so `kernel.profile.source` reports `"rules"` (not `"override"`) and live probe downgrade scores are honored.
+- `kernel.py` / `modeltuning.py`: domain evidence gate for the backend pack (`DOMAIN_EVIDENCE_TOOLS`). After the last edit, `HttpRequest` / `HttpBatch` / `SqliteQuery` / `TestRun` must succeed for `--domain backend`; a plain `Bash` exit 0 (for example `python -m py_compile`) no longer satisfies the backend verification contract. Found while writing the backend recipe on 2026-12-31: the first live run was reported `verified` after only a syntax check; with the gate, the next run ran `HttpBatch` (11 requests) and two `SqliteQuery` read-backs after its edit before the plateau stop (`docs/recipes/backend-hardening.md` §4). The paired numbers in sections 2–5 were recorded before this gate.
 
 ### Post-hotfix verification probe (Agora-only, NOT an A/B pair)
 

@@ -39,6 +39,14 @@ VERIFY_TOOLS = (
     "GodotCheck",
 )
 
+# Domain packs whose verification contract names concrete evidence tools: a
+# plain Bash exit 0 (for example `python -m py_compile`) is not proof after the
+# last edit; one of these tools must have succeeded after it. Domains not listed
+# keep the generic VERIFY_TOOLS rule.
+DOMAIN_EVIDENCE_TOOLS: Dict[str, Tuple[str, ...]] = {
+    "backend": ("HttpRequest", "HttpBatch", "SqliteQuery", "TestRun"),
+}
+
 # Tools that are never exposed by default under a tier profile, so they stay
 # reachable through ToolLoad (or auto-load if called directly by name).
 _ALWAYS_DEFERRED = ("Forge", "Talos")
@@ -73,7 +81,7 @@ _DOMAIN_ACTIVE: Dict[str, Dict[str, Tuple[str, ...]]] = {
 VERIFY_HINTS = {
     "blender": "BlenderRun / BlenderInspect / BlenderRender (or Bash)",
     "game": "GodotCheck / GodotRun (or Bash)",
-    "backend": "Bash / TestRun (or HttpBatch against the running server)",
+    "backend": "HttpRequest / HttpBatch against the running server, plus SqliteQuery to read the store back (or TestRun)",
     "default": "Bash or TestRun",
 }
 

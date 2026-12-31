@@ -234,5 +234,58 @@ class ProfileKernelTest(unittest.TestCase):
         self.assertEqual(self.agent.trace.events("task.failed")[-1].payload.get("error"), res.reason)
 
 
+    def test_backend_contract_rejects_bash_only_verification(self):
+        from agora.core.kernel import KernelResult, StepRecord
+
+        k = self._kernel([], tier="medium", domain="backend")
+        bash_only = KernelResult()
+        bash_only.steps = [
+            StepRecord(index=1, tool="Edit", ok=True, output="Edited server.py"),
+            StepRecord(index=2, tool="Bash", ok=True, output="syntax ok\n[exit 0]"),
+        ]
+        gap = k._verification_gap(bash_only)
+        self.assertIn("verification contract", gap)
+        self.assertIn("HttpRequest", gap)
+        for tool, out in (
+            ("HttpRequest", "HTTP 200 OK (0.12s)"),
+            ("HttpBatch", '{"total": 2, "statuses": {"200": 2}}'),
+            ("SqliteQuery", "1 row(s) from app.db"),
+            ("TestRun", "Ran 3 tests\n[exit 0]"),
+        ):
+            ok = KernelResult()
+            ok.steps = [
+                StepRecord(index=1, tool="Edit", ok=True, output="Edited server.py"),
+                StepRecord(index=2, tool=tool, ok=True, output=out),
+            ]
+            self.assertEqual(k._verification_gap(ok), "", tool)
+        refused = KernelResult()
+        refused.steps = [
+            StepRecord(index=1, tool="Edit", ok=True, output="Edited server.py"),
+            StepRecord(index=2, tool="HttpRequest", ok=False, error="Error: connection refused"),
+        ]
+        self.assertIn("HttpRequest", k._verification_gap(refused))
+        # A domain without named evidence tools keeps the generic Bash/TestRun rule.
+        plain = self._kernel([], tier="medium", domain="none")
+        self.assertEqual(plain._verification_gap(bash_only), "")
+
+    def test_backend_edit_bash_only_gets_contract_nudge(self):
+        (self.wd / "server.py").write_text("x = 1\n", encoding="utf-8")
+        script = [
+            {"tools": [("Read", {"file_path": "server.py"})]},
+            {"tools": [("Edit", {"file_path": "server.py", "old_string": "x = 1", "new_string": "x = 2"})]},
+            {"tools": [("Bash", {"command": "python3 -m py_compile server.py"})]},
+        ] + [{"text": "Fixed server.py and verified with Bash."}] * 8
+        k = self._kernel(script, tier="medium", domain="backend", max_iterations=20)
+        res = k.run("fix server.py")
+        self.assertFalse(res.ok)
+        self.assertIn("verification contract", res.reason)
+        nudges = [
+            str(m.get("content")) for m in k.messages
+            if m.get("role") == "user" and "verification contract" in str(m.get("content"))
+        ]
+        self.assertTrue(nudges)
+        self.assertIn("HttpRequest", nudges[0])
+
+
 if __name__ == "__main__":
     unittest.main()

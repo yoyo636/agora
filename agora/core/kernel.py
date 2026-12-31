@@ -40,7 +40,7 @@ from .chat import AssistantTurn, ChatClient, ChatError, OpenAIChatClient, pick_m
 from .checkpoint import WorkspaceSnapshot
 from .devtools import TEST_FILE_RE, DevTool, ToolContext, build_tools
 from .extratools import extra_tools as builtin_extra_tools
-from .modeltuning import VERIFY_TOOLS, ModelProfile, resolve_profile
+from .modeltuning import DOMAIN_EVIDENCE_TOOLS, VERIFY_TOOLS, ModelProfile, resolve_profile
 from .runtime import runtime_tools, workspace_brief
 from .usage import add_usage, empty_usage, estimate_cost
 from .util import append_jsonl, ensure_dir, new_id, now
@@ -314,6 +314,7 @@ class Kernel:
         self._deferred: Dict[str, DevTool] = {}
         self._tool_load_tool: Optional[DevTool] = None
         self._verify_tools = tuple(dict.fromkeys(VERIFY_TOOLS))
+        self._domain_evidence = tuple(DOMAIN_EVIDENCE_TOOLS.get(self.config.domain or "", ()))
         self._max_nudges = MAX_NUDGES
         self._max_tool_result = MAX_TOOL_RESULT
         if self.profile is not None and tools is None:
@@ -521,16 +522,36 @@ class Kernel:
                 fp = str(s.args.get("file_path") or "")
                 if fp and fp not in changed:
                     changed.append(fp)
-        checks = [s for s in result.steps if s.tool in self._verify_tools and _check_verified(s)]
+        checks = [s for s in result.steps if self._is_check_tool(s.tool) and _check_verified(s)]
         last_check = checks[-1] if checks else None
         parts = []
         if changed:
             parts.append("Modified %s." % ", ".join(changed[:8]))
         if last_check is not None:
-            detail = _bash_exit_code(last_check) if last_check.tool in ("Bash", "TestRun") else 0
-            parts.append("Verified after the last edit with %s (exit %s)." % (last_check.tool, detail))
+            if last_check.tool in ("Bash", "TestRun"):
+                parts.append("Verified after the last edit with %s (exit %s)." % (last_check.tool, _bash_exit_code(last_check)))
+            else:
+                parts.append("Verified after the last edit with %s." % last_check.tool)
         parts.append("Stopped verification once all stated checks passed (no further edits pending).")
         return " ".join(parts)
+
+    def _is_check_tool(self, name: str) -> bool:
+        return name in self._verify_tools or name in self._domain_evidence
+
+    def _last_edit_index(self, result: KernelResult) -> int:
+        return max((i for i, s in enumerate(result.steps) if s.tool in CHANGE_TOOLS and s.ok), default=-1)
+
+    def _domain_evidence_ok(self, result: KernelResult) -> bool:
+        """Whether the domain contract's named evidence tools ran after the last edit."""
+        if not self._domain_evidence:
+            return True
+        last_edit = self._last_edit_index(result)
+        if last_edit < 0:
+            return True
+        return any(
+            s.tool in self._domain_evidence and _check_verified(s)
+            for s in result.steps[last_edit + 1:]
+        )
 
     def _persist(self, entry: Dict[str, Any]) -> None:
         if not self.session_file:
@@ -779,7 +800,7 @@ class Kernel:
                         plateau_edits = -1
             else:
                 if self._task_wants_change and self._verification_gap(result) == "" and any(
-                    s.tool in self._verify_tools and _check_verified(s) for s in result.steps
+                    self._is_check_tool(s.tool) and _check_verified(s) for s in result.steps
                 ):
                     result.ok = True
                     result.reason = "iteration limit reached with verified changes"
@@ -933,13 +954,20 @@ class Kernel:
                     return "last Bash command timed out"
             return ""
         last_edit = edits[-1]
-        # Domain verification tools (BlenderRun/Inspect/Render, GodotCheck/Run) and
-        # TestRun are real evidence too, not only Bash. Refused commands do not count.
-        later_checks = [s for s in result.steps[last_edit + 1:] if s.tool in self._verify_tools and _check_ran(s)]
+        # Domain verification tools (BlenderRun/Inspect/Render, GodotCheck/Run,
+        # HttpRequest/HttpBatch/SqliteQuery) and TestRun are real evidence too, not
+        # only Bash. Refused commands do not count.
+        later_checks = [s for s in result.steps[last_edit + 1:] if self._is_check_tool(s.tool) and _check_ran(s)]
         if not later_checks:
             return "file changed after last edit was never verified by Bash or a domain verification tool"
         last = later_checks[-1]
         if _check_verified(last):
+            if not self._domain_evidence_ok(result):
+                return (
+                    "file changed after last edit was only checked with %s; the %s verification contract "
+                    "requires %s after the last edit"
+                    % (last.tool, self.config.domain, " / ".join(self._domain_evidence))
+                )
             return ""
         if last.tool == "Bash":
             code = _bash_exit_code(last)
@@ -972,11 +1000,17 @@ class Kernel:
             return "You have not used any tool yet. Start by inspecting the workspace with Glob or Read."
         if self._task_wants_change and not any(s.tool in CHANGE_TOOLS and s.ok for s in result.steps):
             return "No file has been changed yet. Apply the change with Edit or Write now."
-        last_edit = max((i for i, s in enumerate(result.steps) if s.tool in CHANGE_TOOLS), default=-1)
-        if last_edit >= 0 and not any(s.tool in self._verify_tools and _check_ran(s) for s in result.steps[last_edit + 1:]):
+        last_edit = self._last_edit_index(result)
+        if last_edit >= 0 and not any(self._is_check_tool(s.tool) and _check_ran(s) for s in result.steps[last_edit + 1:]):
             hint = self.profile.verify_hint if self.profile else "Bash"
             return "You changed a file but have not verified it. Run a check (%s) now." % hint
-        check_steps = [s for s in result.steps if s.tool in self._verify_tools and _check_ran(s)]
+        if last_edit >= 0 and self._domain_evidence and not self._domain_evidence_ok(result):
+            return (
+                "The %s verification contract is not satisfied yet: after your last edit, exercise the change "
+                "with %s (a syntax check or a plain Bash exit 0 is not proof). Then summarise the verified result."
+                % (self.config.domain, " / ".join(self._domain_evidence))
+            )
+        check_steps = [s for s in result.steps if self._is_check_tool(s.tool) and _check_ran(s)]
         if check_steps:
             last_check = check_steps[-1]
             if not _check_verified(last_check):
