@@ -10,6 +10,7 @@ of these tools live behind ``ToolLoad`` until actually needed.
 from __future__ import annotations
 
 import ast
+import base64
 import json
 import os
 import re
@@ -484,6 +485,125 @@ def tool_image_stats(args: Dict[str, Any], ctx: ToolContext) -> str:
 
 
 # --------------------------------------------------------------------------
+# ViewImage: attach an image to the next model request (vision models only)
+# --------------------------------------------------------------------------
+
+MAX_VISION_IMAGE_BYTES = 2_000_000
+MAX_VISION_IMAGE_DIM = 1568
+
+
+def _encode_png_chunk(kind: bytes, data: bytes) -> bytes:
+    return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data) & 0xFFFFFFFF)
+
+
+def _downscale_png(width: int, height: int, channels: int, buf: bytearray, max_dim: int) -> Tuple[bytes, int, int]:
+    """Nearest-neighbour pure-stdlib PNG downscale so big renders don't blow the context."""
+    scale = max(width, height) / float(max_dim)
+    nw = max(1, int(round(width / scale)))
+    nh = max(1, int(round(height / scale)))
+    out = bytearray(nw * nh * channels)
+    for y in range(nh):
+        sy = min(height - 1, int((y + 0.5) * height / nh))
+        for x in range(nw):
+            sx = min(width - 1, int((x + 0.5) * width / nw))
+            src = (sy * width + sx) * channels
+            dst = (y * nw + x) * channels
+            out[dst:dst + channels] = buf[src:src + channels]
+    raw = bytearray()
+    for y in range(nh):
+        raw.append(0)  # filter type 0 (None) per row
+        raw += out[y * nw * channels:(y + 1) * nw * channels]
+    color_type = {1: 0, 2: 4, 3: 2, 4: 6}[channels]
+    ihdr = struct.pack(">IIBBBBB", nw, nh, 8, color_type, 0, 0, 0)
+    png = (
+        b"\x89PNG\r\n\x1a\n"
+        + _encode_png_chunk(b"IHDR", ihdr)
+        + _encode_png_chunk(b"IDAT", zlib.compress(bytes(raw), 6))
+        + _encode_png_chunk(b"IEND", b"")
+    )
+    return png, nw, nh
+
+
+def _jpeg_size(raw: bytes) -> Tuple[int, int]:
+    i = 2
+    n = len(raw)
+    while i + 9 < n:
+        if raw[i] != 0xFF:
+            i += 1
+            continue
+        marker = raw[i + 1]
+        if marker in (0xD8, 0xD9) or 0xD0 <= marker <= 0xD7:
+            i += 2
+            continue
+        seg_len = struct.unpack(">H", raw[i + 2:i + 4])[0]
+        if marker in (0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF):
+            h, w = struct.unpack(">HH", raw[i + 5:i + 9])
+            return w, h
+        i += 2 + seg_len
+    return 0, 0
+
+
+def tool_view_image(args: Dict[str, Any], ctx: ToolContext) -> str:
+    raw_path = str(args.get("file_path") or args.get("path") or "").strip()
+    if not raw_path:
+        return "Error: file_path is required"
+    p = ctx.resolve(raw_path)
+    if not p.exists():
+        return "Error: file does not exist: %s" % p
+    if not ctx.state.get("vision_enabled"):
+        return (
+            "Error: ViewImage is disabled because the active model profile has no vision support "
+            "(or --vision off was set). Use ImageStats for text-only pixel statistics instead."
+        )
+    try:
+        raw = p.read_bytes()
+    except OSError as exc:
+        return "Error: cannot read %s: %s" % (p, exc)
+    max_bytes = int(args.get("max_bytes") or MAX_VISION_IMAGE_BYTES)
+    max_dim = int(args.get("max_dimension") or MAX_VISION_IMAGE_DIM)
+    media = ""
+    w = h = 0
+    note = ""
+    if raw[:8] == b"\x89PNG\r\n\x1a\n":
+        media = "image/png"
+        try:
+            w, h, ch, buf = _decode_png(p)
+        except (ValueError, zlib.error) as exc:
+            return "Error: could not decode %s: %s" % (p.name, exc)
+        if max(w, h) > max_dim:
+            raw, nw, nh = _downscale_png(w, h, ch, buf, max_dim)
+            note = " (downscaled from %dx%d to %dx%d to stay under %d px)" % (w, h, nw, nh, max_dim)
+            w, h = nw, nh
+    elif raw[:3] == b"\xff\xd8\xff":
+        media = "image/jpeg"
+        w, h = _jpeg_size(raw)
+    elif raw[:4] == b"RIFF" and raw[8:12] == b"WEBP":
+        media = "image/webp"
+    else:
+        return "Error: unsupported image format for %s (PNG, JPEG or WebP only)" % p.name
+    if len(raw) > max_bytes:
+        return (
+            "Error: %s is %d bytes, over the %d byte vision limit. Render at a lower resolution "
+            "(e.g. smaller BlenderRender resolution / resolution_percentage) and call ViewImage again."
+            % (p.name, len(raw), max_bytes)
+        )
+    ctx.state.setdefault("pending_images", []).append(
+        {
+            "path": str(p),
+            "media_type": media,
+            "data": base64.b64encode(raw).decode("ascii"),
+            "width": w,
+            "height": h,
+            "bytes": len(raw),
+        }
+    )
+    dims = (" %dx%d" % (w, h)) if w and h else ""
+    return "Image attached: %s (%s%s, %d bytes)%s. You will see it directly in the next message." % (
+        p.name, media, dims, len(raw), note
+    )
+
+
+# --------------------------------------------------------------------------
 # Registry
 # --------------------------------------------------------------------------
 
@@ -638,6 +758,21 @@ def extra_tools() -> List[DevTool]:
                 "required": ["path"],
             },
             handler=tool_image_stats,
+            read_only=True,
+        ),
+        DevTool(
+            name="ViewImage",
+            description="Attach a PNG/JPEG/WebP image (e.g. a render) to your next message so a vision-capable model can look at it directly. Auto-downscales large PNGs. Disabled without vision support.",
+            schema={
+                "type": "object",
+                "properties": {
+                    "file_path": {"type": "string", "description": "Path to the image file"},
+                    "max_dimension": {"type": "number", "description": "Optional longest-edge cap (default 1568 px; PNG only)"},
+                    "max_bytes": {"type": "number", "description": "Optional byte cap (default 2000000)"},
+                },
+                "required": ["file_path"],
+            },
+            handler=tool_view_image,
             read_only=True,
         ),
     ]

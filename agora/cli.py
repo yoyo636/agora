@@ -362,6 +362,8 @@ def cmd_code(args: argparse.Namespace) -> int:
     user_temp = getattr(args, "temperature", None)
     effective_temp = user_temp if user_temp is not None else (profile.temperature if profile else 0.2)
     effective_iters = args.max_iterations if args.max_iterations is not None else (profile.max_iterations if profile else 60)
+    vision_arg = getattr(args, "vision", "auto") or "auto"
+    vision_cfg = {"auto": None, "on": True, "off": False}[vision_arg]
     config = KernelConfig(
         working_dir=cwd,
         model=model,
@@ -378,6 +380,7 @@ def cmd_code(args: argparse.Namespace) -> int:
         temperature=effective_temp,
         temperature_explicit=(user_temp is not None),
         probe_score=probe_score,
+        vision=vision_cfg,
     )
     kernel = Kernel(agent=agent, config=config, client=client, session_file=session_path, extra_tools=domain_tools(domain))
     if session_path is not None:
@@ -562,6 +565,7 @@ def cmd_model_tier(args: argparse.Namespace) -> int:
         "deferred_tool_count": len(deferred),
         "deferred_tools": deferred,
         "approx_tool_schema_tokens": kernel._tool_schema_tokens(),
+        "vision": kernel.vision_enabled,
     }
     if kernel.profile is not None:
         info.update(kernel.profile.as_dict())
@@ -573,8 +577,8 @@ def cmd_model_tier(args: argparse.Namespace) -> int:
     print("model: %s -> tier=%s (source=%s)" % (model, info["tier"], info.get("source", "-")))
     if info.get("reasons"):
         print("reasons: " + "; ".join(info["reasons"]))
-    print("settings: temperature=%s max_iterations=%s max_nudges=%s plateau_grace=%s max_tool_result=%s chars" % (
-        info.get("temperature"), info.get("max_iterations"), info.get("max_nudges"), info.get("plateau_grace"), info.get("max_tool_result_chars")
+    print("settings: temperature=%s max_iterations=%s max_nudges=%s plateau_grace=%s max_tool_result=%s chars vision=%s" % (
+        info.get("temperature"), info.get("max_iterations"), info.get("max_nudges"), info.get("plateau_grace"), info.get("max_tool_result_chars"), info.get("vision")
     ))
     print("active tools (%d, ~%d schema tokens): %s" % (info["active_tool_count"], info["approx_tool_schema_tokens"], ", ".join(active)))
     print("deferred tools (%d, reachable via ToolLoad or direct call): %s" % (len(deferred), ", ".join(deferred) if deferred else "(none)"))
@@ -726,6 +730,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--max-iterations", type=int, default=None, help="hard iteration cap (default comes from model tier profile)")
     p.add_argument("--model-tier", default="auto", choices=["auto", "strong", "medium", "weak", "off"], help="model optimization profile: auto-detect (default) or force strong/medium/weak, or off for legacy behaviour")
     p.add_argument("--probe-model", action="store_true", help="run a cached 2-question live micro-probe to refine auto model tier detection")
+    p.add_argument("--vision", default="auto", choices=["auto", "on", "off"], help="image attachment via ViewImage: auto follows the model tier profile (strong/medium on, weak off), on/off forces it")
     p.add_argument("--temperature", type=float, default=None, help="sampling temperature override (default comes from model tier profile, or 0.2 when off)")
     p.add_argument("--no-parallel", action="store_true")
     p.add_argument("--resume", default="", help="resume an existing session id or path to its sessions/<id>.jsonl file")

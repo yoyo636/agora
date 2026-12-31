@@ -850,16 +850,16 @@
 
       <div class="bench-block">
         <h3>按模型算力分三档：工具多，但不臃肿</h3>
-        <p>工具目录扩充了 <code>MultiEdit</code>、<code>TestRun</code>、<code>SyntaxCheck</code>、<code>HttpBatch</code>、<code>GitDiff</code>、<code>WebFetch</code>、<code>JsonQuery</code>、<code>FindSymbol</code>、<code>ImageStats</code> 共 9 个工具，但默认只激活当前模型档位需要的子集；其余通过 <code>ToolLoad</code> 按需挂载，直接调用未激活工具时也会自动加载执行。<code>agora code</code> 默认开启 <code>--model-tier auto</code> 自动识别模型强弱档。</p>
+        <p>工具目录扩充了 <code>MultiEdit</code>、<code>TestRun</code>、<code>SyntaxCheck</code>、<code>HttpBatch</code>、<code>GitDiff</code>、<code>WebFetch</code>、<code>JsonQuery</code>、<code>FindSymbol</code>、<code>ImageStats</code>、<code>ViewImage</code>（多模态视觉附件，按档位/--vision 开关）共 10 个工具，但默认只激活当前模型档位需要的子集；其余通过 <code>ToolLoad</code> 按需挂载，直接调用未激活工具时也会自动加载执行。<code>agora code</code> 默认开启 <code>--model-tier auto</code> 自动识别模型强弱档。</p>
         <div class="tier-table-wrap">
           <table class="tier-table">
             <thead>
               <tr><th>档位</th><th>适用模型</th><th>温度 / 催办上限</th><th>后端域激活工具数（估算 schema token）</th><th>核心策略</th></tr>
             </thead>
             <tbody>
-              <tr><td><code>strong</code></td><td>Opus / Sonnet 5 / GPT-5 Pro / ≥64B 旗舰</td><td>0.2 / 2 次</td><td>23 个（约 3,441 token，仅 Forge/Talos 延迟）</td><td>少干预、宽工具面，一次干净验证后立即收手</td></tr>
-              <tr><td><code>medium</code></td><td>Flash / Haiku / SenseNova 6.9 快模型</td><td>0.15 / 4 次</td><td>17 个（约 2,703 token，8 个延迟）</td><td>停止契约 + 验证平台期早停，防过度验证空转</td></tr>
-              <tr><td><code>weak</code></td><td>≤14B 小参数本地模型</td><td>0.1 / 6 次</td><td>13 个（约 1,989 token，12 个延迟）</td><td>最小工具面 + 具体验证步骤提示 + 更短工具输出截断</td></tr>
+              <tr><td><code>strong</code></td><td>Opus / Sonnet 5 / GPT-5 Pro / ≥64B 旗舰</td><td>0.2 / 2 次</td><td>24 个（约 3,633 token，仅 Forge/Talos 延迟；视觉开）</td><td>少干预、宽工具面，一次干净验证后立即收手</td></tr>
+              <tr><td><code>medium</code></td><td>Flash / Haiku / SenseNova 6.9 快模型</td><td>0.15 / 4 次</td><td>18 个（约 2,895 token，8 个延迟；视觉开）</td><td>停止契约 + 验证平台期早停，防过度验证空转</td></tr>
+              <tr><td><code>weak</code></td><td>≤14B 小参数本地模型</td><td>0.1 / 6 次</td><td>13 个（约 1,993 token，13 个延迟；视觉关）</td><td>最小工具面 + 具体验证步骤提示 + 更短工具输出截断</td></tr>
             </tbody>
           </table>
         </div>

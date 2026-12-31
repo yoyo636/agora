@@ -87,10 +87,11 @@ uv tool install "git+https://github.com/yoyo636/agora"   # 或 pipx install "git
 `Bash`（在项目目录执行，破坏性命令需赤铜印）`TodoWrite` `Forge`（会话中铸新工具）`Talos`（呈请议事台）
 
 **扩充工具目录，但不把 schema 塞满**（`core/extratools.py`、`core/modeltuning.py`）
-在基础工具、运行时工具（`ProcessStart`、`HttpRequest`、`SqliteQuery` 等）与领域工具之上，新增 **9 个高价值紧凑工具**：
+在基础工具、运行时工具（`ProcessStart`、`HttpRequest`、`SqliteQuery` 等）与领域工具之上，新增 **10 个高价值紧凑工具**：
 `MultiEdit`（内存中先全部校验再一次性写盘的批量替换，失败不留半改状态）`TestRun`（自动识别并运行项目测试，回灌精简 `PASS`/`FAIL [exit N]` 摘要）
 `SyntaxCheck`（Python `ast.parse` / JS `node --check` 语法检查）`HttpBatch`（并发批量 HTTP 请求，返回状态码直方图）`GitDiff`（status/diff/staged/stat/log）
-`WebFetch`（抓取网页并剥离脚本标签转纯文本）`JsonQuery`（按点路径查询 JSON 字段）`FindSymbol`（函数/类等定义正则定位）`ImageStats`（纯标准库解析 PNG，返回尺寸、平均色、亮度标准差与目标色覆盖率/bbox）。
+`WebFetch`（抓取网页并剥离脚本标签转纯文本）`JsonQuery`（按点路径查询 JSON 字段）`FindSymbol`（函数/类等定义正则定位）`ImageStats`（纯标准库解析 PNG，返回尺寸、平均色、亮度标准差与目标色覆盖率/bbox）
+`ViewImage`（把 PNG/JPEG/WebP 渲染图附到下一条消息里，让多模态模型直接“看”；大 PNG 用纯标准库自动缩小，`weak` 档与 `--vision off` 默认禁用）。
 
 **目录里有 ≠ 默认全挂载**：内核按模型档位只激活子集，其余工具通过 `ToolLoad` 按需启用；如果模型没先调 `ToolLoad` 就直接调用某个延迟工具，内核也会**自动加载并在当轮执行**，不会报“工具不存在”。
 
@@ -154,14 +155,15 @@ python3 demo/code_benchmark.py --scripted   # 离线确定性版本
 
 | 档位 | 适用模型 | 温度 | 最大催办 | 平台期宽限 | 单条工具输出上限 | 后端域：激活 / 延迟工具数（schema 估算 token） |
 |---|---|---|---|---|---|---|
-| `strong` | 旗舰编码模型，少干预、宽工具面 | 0.2 | 2 | 3 | 12,000 字符 | 23 / 2（仅 Forge、Talos 延迟；约 3,441 token） |
-| `medium` | Flash / Haiku / SenseNova 6.9 类快模型；收敛契约 + 验证平台期早停 | 0.15 | 4 | 2 | 8,000 字符 | 17 / 8（约 2,703 token） |
-| `weak` | 1B–14B 小模型；最小工具面 + 具体验证步骤指引 | 0.1 | 6 | 2 | 5,000 字符 | 13 / 12（约 1,989 token） |
+| `strong` | 旗舰编码模型，少干预、宽工具面 | 0.2 | 2 | 3 | 12,000 字符 | 24 / 2（仅 Forge、Talos 延迟；约 3,633 token；启用视觉） |
+| `medium` | Flash / Haiku / SenseNova 6.9 类快模型；收敛契约 + 验证平台期早停 | 0.15 | 4 | 2 | 8,000 字符 | 18 / 8（约 2,895 token；启用视觉） |
+| `weak` | 1B–14B 小模型；最小工具面 + 具体验证步骤指引 | 0.1 | 6 | 2 | 5,000 字符 | 13 / 13（约 1,993 token；视觉关闭） |
 
 三档系统提示词都拼接了**停止契约（stop contract）**：要求模型忽略与当前任务无关的 playbook 条目（比如任务没要求分页/幂等时不要硬加），并在一次干净端到端验证通过后立即总结停止，不自行发明新压测或反复美化。
 
 - `--model-tier auto|strong|medium|weak|off`：CLI 默认 `auto`；传 `--model-tier off` 恢复未引入分档画像前的内核旧行为（不延迟挂载工具、温度 0.2、无平台期早停）。你显式传入的 `--temperature` 与 `--max-iterations` 始终优先于画像默认值。
 - `--probe-model`：可选的实测微探针（两道无需工具的小题：严格 JSON 格式 + 修复 `first([])` 空列表异常，探测时临时关闭 thinking budget）。得分 <50 降一档；结果缓存 24 小时于 `<home>/model_tiers.json`。
+- `--vision auto|on|off`：`ViewImage` 的图片附件开关。`auto` 随档位画像（`strong`/`medium` 开、`weak` 关），`on`/`off` 强制开关。图片按 `--protocol` 分别编码为 Anthropic `image` 块或 OpenAI `image_url` data URL；关闭视觉时 `ViewImage` 返回错误，零成本的 `ImageStats` 仍是默认选择。
 
 ```bash
 agora model-tier sensenova-6.9-flash --domain backend --json

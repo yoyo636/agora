@@ -60,6 +60,38 @@ class ChatError(RuntimeError):
         self.retry_after = retry_after
 
 
+def _to_openai_wire(messages: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Convert neutral ``{"type": "image", "data": ...}`` blocks to OpenAI content parts."""
+    out: List[Dict[str, Any]] = []
+    for m in messages:
+        content = m.get("content")
+        if not isinstance(content, list):
+            out.append(m)
+            continue
+        parts: List[Dict[str, Any]] = []
+        for block in content:
+            if isinstance(block, dict) and block.get("type") == "image":
+                parts.append(
+                    {
+                        "type": "image_url",
+                        "image_url": {
+                            "url": "data:%s;base64,%s"
+                            % (block.get("media_type", "image/png"), block.get("data", ""))
+                        },
+                    }
+                )
+            elif isinstance(block, dict) and block.get("type") == "text":
+                parts.append({"type": "text", "text": str(block.get("text", ""))})
+            elif isinstance(block, dict):
+                parts.append(block)
+            else:
+                parts.append({"type": "text", "text": str(block)})
+        converted = dict(m)
+        converted["content"] = parts
+        out.append(converted)
+    return out
+
+
 def _is_rate_limit(err: Optional[Exception]) -> bool:
     if not isinstance(err, ChatError):
         return False
@@ -135,7 +167,7 @@ class OpenAIChatClient(ChatClient):
                     return self._native_complete(list(messages), tools, system, max_tokens, temperature, stream)
                 payload: Dict[str, Any] = {
                     "model": self.model,
-                    "messages": ([{"role": "system", "content": system}] if system else []) + list(messages),
+                    "messages": ([{"role": "system", "content": system}] if system else []) + _to_openai_wire(list(messages)),
                     "max_tokens": max_tokens,
                     "temperature": temperature,
                 }
@@ -223,6 +255,20 @@ class OpenAIChatClient(ChatClient):
             native_msgs.append({"role": "system", "content": system})
         for msg in messages:
             m = dict(msg)
+            content = m.get("content")
+            if isinstance(content, list):
+                texts: List[str] = []
+                images: List[str] = []
+                for block in content:
+                    if isinstance(block, dict) and block.get("type") == "image":
+                        images.append(str(block.get("data", "")))
+                    elif isinstance(block, dict) and block.get("type") == "text":
+                        texts.append(str(block.get("text", "")))
+                    else:
+                        texts.append(str(block))
+                m["content"] = "\n".join(texts)
+                if images:
+                    m["images"] = images
             if m.get("role") == "assistant" and m.get("tool_calls"):
                 tcs = []
                 for tc in m["tool_calls"]:
@@ -597,6 +643,17 @@ class AnthropicChatClient(ChatClient):
                 for c in content:
                     if isinstance(c, dict) and c.get("type") == "text":
                         blocks.append({"type": "text", "text": c.get("text", "")})
+                    elif isinstance(c, dict) and c.get("type") == "image":
+                        blocks.append(
+                            {
+                                "type": "image",
+                                "source": {
+                                    "type": "base64",
+                                    "media_type": c.get("media_type", "image/png"),
+                                    "data": c.get("data", ""),
+                                },
+                            }
+                        )
                     else:
                         blocks.append({"type": "text", "text": str(c)})
             else:

@@ -128,6 +128,7 @@ _PROFILE_SPECS: Dict[str, Dict[str, Any]] = {
         "compact_ratio": 0.78,
         "max_tool_result_chars": 12000,
         "plateau_grace": 3,
+        "vision": True,
         "overlay": _STRONG_OVERLAY,
     },
     "medium": {
@@ -138,6 +139,7 @@ _PROFILE_SPECS: Dict[str, Dict[str, Any]] = {
         "compact_ratio": 0.65,
         "max_tool_result_chars": 8000,
         "plateau_grace": 2,
+        "vision": True,
         "overlay": _MEDIUM_OVERLAY,
     },
     "weak": {
@@ -148,6 +150,7 @@ _PROFILE_SPECS: Dict[str, Dict[str, Any]] = {
         "compact_ratio": 0.55,
         "max_tool_result_chars": 5000,
         "plateau_grace": 2,
+        "vision": False,
         "overlay": _WEAK_OVERLAY,
     },
 }
@@ -195,6 +198,11 @@ class ModelProfile:
         return int(self.spec["plateau_grace"])
 
     @property
+    def vision(self) -> bool:
+        """Whether this tier's typical models accept image input by default."""
+        return bool(self.spec.get("vision", False))
+
+    @property
     def system_overlay(self) -> str:
         return str(self.spec["overlay"])
 
@@ -221,6 +229,8 @@ class ModelProfile:
                     # domain-specific tool groups are always active together in their own domain
                     if n not in names and self.domain in ("blender", "game"):
                         names.append(n)
+            if self.vision and "ViewImage" in avail and "ViewImage" not in names:
+                names.append("ViewImage")
         return names
 
     def as_dict(self) -> Dict[str, Any]:
@@ -238,6 +248,7 @@ class ModelProfile:
             "compact_ratio": self.compact_ratio,
             "max_tool_result_chars": self.max_tool_result_chars,
             "plateau_grace": self.plateau_grace,
+            "vision": self.vision,
         }
 
 

@@ -84,10 +84,11 @@ The Claude Code–shaped half: the model decides, the kernel executes, feeds res
 `Bash` (runs in the project directory; destructive commands need a Talos seal) `TodoWrite` `Forge` (forge a new tool mid-session) `Talos` (petition the assembly)
 
 **Extended catalog (more tools, without schema bloat)** (`core/extratools.py`, `core/modeltuning.py`)
-On top of the base tools, runtime tools (`ProcessStart`, `HttpRequest`, `SqliteQuery`, ...) and domain tools, the catalog adds **9 compact tools**:
+On top of the base tools, runtime tools (`ProcessStart`, `HttpRequest`, `SqliteQuery`, ...) and domain tools, the catalog adds **10 compact tools**:
 `MultiEdit` (atomic multi-replacement, all-or-nothing write) `TestRun` (project test command + concise `PASS`/`FAIL [exit N]` summary)
 `SyntaxCheck` (`ast.parse` / `node --check`) `HttpBatch` (concurrent requests with status histogram) `GitDiff` (status/diff/staged/stat/log)
-`WebFetch` (HTML stripped to plain text) `JsonQuery` (dot-path lookup into JSON files) `FindSymbol` (regex symbol-definition search) `ImageStats` (pure-stdlib PNG stats, channel coverage and bbox).
+`WebFetch` (HTML stripped to plain text) `JsonQuery` (dot-path lookup into JSON files) `FindSymbol` (regex symbol-definition search) `ImageStats` (pure-stdlib PNG stats, channel coverage and bbox)
+`ViewImage` (attach a PNG/JPEG/WebP render to the next model message so vision-capable models can look at it directly; auto-downscales large PNGs in pure stdlib, disabled on `weak` and with `--vision off`).
 
 They are **not all mounted at once**. Model-tier profiles mount a tier-specific subset and expose the rest via `ToolLoad`; if the model calls a deferred tool directly, the kernel auto-loads it and executes it in the same turn (never a "tool not found" error).
 
@@ -153,14 +154,15 @@ python3 demo/code_benchmark.py --scripted   # offline deterministic version
 
 | Profile | When it fits | Temp | Max nudges | Plateau grace | Tool result cap | Backend domain: active / deferred tools (approx. schema tokens) |
 |---|---|---|---|---|---|---|
-| `strong` | Frontier coding models that rarely need hand-holding | 0.2 | 2 | 3 | 12,000 chars | 23 / 2 (only Forge, Talos deferred; ~3,441 tokens) |
-| `medium` | Flash/Haiku/SenseNova 6.9 class; tight convergence contract + verification plateau stop | 0.15 | 4 | 2 | 8,000 chars | 17 / 8 (~2,703 tokens) |
-| `weak` | 1B–14B small models; smallest tool surface + concrete step-by-step verification hint | 0.1 | 6 | 2 | 5,000 chars | 13 / 12 (~1,989 tokens) |
+| `strong` | Frontier coding models that rarely need hand-holding | 0.2 | 2 | 3 | 12,000 chars | 24 / 2 (only Forge, Talos deferred; ~3,633 tokens; vision on) |
+| `medium` | Flash/Haiku/SenseNova 6.9 class; tight convergence contract + verification plateau stop | 0.15 | 4 | 2 | 8,000 chars | 18 / 8 (~2,895 tokens; vision on) |
+| `weak` | 1B–14B small models; smallest tool surface + concrete step-by-step verification hint | 0.1 | 6 | 2 | 5,000 chars | 13 / 13 (~1,993 tokens; vision off) |
 
 All three profiles carry a **stop contract** in the system prompt: ignore unrelated domain playbook entries (e.g. pagination/idempotency rules when the task didn't ask for them), and once a clean end-to-end verification passes, summarize and stop rather than inventing new load tests or cosmetic re-renders.
 
 - `--model-tier auto|strong|medium|weak|off` — `auto` is default in the CLI; `--model-tier off` restores legacy kernel defaults (`model_tier=""` in `KernelConfig`, temperature 0.2, no deferred tool split). `--temperature` and `--max-iterations` explicitly passed by you always win over the profile.
 - `--probe-model` — optional live micro-probe (two tiny no-tool prompts: strict JSON output + fixing `first([])`; thinking budget temporarily disabled). Score `< 50` downgrades one tier; result cached for 24h in `<home>/model_tiers.json`. `agora model-tier <model> --json` shows the active/deferred tool lists and approximate tool schema token count without making any API call.
+- `--vision auto|on|off` — image attachment for `ViewImage`. `auto` follows the profile (on for `strong`/`medium`, off for `weak`); `on`/`off` forces it. Images are sent as Anthropic `image` blocks or OpenAI `image_url` data URLs depending on `--protocol`; when vision is off, `ViewImage` returns an error and `ImageStats` stays the zero-cost default.
 
 Usage examples:
 ```bash

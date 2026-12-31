@@ -143,18 +143,52 @@ def _step_failed(step: StepRecord) -> bool:
     return False
 
 
+def _message_text_and_images(msg: Dict[str, Any]) -> Tuple[str, int]:
+    """Return the text parts of a message and how many image blocks it carries."""
+    content = msg.get("content")
+    if isinstance(content, list):
+        parts: List[str] = []
+        images = 0
+        for block in content:
+            if isinstance(block, dict) and block.get("type") == "image":
+                images += 1
+            elif isinstance(block, dict) and block.get("type") == "text":
+                parts.append(str(block.get("text") or ""))
+            else:
+                parts.append(str(block))
+        return "".join(parts), images
+    return str(content or ""), 0
+
+
+def _messages_chars(messages: List[Dict[str, Any]]) -> int:
+    """Approximate message size in chars, charging images a flat budget instead of their base64 length."""
+    total = 0
+    for msg in messages:
+        if isinstance(msg.get("content"), list):
+            text, images = _message_text_and_images(msg)
+            total += len(text) + images * 1200 + 32
+            for tc in msg.get("tool_calls") or []:
+                total += len(json.dumps(tc, ensure_ascii=False))
+        else:
+            total += len(json.dumps(msg, ensure_ascii=False))
+    return total
+
+
 def _estimate_tokens(messages: List[Dict[str, Any]], system: str = "") -> int:
     """Conservative local token estimate (CJK ~1 token, Latin ~0.3 token/char)."""
     text_parts = [system]
+    images = 0
     for msg in messages:
-        text_parts.append(str(msg.get("content") or ""))
+        text, n_images = _message_text_and_images(msg)
+        text_parts.append(text)
+        images += n_images
         for tc in msg.get("tool_calls") or []:
             fn = tc.get("function") or {}
             text_parts.append(str(fn.get("arguments") or ""))
     text = "".join(text_parts)
     cjk = sum(1 for ch in text if ord(ch) > 0x2E80)
     other = len(text) - cjk
-    return cjk + int(other * 0.32) + 14 * len(messages)
+    return cjk + int(other * 0.32) + 14 * len(messages) + images * 1600
 
 
 @dataclass
@@ -228,6 +262,7 @@ class KernelConfig:
     domain: str = ""
     temperature_explicit: bool = False
     probe_score: Optional[float] = None
+    vision: Optional[bool] = None  # None = follow the profile default, True/False = force
 
 
 class Kernel:
@@ -260,6 +295,10 @@ class Kernel:
             )
             if not self.config.temperature_explicit:
                 self.config.temperature = self.profile.temperature
+        if self.config.vision is None:
+            self.vision_enabled = bool(self.profile.vision) if self.profile is not None else False
+        else:
+            self.vision_enabled = bool(self.config.vision)
         catalog = list(tools) if tools is not None else build_tools() + runtime_tools() + builtin_extra_tools()
         for extra in extra_tools or []:
             if extra.name not in {t.name for t in catalog}:
@@ -272,6 +311,8 @@ class Kernel:
         self._max_tool_result = MAX_TOOL_RESULT
         if self.profile is not None and tools is None:
             active_names = set(self.profile.active_tool_names(self._catalog_names))
+            if not self.vision_enabled:
+                active_names.discard("ViewImage")
             self.tools = [t for t in catalog if t.name in active_names]
             self._deferred = {t.name: t for t in catalog if t.name not in active_names}
             self._tool_load_tool = self._make_tool_load_tool()
@@ -290,6 +331,7 @@ class Kernel:
         if self.session_file:
             ensure_dir(Path(self.session_file).parent)
         self.ctx = ToolContext(working_dir=self.config.working_dir, agent=agent)
+        self.ctx.state["vision_enabled"] = self.vision_enabled
         self.messages: List[Dict[str, Any]] = []
         self.steps: List[StepRecord] = []
         self.usage: Dict[str, Any] = {}
@@ -306,6 +348,12 @@ class Kernel:
         if self.profile is not None:
             base_system = base_system + self.profile.system_overlay
         self.system = self._orient(base_system)
+        if self.vision_enabled:
+            self.system += (
+                "\n\nVision: you can look at images directly. Call ViewImage with a PNG/JPEG path to attach the image "
+                "to your next message and inspect it. Keep ImageStats for cheap pixel statistics (colour coverage, "
+                "bounding boxes) when you do not need to see the picture."
+            )
         if self.agent is not None and hasattr(self.agent, "procedure_lessons"):
             lessons = self.agent.procedure_lessons()
             if lessons and lessons not in self.system:
@@ -666,6 +714,20 @@ class Kernel:
                             "content": contents[call.id],
                         }
                     )
+                pending_images = self.ctx.state.pop("pending_images", None)
+                if pending_images and self.vision_enabled:
+                    blocks: List[Dict[str, Any]] = [
+                        {"type": "text", "text": "Attached image(s) from ViewImage — inspect them directly:"}
+                    ]
+                    for img in pending_images[:4]:
+                        blocks.append(
+                            {
+                                "type": "image",
+                                "media_type": img.get("media_type", "image/png"),
+                                "data": img.get("data", ""),
+                            }
+                        )
+                    self._add_message({"role": "user", "content": blocks})
                 if self._needs_compaction():
                     self._compact(result)
                 if self.profile is not None and self.profile.plateau_grace > 0 and self._task_wants_change:
@@ -1061,7 +1123,7 @@ class Kernel:
 
     # ------------------------------------------------------------------
     def _needs_compaction(self) -> bool:
-        size = len(json.dumps(self.messages, ensure_ascii=False))
+        size = _messages_chars(self.messages)
         if self.config.compact_at and size > self.config.compact_at:
             return True
         if self.config.max_context_chars and size > self.config.max_context_chars:
@@ -1097,7 +1159,7 @@ class Kernel:
         """Condense older turns without breaking the tool-calling protocol."""
         if len(self.messages) < 2:
             return
-        before_size = len(json.dumps(self.messages, ensure_ascii=False))
+        before_size = _messages_chars(self.messages)
         head: List[Dict[str, Any]] = []
         body_start = 0
         first = self.messages[0]
@@ -1120,6 +1182,9 @@ class Kernel:
             transcript = []
             for msg in bulk:
                 content = msg.get("content")
+                if isinstance(content, list):
+                    text, n_images = _message_text_and_images(msg)
+                    content = text + (" [%d image(s) omitted]" % n_images if n_images else "")
                 if not content:
                     calls = msg.get("tool_calls") or []
                     content = "called: " + ", ".join(c.get("function", {}).get("name", "?") for c in calls)
@@ -1130,7 +1195,7 @@ class Kernel:
                 {"role": "user", "content": "[compacted earlier turns]\n" + summary + ("\n\n" + facts if facts else "")},
             ] + tail
             self._repair_messages_in_place(candidate)
-            if len(json.dumps(candidate, ensure_ascii=False)) < int(before_size * 0.95):
+            if _messages_chars(candidate) < int(before_size * 0.95):
                 compacted = candidate
 
         if compacted is None:
