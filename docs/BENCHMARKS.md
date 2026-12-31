@@ -130,6 +130,54 @@ Re-ran `b03_material_render` with Agora after those three fixes (same model, bud
   - Elimination of the worst backend iteration-cap loops (`k02` 60→12 iterations, `k01` 46→19), and all 6 after-arm tasks finishing cleanly (`ok_flag=True`, 6/6 clean finish vs 5/6 baseline).
   - Remaining gaps: Claude Code still wins `k01` on speed and tool economy (111.4s / 5 tools vs Agora 321.2s / 33 tools), and on the pre-hotfix paired run Claude Code's oracle pass rate was 6/6 vs Agora's 5/6 (with post-hotfix `b03` passing in a separate non-paired probe). Domain verification exiting 0 cannot guarantee every numeric constraint is right; multi-seed runs (`n>=3`) with Wilson confidence intervals are tracked in [issue #6](https://github.com/yoyo636/agora/issues/6).
 
-## 5. How to reproduce
+## 5. Three-way same-model comparison: Agora vs Claude Code vs Kimi Code (n=1, 2026-12-31)
+
+Same model (`sensenova-6.9-flash`, `https://token.sensenova.cn`), same `budget_tokens=8000`, context window
+`200,000`, max output `16,384`, same 6 arena tasks, same hidden oracles, fresh workspaces and agent state per run,
+prices `1 / 0.1 / 4` CNY per 1M tokens (`input / cache_read / output`). Raw sanitized results:
+[`benchmarks/results/2026-12-31-threeway/`](../benchmarks/results/2026-12-31-threeway/).
+
+- **Agora**: native Anthropic Messages protocol client (`--protocol anthropic --think-budget 8000 --model-tier auto`).
+- **Claude Code** `2.1.178`: through `anthropic_compat_shim.py` (thinking `adaptive` → `enabled` + `8000`), default temperature.
+- **Kimi Code CLI** `2.10.0`: prompt mode `-p --model sensenova/sensenova-6.9-flash --output-format stream-json` against the
+  provider's OpenAI-compatible endpoint, isolated `KIMI_CODE_HOME` + `HOME` (no user skills, no `~/.agents/AGENTS.md`),
+  its own system prompt/tools/thinking default; token usage summed from `usage.record` events in its session `wire.jsonl`.
+- All three arms ran concurrently per task (same wall-clock conditions); seed 1 only (n=1 per task).
+
+| Arm | Oracle pass (95% Wilson CI) | Clean finish | Mean wall (s) | Tool calls | Input / Cache-read / Output tokens | Est. cost (CNY) | Cost per passing task (CNY) |
+|---|---:|---:|---:|---:|---|---:|---:|
+| Agora | 6/6 (100.0%, 61.0%–100.0%) | 6/6 | 116.0 | 52 | 185,530 / 119,296 / 27,381 | 0.3070 | 0.0512 |
+| Claude Code | 5/6 (83.3%, 43.6%–97.0%) | 5/6 | 214.3 | 68 | 1,338,868 / 0 / 40,360 | 1.5003 | 0.3001 |
+| Kimi Code | 5/6 (83.3%, 43.6%–97.0%) | 6/6 | 140.2 | 56 | 513,444 / 705,536 / 54,144 | 0.8006 | 0.1601 |
+
+Per-task outcomes:
+
+| Task | Agora | Claude Code | Kimi Code |
+|---|---|---|---|
+| k01_idempotent_charges | PASS 205.8s / 13 tools | PASS 65.2s / 5 | PASS 57.5s / 4 |
+| k02_atomic_transfers | PASS 109.0s / 6 | **FAIL** 114.9s / 7 | PASS 57.5s / 5 |
+| b02_manifold_cup | PASS 65.6s / 10 | PASS 600.0s (timeout) / 17 | **FAIL** 267.9s / 9 |
+| b03_material_render | PASS 210.0s / 6 | PASS 346.3s / 24 | PASS 236.3s / 14 |
+| g01_player_controller | PASS 61.2s / 9 | PASS 92.7s / 9 | PASS 106.2s / 11 |
+| g02_asset_pipeline | PASS 44.6s / 8 | PASS 66.6s / 6 | PASS 115.6s / 13 |
+
+Paired outcomes: Agora vs Claude Code — both pass 5, only Agora 1 (`k02`), only Claude Code 0; Agora vs Kimi Code —
+both pass 5, only Agora 1 (`b02`), only Kimi Code 0; Claude Code vs Kimi Code — both pass 4, only Claude Code 1 (`k02`),
+only Kimi Code 1 (`b02`).
+
+What this does and does not say:
+
+- On this single-seed run Agora passed all 6 oracle checks with the lowest total estimated cost (¥0.307 vs ¥0.801
+  Kimi Code vs ¥1.500 Claude Code) and the fewest tool calls. Claude Code failed the `k02` oracle while timing out on `b02`
+  (its artifacts still passed the `b02` oracle); Kimi Code was cleanly finished on all 6 (5/6 oracle; `b02` failed the oracle)
+  and was the fastest arm on both backend transfer tasks.
+- **n=1 per task with wide Wilson intervals** (e.g. 6/6 → 61%–100%): these are directional numbers, not statistical proof.
+  Known asymmetries: temperature (Agora profile `0.15` vs Claude Code/Kimi Code defaults), system prompt/tool schemas,
+  Kimi Code's own thinking default and token accounting (`inputOther` + `inputCacheCreation` mapped to `input_tokens`,
+  `inputCacheRead` to `cache_read_input_tokens`), and the compat shim in front of Claude Code.
+- The `kimi` arm is reproducible with `benchmarks/ab_compare.py --arms agora,claude,kimi --kimi-model sensenova/sensenova-6.9-flash`
+  (requires the Kimi Code CLI plus a Kimi Code config with that model/provider configured).
+
+## 6. How to reproduce
 
 See [`benchmarks/README.md`](../benchmarks/README.md) for exact commands (`benchmarks/anthropic_compat_shim.py`, `benchmarks/ab_compare.py`) and use `python3 benchmarks/summarize_results.py <results_dir> --prices 1,0.1,4` to regenerate Markdown tables from any result directory. To submit a run on your own machine or model, use the [Benchmark report issue template](https://github.com/yoyo636/agora/issues/new?template=benchmark.yml) — runs where Agora loses are just as valuable.

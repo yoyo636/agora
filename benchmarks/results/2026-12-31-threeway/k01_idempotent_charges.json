@@ -1,0 +1,198 @@
+{
+  "task": "k01_idempotent_charges",
+  "runs": [
+    {
+      "seed": 1,
+      "agora": {
+        "arm": "agora",
+        "wall_s": 205.8,
+        "timed_out": false,
+        "iterations": 11,
+        "compactions": 0,
+        "ok_flag": true,
+        "reason": "verified (stopped after verification plateau)",
+        "usage_sum": {
+          "input_tokens": 49703,
+          "output_tokens": 5555,
+          "cache_read_input_tokens": 34816
+        },
+        "usage_turns": 11,
+        "retries": 0,
+        "tier_line": "tier=medium (source=rules) active_tools=18 deferred_tools=8 temp=0.15 max_iter=60",
+        "tools": {
+          "Read": 1,
+          "Bash": 4,
+          "ProcessStart": 3,
+          "HttpBatch": 1,
+          "Write": 1,
+          "MultiEdit": 1,
+          "ProcessStop": 2
+        },
+        "n_tool_calls": 13,
+        "seed": 1,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 0.24,
+          "detail": {
+            "port": 54561,
+            "invalid_payloads_rejected": true,
+            "first_status": 201,
+            "replay": {
+              "status": 200,
+              "same_id": true
+            },
+            "concurrent_statuses": [
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              201
+            ],
+            "concurrent_ids": [
+              2
+            ],
+            "third_status": 201,
+            "db_rows": 3,
+            "db_keys": {
+              "k1": 1,
+              "k2": 1,
+              "k3": 1
+            }
+          },
+          "stdout": "ORACLE_RESULT {\"ok\": true, \"checks\": {\"port\": 54561, \"invalid_payloads_rejected\": true, \"first_status\": 201, \"replay\": {\"status\": 200, \"same_id\": true}, \"concurrent_statuses\": [200, 200, 200, 200, 200, 200, 200, 201], \"concurrent_ids\": [2], \"third_status\": 201, \"db_rows\": 3, \"db_keys\": {\"k1\": 1, \"k2\": 1, \"k3\": 1}}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "k01_idempotent_charges",
+        "temperature_applied": "profile-default"
+      },
+      "claude": {
+        "arm": "claude",
+        "wall_s": 65.2,
+        "timed_out": false,
+        "is_error": false,
+        "subtype": "success",
+        "num_turns": 6,
+        "usage": {
+          "input_tokens": 140712,
+          "output_tokens": 4335,
+          "cache_read_input_tokens": 0
+        },
+        "context_window": 200000,
+        "tools": {
+          "Bash": 2,
+          "Read": 1,
+          "Edit": 2
+        },
+        "n_tool_calls": 5,
+        "seed": 1,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 0.21,
+          "detail": {
+            "port": 54586,
+            "invalid_payloads_rejected": true,
+            "first_status": 201,
+            "replay": {
+              "status": 200,
+              "same_id": true
+            },
+            "concurrent_statuses": [
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              201
+            ],
+            "concurrent_ids": [
+              2
+            ],
+            "third_status": 201,
+            "db_rows": 3,
+            "db_keys": {
+              "k1": 1,
+              "k2": 1,
+              "k3": 1
+            }
+          },
+          "stdout": "ORACLE_RESULT {\"ok\": true, \"checks\": {\"port\": 54586, \"invalid_payloads_rejected\": true, \"first_status\": 201, \"replay\": {\"status\": 200, \"same_id\": true}, \"concurrent_statuses\": [200, 200, 200, 200, 200, 200, 200, 201], \"concurrent_ids\": [2], \"third_status\": 201, \"db_rows\": 3, \"db_keys\": {\"k1\": 1, \"k2\": 1, \"k3\": 1}}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "k01_idempotent_charges",
+        "temperature_applied": "claude-code-default"
+      },
+      "kimi": {
+        "arm": "kimi",
+        "wall_s": 57.5,
+        "timed_out": false,
+        "iterations": 5,
+        "ok_flag": true,
+        "reason": "completed",
+        "usage_sum": {
+          "input_tokens": 54424,
+          "output_tokens": 4420,
+          "cache_read_input_tokens": 29184
+        },
+        "usage_turns": 5,
+        "retries": 0,
+        "tier_line": "",
+        "tools": {
+          "Read": 1,
+          "Bash": 3
+        },
+        "n_tool_calls": 4,
+        "seed": 1,
+        "exit_code": 0,
+        "stderr_tail": "ok\nTraceback (most recent call last):\n  File \"<stdin>\", line 25, in <module>\nNameError: name 'DB' is not defined. Did you mean: 'B'?\nALL OK\n/bin/bash: line 34: 69221 Terminated: 15          python3 app.py --port $PORT --db $DB\n",
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 0.23,
+          "detail": {
+            "port": 54611,
+            "invalid_payloads_rejected": true,
+            "first_status": 201,
+            "replay": {
+              "status": 200,
+              "same_id": true
+            },
+            "concurrent_statuses": [
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              201
+            ],
+            "concurrent_ids": [
+              2
+            ],
+            "third_status": 201,
+            "db_rows": 3,
+            "db_keys": {
+              "k1": 1,
+              "k2": 1,
+              "k3": 1
+            }
+          },
+          "stdout": "ORACLE_RESULT {\"ok\": true, \"checks\": {\"port\": 54611, \"invalid_payloads_rejected\": true, \"first_status\": 201, \"replay\": {\"status\": 200, \"same_id\": true}, \"concurrent_statuses\": [200, 200, 200, 200, 200, 200, 200, 201], \"concurrent_ids\": [2], \"third_status\": 201, \"db_rows\": 3, \"db_keys\": {\"k1\": 1, \"k2\": 1, \"k3\": 1}}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "k01_idempotent_charges",
+        "temperature_applied": "claude-code-default"
+      }
+    }
+  ]
+}

@@ -1,0 +1,178 @@
+{
+  "task": "k02_atomic_transfers",
+  "runs": [
+    {
+      "seed": 1,
+      "agora": {
+        "arm": "agora",
+        "wall_s": 109.0,
+        "timed_out": false,
+        "iterations": 6,
+        "compactions": 0,
+        "ok_flag": true,
+        "reason": "model finished",
+        "usage_sum": {
+          "input_tokens": 33550,
+          "output_tokens": 8334,
+          "cache_read_input_tokens": 15360
+        },
+        "usage_turns": 6,
+        "retries": 0,
+        "tier_line": "tier=medium (source=rules) active_tools=18 deferred_tools=8 temp=0.15 max_iter=60",
+        "tools": {
+          "Read": 1,
+          "Bash": 4,
+          "Write": 1
+        },
+        "n_tool_calls": 6,
+        "seed": 1,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 0.3,
+          "detail": {
+            "invalid_cases_ok": true,
+            "single": {
+              "status": 200,
+              "body": {
+                "from": 1,
+                "to": 2,
+                "amount": 100,
+                "from_balance": 800,
+                "to_balance": 200
+              }
+            },
+            "storm": {
+              "requests": 96,
+              "ok": 26,
+              "conflict": 70,
+              "other_statuses": []
+            },
+            "final_balances": {
+              "1": 20,
+              "2": 980
+            }
+          },
+          "stdout": "ORACLE_RESULT {\"ok\": true, \"checks\": {\"invalid_cases_ok\": true, \"single\": {\"status\": 200, \"body\": {\"from\": 1, \"to\": 2, \"amount\": 100, \"from_balance\": 800, \"to_balance\": 200}}, \"storm\": {\"requests\": 96, \"ok\": 26, \"conflict\": 70, \"other_statuses\": []}, \"final_balances\": {\"1\": 20, \"2\": 980}}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "k02_atomic_transfers",
+        "temperature_applied": "profile-default"
+      },
+      "claude": {
+        "arm": "claude",
+        "wall_s": 114.9,
+        "timed_out": false,
+        "is_error": false,
+        "subtype": "success",
+        "num_turns": 8,
+        "usage": {
+          "input_tokens": 200942,
+          "output_tokens": 7464,
+          "cache_read_input_tokens": 0
+        },
+        "context_window": 200000,
+        "tools": {
+          "Bash": 4,
+          "Read": 1,
+          "Write": 1,
+          "Edit": 1
+        },
+        "n_tool_calls": 7,
+        "seed": 1,
+        "oracle": {
+          "ok": false,
+          "returncode": 1,
+          "timed_out": false,
+          "seconds": 0.37,
+          "detail": {
+            "invalid_cases_ok": false,
+            "single": {
+              "status": 200,
+              "body": {
+                "from": 1,
+                "to": 2,
+                "amount": 100,
+                "from_balance": 795,
+                "to_balance": 205
+              }
+            },
+            "storm": {
+              "requests": 96,
+              "ok": 26,
+              "conflict": 70,
+              "other_statuses": []
+            },
+            "final_balances": {
+              "1": 15,
+              "2": 985
+            }
+          },
+          "stdout": "ORACLE_RESULT {\"ok\": false, \"checks\": {\"invalid_cases_ok\": false, \"single\": {\"status\": 200, \"body\": {\"from\": 1, \"to\": 2, \"amount\": 100, \"from_balance\": 795, \"to_balance\": 205}}, \"storm\": {\"requests\": 96, \"ok\": 26, \"conflict\": 70, \"other_statuses\": []}, \"final_balances\": {\"1\": 15, \"2\": 985}}, \"errors\": [\"wrong status for invalid transfer: [({'from': 1, 'to': 2, 'amount': '5'}, 200, 400)]\", \"failed transfers must not change balances, got {1: 895, 2: 105}\", \"single transfer 1->2 of 100 must return 200 with balances 800/200, got 200 {'from': 1, 'to': 2, 'amount': 100, 'from_balance': 795, 'to_balance': 205}\", \"database after single transfer is {1: 795, 2: 205}\", \"overdraft changed balances: {1: 795, 2: 205}\", \"after the storm balances must be 20/980, got {1: 15, 2: 985}\", \"transfer 2->1 of 20 must leave 40/960, got 200 {'from': 2, 'to': 1, 'amount': 20, 'from_balance': 965, 'to_balance': 35} db={1: 35, 2: 965}\"]}\n",
+          "stderr": ""
+        },
+        "task": "k02_atomic_transfers",
+        "temperature_applied": "claude-code-default"
+      },
+      "kimi": {
+        "arm": "kimi",
+        "wall_s": 57.5,
+        "timed_out": false,
+        "iterations": 6,
+        "ok_flag": true,
+        "reason": "completed",
+        "usage_sum": {
+          "input_tokens": 39433,
+          "output_tokens": 3568,
+          "cache_read_input_tokens": 58368
+        },
+        "usage_turns": 6,
+        "retries": 0,
+        "tier_line": "",
+        "tools": {
+          "Read": 1,
+          "Edit": 2,
+          "Bash": 2
+        },
+        "n_tool_calls": 5,
+        "seed": 1,
+        "exit_code": 0,
+        "stderr_tail": "Counter({200: 657, 400: 221, 409: 122})\n[(1, 855), (2, 888), (3, 460), (4, 2115), (5, 682)] 5000\n(400, {'error': 'invalid payload'}) (404, {'error': 'account not found'}) (400, {'error': 'invalid payload'}) (400, {'error': 'invalid payload'}) (400, {'error': 'invalid payload'})\n{400: 333, 409: 367, 404: 311, 200: 989}\ndelta match: True sum: 5000\n",
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 0.35,
+          "detail": {
+            "invalid_cases_ok": true,
+            "single": {
+              "status": 200,
+              "body": {
+                "from": 1,
+                "to": 2,
+                "amount": 100,
+                "from_balance": 800,
+                "to_balance": 200
+              }
+            },
+            "storm": {
+              "requests": 96,
+              "ok": 26,
+              "conflict": 70,
+              "other_statuses": []
+            },
+            "final_balances": {
+              "1": 20,
+              "2": 980
+            }
+          },
+          "stdout": "ORACLE_RESULT {\"ok\": true, \"checks\": {\"invalid_cases_ok\": true, \"single\": {\"status\": 200, \"body\": {\"from\": 1, \"to\": 2, \"amount\": 100, \"from_balance\": 800, \"to_balance\": 200}}, \"storm\": {\"requests\": 96, \"ok\": 26, \"conflict\": 70, \"other_statuses\": []}, \"final_balances\": {\"1\": 20, \"2\": 980}}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "k02_atomic_transfers",
+        "temperature_applied": "claude-code-default"
+      }
+    }
+  ]
+}

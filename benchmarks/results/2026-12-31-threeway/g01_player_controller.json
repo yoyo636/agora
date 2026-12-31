@@ -1,0 +1,134 @@
+{
+  "task": "g01_player_controller",
+  "runs": [
+    {
+      "seed": 1,
+      "agora": {
+        "arm": "agora",
+        "wall_s": 61.2,
+        "timed_out": false,
+        "iterations": 8,
+        "compactions": 0,
+        "ok_flag": true,
+        "reason": "verified (stopped after verification plateau)",
+        "usage_sum": {
+          "input_tokens": 31001,
+          "output_tokens": 4479,
+          "cache_read_input_tokens": 17408
+        },
+        "usage_turns": 8,
+        "retries": 0,
+        "tier_line": "tier=medium (source=rules) active_tools=14 deferred_tools=14 temp=0.15 max_iter=60",
+        "tools": {
+          "Bash": 3,
+          "Write": 4,
+          "Edit": 1,
+          "Read": 1
+        },
+        "n_tool_calls": 9,
+        "seed": 1,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 4.54,
+          "detail": {
+            "idle_velocity_x": 0.0,
+            "jump_velocity_y": 4.5,
+            "landed_again": true,
+            "moved_left": -1.66666685044765,
+            "moved_right": 1.66666686534882,
+            "on_floor": true,
+            "player_script": true
+          },
+          "stdout": "ORACLE_RESULT {\"ok\": true, \"checks\": {\"idle_velocity_x\": 0.0, \"jump_velocity_y\": 4.5, \"landed_again\": true, \"moved_left\": -1.66666685044765, \"moved_right\": 1.66666686534882, \"on_floor\": true, \"player_script\": true}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "g01_player_controller",
+        "temperature_applied": "profile-default"
+      },
+      "claude": {
+        "arm": "claude",
+        "wall_s": 92.7,
+        "timed_out": false,
+        "is_error": false,
+        "subtype": "success",
+        "num_turns": 10,
+        "usage": {
+          "input_tokens": 169671,
+          "output_tokens": 5850,
+          "cache_read_input_tokens": 0
+        },
+        "context_window": 200000,
+        "tools": {
+          "Bash": 5,
+          "Write": 4
+        },
+        "n_tool_calls": 9,
+        "seed": 1,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 4.51,
+          "detail": {
+            "idle_velocity_x": 0.0,
+            "jump_velocity_y": 4.5,
+            "landed_again": true,
+            "moved_left": -1.66666685044765,
+            "moved_right": 1.66666686534882,
+            "on_floor": true,
+            "player_script": true
+          },
+          "stdout": "ORACLE_RESULT {\"ok\": true, \"checks\": {\"idle_velocity_x\": 0.0, \"jump_velocity_y\": 4.5, \"landed_again\": true, \"moved_left\": -1.66666685044765, \"moved_right\": 1.66666686534882, \"on_floor\": true, \"player_script\": true}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "g01_player_controller",
+        "temperature_applied": "claude-code-default"
+      },
+      "kimi": {
+        "arm": "kimi",
+        "wall_s": 106.2,
+        "timed_out": false,
+        "iterations": 9,
+        "ok_flag": true,
+        "reason": "completed",
+        "usage_sum": {
+          "input_tokens": 79825,
+          "output_tokens": 7358,
+          "cache_read_input_tokens": 86528
+        },
+        "usage_turns": 9,
+        "retries": 0,
+        "tier_line": "",
+        "tools": {
+          "Bash": 6,
+          "Write": 5
+        },
+        "n_tool_calls": 11,
+        "seed": 1,
+        "exit_code": 0,
+        "stderr_tail": "drwxr-xr-x     5 wuyuanduo staff    160 2026-12-31 13:24 .\ndrwx------ 19320 wuyuanduo staff 618240 2026-12-31 13:25 ..\n-rw-r--r--     1 wuyuanduo staff    449 2026-12-31 13:24 main.tscn\n-rw-r--r--     1 wuyuanduo staff   2155 2026-12-31 13:24 project.godot\ndrwxr-xr-x     3 wuyuanduo staff     96 2026-12-31 13:24 scripts\nGodot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org\n\nexit=0\n",
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 4.51,
+          "detail": {
+            "idle_velocity_x": 0.0,
+            "jump_velocity_y": 4.5,
+            "landed_again": true,
+            "moved_left": -1.66666685044765,
+            "moved_right": 1.66666686534882,
+            "on_floor": true,
+            "player_script": true
+          },
+          "stdout": "ORACLE_RESULT {\"ok\": true, \"checks\": {\"idle_velocity_x\": 0.0, \"jump_velocity_y\": 4.5, \"landed_again\": true, \"moved_left\": -1.66666685044765, \"moved_right\": 1.66666686534882, \"on_floor\": true, \"player_script\": true}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "g01_player_controller",
+        "temperature_applied": "claude-code-default"
+      }
+    }
+  ]
+}

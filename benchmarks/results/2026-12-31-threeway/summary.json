@@ -1,0 +1,413 @@
+{
+  "schema": "agora-ab-summary-v1",
+  "runs": 6,
+  "tasks": [
+    "b02_manifold_cup",
+    "b03_material_render",
+    "g01_player_controller",
+    "g02_asset_pipeline",
+    "k01_idempotent_charges",
+    "k02_atomic_transfers"
+  ],
+  "prices_cny_per_1m_tokens": [
+    1.0,
+    0.1,
+    4.0
+  ],
+  "arms": {
+    "agora": {
+      "label": "Agora",
+      "runs": 6,
+      "tasks": 6,
+      "oracle_pass": 6,
+      "pass_rate": 1.0,
+      "wilson_95": [
+        0.6097,
+        1.0
+      ],
+      "clean_finish": 6,
+      "clean_rate": 1.0,
+      "mean_wall_s": 116.0,
+      "tool_calls": 52,
+      "input_tokens": 185530,
+      "cache_read_tokens": 119296,
+      "output_tokens": 27381,
+      "cost_cny": 0.307,
+      "cost_runs": 6,
+      "cost_per_passing_task_cny": 0.0512
+    },
+    "claude": {
+      "label": "Claude Code",
+      "runs": 6,
+      "tasks": 6,
+      "oracle_pass": 5,
+      "pass_rate": 0.8333333333333334,
+      "wilson_95": [
+        0.4365,
+        0.9699
+      ],
+      "clean_finish": 5,
+      "clean_rate": 0.8333333333333334,
+      "mean_wall_s": 214.3,
+      "tool_calls": 68,
+      "input_tokens": 1338868,
+      "cache_read_tokens": 0,
+      "output_tokens": 40360,
+      "cost_cny": 1.5003,
+      "cost_runs": 5,
+      "cost_per_passing_task_cny": 0.3001
+    },
+    "kimi": {
+      "label": "Kimi Code",
+      "runs": 6,
+      "tasks": 6,
+      "oracle_pass": 5,
+      "pass_rate": 0.8333333333333334,
+      "wilson_95": [
+        0.4365,
+        0.9699
+      ],
+      "clean_finish": 6,
+      "clean_rate": 1.0,
+      "mean_wall_s": 140.2,
+      "tool_calls": 56,
+      "input_tokens": 513444,
+      "cache_read_tokens": 705536,
+      "output_tokens": 54144,
+      "cost_cny": 0.8006,
+      "cost_runs": 6,
+      "cost_per_passing_task_cny": 0.1601
+    }
+  },
+  "paired": {
+    "agora_vs_claude": {
+      "both_pass": 5,
+      "only_agora": 1,
+      "only_claude": 0,
+      "neither": 0,
+      "n": 6
+    },
+    "agora_vs_kimi": {
+      "both_pass": 5,
+      "only_agora": 1,
+      "only_kimi": 0,
+      "neither": 0,
+      "n": 6
+    },
+    "claude_vs_kimi": {
+      "both_pass": 4,
+      "only_claude": 1,
+      "only_kimi": 1,
+      "neither": 0,
+      "n": 6
+    }
+  },
+  "records": [
+    {
+      "task": "b02_manifold_cup",
+      "seed": 1,
+      "arm": "agora",
+      "oracle": true,
+      "clean": true,
+      "iters": 9,
+      "tools": 10,
+      "wall": 65.6,
+      "tokens": [
+        31588,
+        24064,
+        3701
+      ],
+      "reason": "model finished",
+      "cost": 0.0488
+    },
+    {
+      "task": "b02_manifold_cup",
+      "seed": 1,
+      "arm": "claude",
+      "oracle": true,
+      "clean": false,
+      "iters": null,
+      "tools": 17,
+      "wall": 600.0,
+      "tokens": [
+        null,
+        null,
+        null
+      ],
+      "reason": "timed_out",
+      "cost": null
+    },
+    {
+      "task": "b02_manifold_cup",
+      "seed": 1,
+      "arm": "kimi",
+      "oracle": false,
+      "clean": true,
+      "iters": 10,
+      "tools": 9,
+      "wall": 267.9,
+      "tokens": [
+        106840,
+        170496,
+        17362
+      ],
+      "reason": "completed",
+      "cost": 0.1933
+    },
+    {
+      "task": "b03_material_render",
+      "seed": 1,
+      "arm": "agora",
+      "oracle": true,
+      "clean": true,
+      "iters": 5,
+      "tools": 6,
+      "wall": 210.0,
+      "tokens": [
+        14856,
+        12288,
+        2973
+      ],
+      "reason": "verified (stopped after verification plateau)",
+      "cost": 0.028
+    },
+    {
+      "task": "b03_material_render",
+      "seed": 1,
+      "arm": "claude",
+      "oracle": true,
+      "clean": true,
+      "iters": 25,
+      "tools": 24,
+      "wall": 346.3,
+      "tokens": [
+        667351,
+        0,
+        20748
+      ],
+      "reason": "success",
+      "cost": 0.7503
+    },
+    {
+      "task": "b03_material_render",
+      "seed": 1,
+      "arm": "kimi",
+      "oracle": true,
+      "clean": true,
+      "iters": 15,
+      "tools": 14,
+      "wall": 236.3,
+      "tokens": [
+        150003,
+        257536,
+        15458
+      ],
+      "reason": "completed",
+      "cost": 0.2376
+    },
+    {
+      "task": "g01_player_controller",
+      "seed": 1,
+      "arm": "agora",
+      "oracle": true,
+      "clean": true,
+      "iters": 8,
+      "tools": 9,
+      "wall": 61.2,
+      "tokens": [
+        31001,
+        17408,
+        4479
+      ],
+      "reason": "verified (stopped after verification plateau)",
+      "cost": 0.0507
+    },
+    {
+      "task": "g01_player_controller",
+      "seed": 1,
+      "arm": "claude",
+      "oracle": true,
+      "clean": true,
+      "iters": 10,
+      "tools": 9,
+      "wall": 92.7,
+      "tokens": [
+        169671,
+        0,
+        5850
+      ],
+      "reason": "success",
+      "cost": 0.1931
+    },
+    {
+      "task": "g01_player_controller",
+      "seed": 1,
+      "arm": "kimi",
+      "oracle": true,
+      "clean": true,
+      "iters": 9,
+      "tools": 11,
+      "wall": 106.2,
+      "tokens": [
+        79825,
+        86528,
+        7358
+      ],
+      "reason": "completed",
+      "cost": 0.1179
+    },
+    {
+      "task": "g02_asset_pipeline",
+      "seed": 1,
+      "arm": "agora",
+      "oracle": true,
+      "clean": true,
+      "iters": 7,
+      "tools": 8,
+      "wall": 44.6,
+      "tokens": [
+        24832,
+        15360,
+        2339
+      ],
+      "reason": "model finished",
+      "cost": 0.0357
+    },
+    {
+      "task": "g02_asset_pipeline",
+      "seed": 1,
+      "arm": "claude",
+      "oracle": true,
+      "clean": true,
+      "iters": 7,
+      "tools": 6,
+      "wall": 66.6,
+      "tokens": [
+        160192,
+        0,
+        1963
+      ],
+      "reason": "success",
+      "cost": 0.168
+    },
+    {
+      "task": "g02_asset_pipeline",
+      "seed": 1,
+      "arm": "kimi",
+      "oracle": true,
+      "clean": true,
+      "iters": 10,
+      "tools": 13,
+      "wall": 115.6,
+      "tokens": [
+        82919,
+        103424,
+        5978
+      ],
+      "reason": "completed",
+      "cost": 0.1172
+    },
+    {
+      "task": "k01_idempotent_charges",
+      "seed": 1,
+      "arm": "agora",
+      "oracle": true,
+      "clean": true,
+      "iters": 11,
+      "tools": 13,
+      "wall": 205.8,
+      "tokens": [
+        49703,
+        34816,
+        5555
+      ],
+      "reason": "verified (stopped after verification plateau)",
+      "cost": 0.0754
+    },
+    {
+      "task": "k01_idempotent_charges",
+      "seed": 1,
+      "arm": "claude",
+      "oracle": true,
+      "clean": true,
+      "iters": 6,
+      "tools": 5,
+      "wall": 65.2,
+      "tokens": [
+        140712,
+        0,
+        4335
+      ],
+      "reason": "success",
+      "cost": 0.1581
+    },
+    {
+      "task": "k01_idempotent_charges",
+      "seed": 1,
+      "arm": "kimi",
+      "oracle": true,
+      "clean": true,
+      "iters": 5,
+      "tools": 4,
+      "wall": 57.5,
+      "tokens": [
+        54424,
+        29184,
+        4420
+      ],
+      "reason": "completed",
+      "cost": 0.075
+    },
+    {
+      "task": "k02_atomic_transfers",
+      "seed": 1,
+      "arm": "agora",
+      "oracle": true,
+      "clean": true,
+      "iters": 6,
+      "tools": 6,
+      "wall": 109.0,
+      "tokens": [
+        33550,
+        15360,
+        8334
+      ],
+      "reason": "model finished",
+      "cost": 0.0684
+    },
+    {
+      "task": "k02_atomic_transfers",
+      "seed": 1,
+      "arm": "claude",
+      "oracle": false,
+      "clean": true,
+      "iters": 8,
+      "tools": 7,
+      "wall": 114.9,
+      "tokens": [
+        200942,
+        0,
+        7464
+      ],
+      "reason": "success",
+      "cost": 0.2308
+    },
+    {
+      "task": "k02_atomic_transfers",
+      "seed": 1,
+      "arm": "kimi",
+      "oracle": true,
+      "clean": true,
+      "iters": 6,
+      "tools": 5,
+      "wall": 57.5,
+      "tokens": [
+        39433,
+        58368,
+        3568
+      ],
+      "reason": "completed",
+      "cost": 0.0595
+    }
+  ]
+}
