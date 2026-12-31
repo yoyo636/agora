@@ -229,7 +229,7 @@ python3 demo/community_demo.py        # 两个 agent 共享一个能力市场
 python3 demo/compounding_experiment.py # 复利对照实验（有对照组）
 python3 demo/acceptance.py            # A1–A10 + 社区共享验收，生成 ACCEPTANCE.md
 
-# 单元测试（321 项）
+# 单元测试（346 项）
 python3 -m unittest discover -s tests -v
 
 # 命令行

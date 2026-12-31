@@ -1,0 +1,78 @@
+{
+  "lessons": [
+    {
+      "name": "repair_Bash",
+      "id": "repair_Bash",
+      "title": "Avoid known Bash failures",
+      "task_class": "",
+      "body": "Before calling Bash, check its inputs and context: in earlier sessions Bash failed repeatedly (for example <excerpt omitted: it may quote local paths and usernames>). Do not retry the same arguments on a guess."
+    },
+    {
+      "name": "repair_Edit",
+      "id": "repair_Edit",
+      "title": "Avoid known Edit failures",
+      "task_class": "",
+      "body": "Before calling Edit, check its inputs and context: in earlier sessions Edit failed repeatedly (for example <excerpt omitted: it may quote local paths and usernames>). Do not retry the same arguments on a guess."
+    },
+    {
+      "name": "taskclass_backend_http_service",
+      "id": "taskclass_backend_http_service",
+      "title": "Working procedure for backend/http-service",
+      "task_class": "backend/http-service",
+      "body": "Files changed: app.py. Working order: Read -> Bash -> Write -> SyntaxCheck -> ProcessStart -> HttpBatch -> SqliteQuery -> ProcessStop. After the last edit the run verified with SyntaxCheck x1, Bash x1, ProcessStart x1, HttpBatch x2, SqliteQuery x1, ProcessStop x1 before declaring done. Follow that order: make the change, run the verification check, and only declare done once it passes."
+    },
+    {
+      "name": "taskclass_blender_build_script",
+      "id": "taskclass_blender_build_script",
+      "title": "Working procedure for blender/build-script",
+      "task_class": "blender/build-script",
+      "body": "Files changed: build.py. Working order: Bash -> Glob -> Write -> BlenderRun -> BlenderInspect. After the last edit the run verified with BlenderRun x1, BlenderInspect x2 before declaring done. Follow that order: make the change, run the verification check, and only declare done once it passes."
+    },
+    {
+      "name": "taskclass_game_godot_project",
+      "id": "taskclass_game_godot_project",
+      "title": "Working procedure for game/godot-project",
+      "task_class": "game/godot-project",
+      "body": "Files changed: project.godot, player.gd, main.tscn, test_player.gd. Working order: Bash -> Write -> Read -> Edit -> GodotCheck -> GodotRun. After the last edit the run verified with Bash x2, GodotCheck x1, GodotRun x2 before declaring done. Recovered mid-run: Edit failed 2 time(s) then succeeded (first error: Error: <path> has not been read in this session. Call Read with file_path='<path>' first, then copy the exact…). Follow that order: make the change, run the verification check, and only declare done once it passes."
+    }
+  ],
+  "records": [
+    {
+      "task": "k01_idempotent_charges",
+      "reused": true,
+      "skill": "taskclass_backend_http_service"
+    },
+    {
+      "task": "b01_crate_export",
+      "oracle_ok": true,
+      "agent_ok": true,
+      "timed_out": false,
+      "wall_s": 22.8,
+      "iterations": 5,
+      "tool_calls": 6,
+      "usage": {
+        "input_tokens": 14629,
+        "cache_read_input_tokens": 10240,
+        "output_tokens": 1554
+      },
+      "est_cost_cny": 0.0219,
+      "reason": "model finished"
+    },
+    {
+      "task": "g01_player_controller",
+      "oracle_ok": true,
+      "agent_ok": true,
+      "timed_out": false,
+      "wall_s": 83.2,
+      "iterations": 16,
+      "tool_calls": 18,
+      "usage": {
+        "input_tokens": 55517,
+        "cache_read_input_tokens": 69120,
+        "output_tokens": 5192
+      },
+      "est_cost_cny": 0.0832,
+      "reason": "model finished"
+    }
+  ]
+}

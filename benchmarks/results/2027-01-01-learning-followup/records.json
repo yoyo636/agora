@@ -1,0 +1,710 @@
+{
+  "config": {
+    "schema": "agora-learning-transfer-v1",
+    "generated_at": "2027-01-01T04:27:52+0800",
+    "model": "sensenova-6.9-flash",
+    "base_url": "https://token.sensenova.cn",
+    "protocol": "anthropic",
+    "think_budget": 8000,
+    "context_tokens": 200000,
+    "max_out": 16384,
+    "max_iterations": 60,
+    "model_tier": "auto",
+    "temperature": 0.15,
+    "prices": "1,0.1,4",
+    "seeds": [
+      1,
+      2,
+      3
+    ],
+    "order_seed": 0,
+    "mine_tasks": [
+      "k01_idempotent_charges",
+      "b01_crate_export",
+      "g01_player_controller"
+    ],
+    "eval_tasks": [
+      "k18_job_lease_queue",
+      "b14_turntable",
+      "g12_checkpoint_respawn"
+    ],
+    "residual_asymmetries": [
+      "Treatment system prompt carries the injected lesson text (longer than control).",
+      "Lesson-following is approximated by absence of the warned failure signature in tool error messages."
+    ]
+  },
+  "mined": {
+    "lessons": [
+      {
+        "name": "repair_Bash",
+        "id": "repair_Bash",
+        "title": "Avoid known Bash failures",
+        "task_class": "",
+        "body": "Before calling Bash, check its inputs and context: in earlier sessions Bash failed repeatedly (for example <excerpt omitted: it may quote local paths and usernames>). Do not retry the same arguments on a guess."
+      },
+      {
+        "name": "repair_Edit",
+        "id": "repair_Edit",
+        "title": "Avoid known Edit failures",
+        "task_class": "",
+        "body": "Before calling Edit, check its inputs and context: in earlier sessions Edit failed repeatedly (for example <excerpt omitted: it may quote local paths and usernames>). Do not retry the same arguments on a guess."
+      },
+      {
+        "name": "taskclass_backend_http_service",
+        "id": "taskclass_backend_http_service",
+        "title": "Working procedure for backend/http-service",
+        "task_class": "backend/http-service",
+        "body": "Files changed: app.py. Working order: Read -> Bash -> Write -> SyntaxCheck -> ProcessStart -> HttpBatch -> SqliteQuery -> ProcessStop. After the last edit the run verified with SyntaxCheck x1, Bash x1, ProcessStart x1, HttpBatch x2, SqliteQuery x1, ProcessStop x1 before declaring done. Follow that order: make the change, run the verification check, and only declare done once it passes."
+      },
+      {
+        "name": "taskclass_blender_build_script",
+        "id": "taskclass_blender_build_script",
+        "title": "Working procedure for blender/build-script",
+        "task_class": "blender/build-script",
+        "body": "Files changed: build.py. Working order: Bash -> Glob -> Write -> BlenderRun -> BlenderInspect. After the last edit the run verified with BlenderRun x1, BlenderInspect x2 before declaring done. Follow that order: make the change, run the verification check, and only declare done once it passes."
+      },
+      {
+        "name": "taskclass_game_godot_project",
+        "id": "taskclass_game_godot_project",
+        "title": "Working procedure for game/godot-project",
+        "task_class": "game/godot-project",
+        "body": "Files changed: project.godot, player.gd, main.tscn, test_player.gd. Working order: Bash -> Write -> Read -> Edit -> GodotCheck -> GodotRun. After the last edit the run verified with Bash x2, GodotCheck x1, GodotRun x2 before declaring done. Recovered mid-run: Edit failed 2 time(s) then succeeded (first error: Error: <path> has not been read in this session. Call Read with file_path='<path>' first, then copy the exact…). Follow that order: make the change, run the verification check, and only declare done once it passes."
+      }
+    ],
+    "records": [
+      {
+        "task": "k01_idempotent_charges",
+        "reused": true,
+        "skill": "taskclass_backend_http_service"
+      },
+      {
+        "task": "b01_crate_export",
+        "oracle_ok": true,
+        "agent_ok": true,
+        "timed_out": false,
+        "wall_s": 22.8,
+        "iterations": 5,
+        "tool_calls": 6,
+        "usage": {
+          "input_tokens": 14629,
+          "cache_read_input_tokens": 10240,
+          "output_tokens": 1554
+        },
+        "est_cost_cny": 0.0219,
+        "reason": "model finished"
+      },
+      {
+        "task": "g01_player_controller",
+        "oracle_ok": true,
+        "agent_ok": true,
+        "timed_out": false,
+        "wall_s": 83.2,
+        "iterations": 16,
+        "tool_calls": 18,
+        "usage": {
+          "input_tokens": 55517,
+          "cache_read_input_tokens": 69120,
+          "output_tokens": 5192
+        },
+        "est_cost_cny": 0.0832,
+        "reason": "model finished"
+      }
+    ]
+  },
+  "records": [
+    {
+      "task": "g12_checkpoint_respawn",
+      "domain": "game",
+      "seed": 2,
+      "arm": "control",
+      "injected_lessons": [],
+      "timed_out": false,
+      "error": "",
+      "oracle_ok": true,
+      "oracle_detail": "{'game_over_after_extra_fall': True, 'game_over_after_last_fall': True, 'game_over_initial': False, 'lives_after_extra_fall': 0, 'lives_after_first_fall': 2, 'lives_after_last_fall': 0, 'lives_after_second_fall': 1, 'lives_initial': 3, 'lives_label_extra fall': 'Lives: 0', 'lives_label_first fall': ",
+      "agent_ok": true,
+      "returncode": 0,
+      "wall_s": 119.6,
+      "iterations": 12,
+      "tool_calls": 15,
+      "compactions": 0,
+      "reason": "model finished",
+      "usage": {
+        "input_tokens": 75645,
+        "cache_read_input_tokens": 36352,
+        "output_tokens": 12303
+      },
+      "est_cost_cny": 0.1285,
+      "lesson_trigger_hits": {},
+      "lesson_trigger_total": 0,
+      "stderr_tail": "[model-tier] tier=medium (source=rules) active_tools=14 deferred_tools=14 temp=0.15 max_iter=60\n"
+    },
+    {
+      "task": "g12_checkpoint_respawn",
+      "domain": "game",
+      "seed": 2,
+      "arm": "treatment",
+      "injected_lessons": [
+        "repair_Bash",
+        "repair_Edit",
+        "taskclass_backend_http_service",
+        "taskclass_blender_build_script",
+        "taskclass_game_godot_project"
+      ],
+      "timed_out": false,
+      "error": "",
+      "oracle_ok": true,
+      "oracle_detail": "{'game_over_after_extra_fall': True, 'game_over_after_last_fall': True, 'game_over_initial': False, 'lives_after_extra_fall': 0, 'lives_after_first_fall': 2, 'lives_after_last_fall': 0, 'lives_after_second_fall': 1, 'lives_initial': 3, 'lives_label_extra fall': 'Lives: 0', 'lives_label_first fall': ",
+      "agent_ok": true,
+      "returncode": 0,
+      "wall_s": 117.0,
+      "iterations": 11,
+      "tool_calls": 15,
+      "compactions": 0,
+      "reason": "verified (stopped after verification plateau)",
+      "usage": {
+        "input_tokens": 76274,
+        "cache_read_input_tokens": 30720,
+        "output_tokens": 12652
+      },
+      "est_cost_cny": 0.13,
+      "lesson_trigger_hits": {
+        "repair_Bash": 0,
+        "repair_Edit": 1,
+        "taskclass_backend_http_service": 0,
+        "taskclass_blender_build_script": 0,
+        "taskclass_game_godot_project": 0
+      },
+      "lesson_trigger_total": 1,
+      "stderr_tail": "[model-tier] tier=medium (source=rules) active_tools=14 deferred_tools=14 temp=0.15 max_iter=60\n"
+    },
+    {
+      "task": "b14_turntable",
+      "domain": "blender",
+      "seed": 3,
+      "arm": "treatment",
+      "injected_lessons": [
+        "repair_Bash",
+        "repair_Edit",
+        "taskclass_backend_http_service",
+        "taskclass_blender_build_script",
+        "taskclass_game_godot_project"
+      ],
+      "timed_out": false,
+      "error": "",
+      "oracle_ok": true,
+      "oracle_detail": "{'build_rc': 0, 'blend_exists': True, 'frame_001_exists': True, 'frame_013_exists': True, 'meshes': ['Gem', 'Stage'], 'cameras': ['Camera'], 'lights': ['KeyLight', 'RimLight'], 'gem_dimensions': [0.9511, 1.0, 1.0], 'stage_dimensions': [6.0, 6.0, 0.0], 'frame_range': [1, 48], 'action': 'GemTurntable'",
+      "agent_ok": true,
+      "returncode": 0,
+      "wall_s": 72.2,
+      "iterations": 6,
+      "tool_calls": 7,
+      "compactions": 0,
+      "reason": "model finished",
+      "usage": {
+        "input_tokens": 17954,
+        "cache_read_input_tokens": 17920,
+        "output_tokens": 8491
+      },
+      "est_cost_cny": 0.0537,
+      "lesson_trigger_hits": {
+        "repair_Bash": 0,
+        "repair_Edit": 0,
+        "taskclass_backend_http_service": 0,
+        "taskclass_blender_build_script": 0,
+        "taskclass_game_godot_project": 0
+      },
+      "lesson_trigger_total": 0,
+      "stderr_tail": "[model-tier] tier=medium (source=rules) active_tools=15 deferred_tools=14 temp=0.15 max_iter=60\n"
+    },
+    {
+      "task": "b14_turntable",
+      "domain": "blender",
+      "seed": 3,
+      "arm": "control",
+      "injected_lessons": [],
+      "timed_out": false,
+      "error": "",
+      "oracle_ok": true,
+      "oracle_detail": "{'build_rc': 0, 'blend_exists': True, 'frame_001_exists': True, 'frame_013_exists': True, 'meshes': ['Gem', 'Stage'], 'cameras': ['Camera'], 'lights': ['FillLight', 'KeyLight'], 'gem_dimensions': [0.9511, 1.0, 1.0], 'stage_dimensions': [6.0, 6.0, 0.0], 'frame_range': [1, 48], 'action': 'GemSpin', 'k",
+      "agent_ok": true,
+      "returncode": 0,
+      "wall_s": 53.1,
+      "iterations": 7,
+      "tool_calls": 9,
+      "compactions": 0,
+      "reason": "verified (stopped after verification plateau)",
+      "usage": {
+        "input_tokens": 29771,
+        "cache_read_input_tokens": 18432,
+        "output_tokens": 5234
+      },
+      "est_cost_cny": 0.0525,
+      "lesson_trigger_hits": {},
+      "lesson_trigger_total": 0,
+      "stderr_tail": "[model-tier] tier=medium (source=rules) active_tools=15 deferred_tools=14 temp=0.15 max_iter=60\n"
+    },
+    {
+      "task": "k18_job_lease_queue",
+      "domain": "backend",
+      "seed": 2,
+      "arm": "control",
+      "injected_lessons": [],
+      "timed_out": false,
+      "error": "",
+      "oracle_ok": true,
+      "oracle_detail": "{'job_indexes': ['ix_jobs_state_lease'], 'index_columns': ['state', 'lease_until'], 'create_empty_status': 400, 'concurrent_claims': 30, 'states_after_claim_storm': {'claimed': 30}, 'reclaimed_job': {'id': 31, 'name': 'lease-test', 'attempts': 2}, 'fail_transitions': [['w1', 200, 'pending'], ['w2', ",
+      "agent_ok": true,
+      "returncode": 0,
+      "wall_s": 124.7,
+      "iterations": 14,
+      "tool_calls": 14,
+      "compactions": 0,
+      "reason": "verified (stopped after verification plateau)",
+      "usage": {
+        "input_tokens": 75935,
+        "cache_read_input_tokens": 47104,
+        "output_tokens": 12043
+      },
+      "est_cost_cny": 0.1288,
+      "lesson_trigger_hits": {},
+      "lesson_trigger_total": 0,
+      "stderr_tail": "[model-tier] tier=medium (source=rules) active_tools=18 deferred_tools=8 temp=0.15 max_iter=60\n"
+    },
+    {
+      "task": "k18_job_lease_queue",
+      "domain": "backend",
+      "seed": 2,
+      "arm": "treatment",
+      "injected_lessons": [
+        "repair_Bash",
+        "repair_Edit",
+        "taskclass_backend_http_service",
+        "taskclass_blender_build_script",
+        "taskclass_game_godot_project"
+      ],
+      "timed_out": false,
+      "error": "",
+      "oracle_ok": true,
+      "oracle_detail": "{'job_indexes': ['ix_jobs_state_lease'], 'index_columns': ['state', 'lease_until'], 'create_empty_status': 400, 'concurrent_claims': 30, 'states_after_claim_storm': {'claimed': 30}, 'reclaimed_job': {'id': 31, 'name': 'lease-test', 'attempts': 2}, 'fail_transitions': [['w1', 200, 'pending'], ['w2', ",
+      "agent_ok": true,
+      "returncode": 0,
+      "wall_s": 129.3,
+      "iterations": 18,
+      "tool_calls": 17,
+      "compactions": 0,
+      "reason": "model finished",
+      "usage": {
+        "input_tokens": 95041,
+        "cache_read_input_tokens": 79872,
+        "output_tokens": 9951
+      },
+      "est_cost_cny": 0.1428,
+      "lesson_trigger_hits": {
+        "repair_Bash": 0,
+        "repair_Edit": 0,
+        "taskclass_backend_http_service": 0,
+        "taskclass_blender_build_script": 0,
+        "taskclass_game_godot_project": 0
+      },
+      "lesson_trigger_total": 0,
+      "stderr_tail": "[model-tier] tier=medium (source=rules) active_tools=18 deferred_tools=8 temp=0.15 max_iter=60\n"
+    },
+    {
+      "task": "b14_turntable",
+      "domain": "blender",
+      "seed": 1,
+      "arm": "treatment",
+      "injected_lessons": [
+        "repair_Bash",
+        "repair_Edit",
+        "taskclass_backend_http_service",
+        "taskclass_blender_build_script",
+        "taskclass_game_godot_project"
+      ],
+      "timed_out": false,
+      "error": "",
+      "oracle_ok": true,
+      "oracle_detail": "{'build_rc': 0, 'blend_exists': True, 'frame_001_exists': True, 'frame_013_exists': True, 'meshes': ['Gem', 'Stage'], 'cameras': ['Camera'], 'lights': ['FillLight', 'KeyLight'], 'gem_dimensions': [0.9511, 1.0, 1.0], 'stage_dimensions': [6.0, 6.0, 0.0], 'frame_range': [1, 48], 'action': 'GemSpin', 'k",
+      "agent_ok": true,
+      "returncode": 0,
+      "wall_s": 106.0,
+      "iterations": 11,
+      "tool_calls": 12,
+      "compactions": 0,
+      "reason": "model finished",
+      "usage": {
+        "input_tokens": 36541,
+        "cache_read_input_tokens": 45568,
+        "output_tokens": 9704
+      },
+      "est_cost_cny": 0.0799,
+      "lesson_trigger_hits": {
+        "repair_Bash": 0,
+        "repair_Edit": 1,
+        "taskclass_backend_http_service": 0,
+        "taskclass_blender_build_script": 0,
+        "taskclass_game_godot_project": 0
+      },
+      "lesson_trigger_total": 1,
+      "stderr_tail": "[model-tier] tier=medium (source=rules) active_tools=15 deferred_tools=14 temp=0.15 max_iter=60\n"
+    },
+    {
+      "task": "b14_turntable",
+      "domain": "blender",
+      "seed": 1,
+      "arm": "control",
+      "injected_lessons": [],
+      "timed_out": false,
+      "error": "",
+      "oracle_ok": true,
+      "oracle_detail": "{'build_rc': 0, 'blend_exists': True, 'frame_001_exists': True, 'frame_013_exists': True, 'meshes': ['Gem', 'Stage'], 'cameras': ['Camera'], 'lights': ['FillLight', 'KeyLight'], 'gem_dimensions': [0.9511, 1.0, 1.0], 'stage_dimensions': [6.0, 6.0, 0.0], 'frame_range': [1, 48], 'action': 'GemSpin', 'k",
+      "agent_ok": true,
+      "returncode": 0,
+      "wall_s": 77.4,
+      "iterations": 7,
+      "tool_calls": 10,
+      "compactions": 0,
+      "reason": "model finished",
+      "usage": {
+        "input_tokens": 44786,
+        "cache_read_input_tokens": 4608,
+        "output_tokens": 7437
+      },
+      "est_cost_cny": 0.075,
+      "lesson_trigger_hits": {},
+      "lesson_trigger_total": 0,
+      "stderr_tail": "[model-tier] tier=medium (source=rules) active_tools=15 deferred_tools=14 temp=0.15 max_iter=60\n"
+    },
+    {
+      "task": "b14_turntable",
+      "domain": "blender",
+      "seed": 2,
+      "arm": "control",
+      "injected_lessons": [],
+      "timed_out": false,
+      "error": "",
+      "oracle_ok": true,
+      "oracle_detail": "{'build_rc': 0, 'blend_exists': True, 'frame_001_exists': True, 'frame_013_exists': True, 'meshes': ['Gem', 'Stage'], 'cameras': ['Camera'], 'lights': ['FillLight', 'KeyLight'], 'gem_dimensions': [0.9511, 1.0, 1.0], 'stage_dimensions': [6.0, 6.0, 0.0], 'frame_range': [1, 48], 'action': 'GemTurntable",
+      "agent_ok": true,
+      "returncode": 0,
+      "wall_s": 72.2,
+      "iterations": 6,
+      "tool_calls": 6,
+      "compactions": 0,
+      "reason": "model finished",
+      "usage": {
+        "input_tokens": 28363,
+        "cache_read_input_tokens": 6144,
+        "output_tokens": 6180
+      },
+      "est_cost_cny": 0.0537,
+      "lesson_trigger_hits": {},
+      "lesson_trigger_total": 0,
+      "stderr_tail": "[model-tier] tier=medium (source=rules) active_tools=15 deferred_tools=14 temp=0.15 max_iter=60\n"
+    },
+    {
+      "task": "b14_turntable",
+      "domain": "blender",
+      "seed": 2,
+      "arm": "treatment",
+      "injected_lessons": [
+        "repair_Bash",
+        "repair_Edit",
+        "taskclass_backend_http_service",
+        "taskclass_blender_build_script",
+        "taskclass_game_godot_project"
+      ],
+      "timed_out": false,
+      "error": "",
+      "oracle_ok": true,
+      "oracle_detail": "{'build_rc': 0, 'blend_exists': True, 'frame_001_exists': True, 'frame_013_exists': True, 'meshes': ['Gem', 'Stage'], 'cameras': ['Camera'], 'lights': ['KeyLight'], 'gem_dimensions': [0.9511, 1.0, 1.0], 'stage_dimensions': [6.0, 6.0, 0.0], 'frame_range': [1, 48], 'action': 'GemTurntable', 'keyframes",
+      "agent_ok": true,
+      "returncode": 0,
+      "wall_s": 103.1,
+      "iterations": 8,
+      "tool_calls": 10,
+      "compactions": 0,
+      "reason": "model finished",
+      "usage": {
+        "input_tokens": 30679,
+        "cache_read_input_tokens": 30720,
+        "output_tokens": 9665
+      },
+      "est_cost_cny": 0.0724,
+      "lesson_trigger_hits": {
+        "repair_Bash": 0,
+        "repair_Edit": 0,
+        "taskclass_backend_http_service": 0,
+        "taskclass_blender_build_script": 0,
+        "taskclass_game_godot_project": 0
+      },
+      "lesson_trigger_total": 0,
+      "stderr_tail": "[model-tier] tier=medium (source=rules) active_tools=15 deferred_tools=14 temp=0.15 max_iter=60\n"
+    },
+    {
+      "task": "k18_job_lease_queue",
+      "domain": "backend",
+      "seed": 3,
+      "arm": "treatment",
+      "injected_lessons": [
+        "repair_Bash",
+        "repair_Edit",
+        "taskclass_backend_http_service",
+        "taskclass_blender_build_script",
+        "taskclass_game_godot_project"
+      ],
+      "timed_out": false,
+      "error": "",
+      "oracle_ok": true,
+      "oracle_detail": "{'job_indexes': ['ix_jobs_state_lease'], 'index_columns': ['state', 'lease_until'], 'create_empty_status': 400, 'concurrent_claims': 30, 'states_after_claim_storm': {'claimed': 30}, 'reclaimed_job': {'id': 31, 'name': 'lease-test', 'attempts': 2}, 'fail_transitions': [['w1', 200, 'pending'], ['w2', ",
+      "agent_ok": true,
+      "returncode": 0,
+      "wall_s": 52.1,
+      "iterations": 8,
+      "tool_calls": 8,
+      "compactions": 0,
+      "reason": "verified (stopped after verification plateau)",
+      "usage": {
+        "input_tokens": 40907,
+        "cache_read_input_tokens": 26624,
+        "output_tokens": 5533
+      },
+      "est_cost_cny": 0.0657,
+      "lesson_trigger_hits": {
+        "repair_Bash": 0,
+        "repair_Edit": 0,
+        "taskclass_backend_http_service": 0,
+        "taskclass_blender_build_script": 0,
+        "taskclass_game_godot_project": 0
+      },
+      "lesson_trigger_total": 0,
+      "stderr_tail": "[model-tier] tier=medium (source=rules) active_tools=18 deferred_tools=8 temp=0.15 max_iter=60\n"
+    },
+    {
+      "task": "k18_job_lease_queue",
+      "domain": "backend",
+      "seed": 3,
+      "arm": "control",
+      "injected_lessons": [],
+      "timed_out": false,
+      "error": "",
+      "oracle_ok": true,
+      "oracle_detail": "{'job_indexes': ['ix_jobs_state_lease'], 'index_columns': ['state', 'lease_until'], 'create_empty_status': 400, 'concurrent_claims': 30, 'states_after_claim_storm': {'claimed': 30}, 'reclaimed_job': {'id': 31, 'name': 'lease-test', 'attempts': 2}, 'fail_transitions': [['w1', 200, 'pending'], ['w2', ",
+      "agent_ok": true,
+      "returncode": 0,
+      "wall_s": 115.7,
+      "iterations": 18,
+      "tool_calls": 18,
+      "compactions": 0,
+      "reason": "verified (stopped after verification plateau)",
+      "usage": {
+        "input_tokens": 81941,
+        "cache_read_input_tokens": 96768,
+        "output_tokens": 9464
+      },
+      "est_cost_cny": 0.1295,
+      "lesson_trigger_hits": {},
+      "lesson_trigger_total": 0,
+      "stderr_tail": "[model-tier] tier=medium (source=rules) active_tools=18 deferred_tools=8 temp=0.15 max_iter=60\n"
+    },
+    {
+      "task": "k18_job_lease_queue",
+      "domain": "backend",
+      "seed": 1,
+      "arm": "control",
+      "injected_lessons": [],
+      "timed_out": false,
+      "error": "",
+      "oracle_ok": true,
+      "oracle_detail": "{'job_indexes': ['ix_jobs_state_lease'], 'index_columns': ['state', 'lease_until'], 'create_empty_status': 400, 'concurrent_claims': 30, 'states_after_claim_storm': {'claimed': 30}, 'reclaimed_job': {'id': 31, 'name': 'lease-test', 'attempts': 2}, 'fail_transitions': [['w1', 200, 'pending'], ['w2', ",
+      "agent_ok": true,
+      "returncode": 0,
+      "wall_s": 122.6,
+      "iterations": 11,
+      "tool_calls": 11,
+      "compactions": 0,
+      "reason": "verified (stopped after verification plateau)",
+      "usage": {
+        "input_tokens": 69273,
+        "cache_read_input_tokens": 24576,
+        "output_tokens": 14971
+      },
+      "est_cost_cny": 0.1316,
+      "lesson_trigger_hits": {},
+      "lesson_trigger_total": 0,
+      "stderr_tail": "[model-tier] tier=medium (source=rules) active_tools=18 deferred_tools=8 temp=0.15 max_iter=60\n"
+    },
+    {
+      "task": "k18_job_lease_queue",
+      "domain": "backend",
+      "seed": 1,
+      "arm": "treatment",
+      "injected_lessons": [
+        "repair_Bash",
+        "repair_Edit",
+        "taskclass_backend_http_service",
+        "taskclass_blender_build_script",
+        "taskclass_game_godot_project"
+      ],
+      "timed_out": false,
+      "error": "",
+      "oracle_ok": true,
+      "oracle_detail": "{'job_indexes': ['ix_jobs_state_lease'], 'index_columns': ['state', 'lease_until'], 'create_empty_status': 400, 'concurrent_claims': 30, 'states_after_claim_storm': {'claimed': 30}, 'reclaimed_job': {'id': 31, 'name': 'lease-test', 'attempts': 2}, 'fail_transitions': [['w1', 200, 'pending'], ['w2', ",
+      "agent_ok": true,
+      "returncode": 0,
+      "wall_s": 83.3,
+      "iterations": 9,
+      "tool_calls": 8,
+      "compactions": 0,
+      "reason": "model finished",
+      "usage": {
+        "input_tokens": 50114,
+        "cache_read_input_tokens": 27136,
+        "output_tokens": 7542
+      },
+      "est_cost_cny": 0.083,
+      "lesson_trigger_hits": {
+        "repair_Bash": 0,
+        "repair_Edit": 0,
+        "taskclass_backend_http_service": 0,
+        "taskclass_blender_build_script": 0,
+        "taskclass_game_godot_project": 0
+      },
+      "lesson_trigger_total": 0,
+      "stderr_tail": "[model-tier] tier=medium (source=rules) active_tools=18 deferred_tools=8 temp=0.15 max_iter=60\n"
+    },
+    {
+      "task": "g12_checkpoint_respawn",
+      "domain": "game",
+      "seed": 3,
+      "arm": "treatment",
+      "injected_lessons": [
+        "repair_Bash",
+        "repair_Edit",
+        "taskclass_backend_http_service",
+        "taskclass_blender_build_script",
+        "taskclass_game_godot_project"
+      ],
+      "timed_out": false,
+      "error": "",
+      "oracle_ok": true,
+      "oracle_detail": "{'game_over_after_extra_fall': True, 'game_over_after_last_fall': True, 'game_over_initial': False, 'lives_after_extra_fall': 0, 'lives_after_first_fall': 2, 'lives_after_last_fall': 0, 'lives_after_second_fall': 1, 'lives_initial': 3, 'lives_label_extra fall': 'Lives: 0', 'lives_label_first fall': ",
+      "agent_ok": true,
+      "returncode": 0,
+      "wall_s": 166.1,
+      "iterations": 12,
+      "tool_calls": 17,
+      "compactions": 0,
+      "reason": "model finished",
+      "usage": {
+        "input_tokens": 63971,
+        "cache_read_input_tokens": 68096,
+        "output_tokens": 15526
+      },
+      "est_cost_cny": 0.1329,
+      "lesson_trigger_hits": {
+        "repair_Bash": 0,
+        "repair_Edit": 0,
+        "taskclass_backend_http_service": 0,
+        "taskclass_blender_build_script": 0,
+        "taskclass_game_godot_project": 0
+      },
+      "lesson_trigger_total": 0,
+      "stderr_tail": "[model-tier] tier=medium (source=rules) active_tools=14 deferred_tools=14 temp=0.15 max_iter=60\n"
+    },
+    {
+      "task": "g12_checkpoint_respawn",
+      "domain": "game",
+      "seed": 3,
+      "arm": "control",
+      "injected_lessons": [],
+      "timed_out": false,
+      "error": "",
+      "oracle_ok": true,
+      "oracle_detail": "{'game_over_after_extra_fall': True, 'game_over_after_last_fall': True, 'game_over_initial': False, 'lives_after_extra_fall': 0, 'lives_after_first_fall': 2, 'lives_after_last_fall': 0, 'lives_after_second_fall': 1, 'lives_initial': 3, 'lives_label_extra fall': 'Lives: 0', 'lives_label_first fall': ",
+      "agent_ok": true,
+      "returncode": 0,
+      "wall_s": 202.5,
+      "iterations": 18,
+      "tool_calls": 22,
+      "compactions": 0,
+      "reason": "model finished",
+      "usage": {
+        "input_tokens": 106853,
+        "cache_read_input_tokens": 121856,
+        "output_tokens": 18314
+      },
+      "est_cost_cny": 0.1923,
+      "lesson_trigger_hits": {},
+      "lesson_trigger_total": 0,
+      "stderr_tail": "[model-tier] tier=medium (source=rules) active_tools=14 deferred_tools=14 temp=0.15 max_iter=60\n"
+    },
+    {
+      "task": "g12_checkpoint_respawn",
+      "domain": "game",
+      "seed": 1,
+      "arm": "control",
+      "injected_lessons": [],
+      "timed_out": false,
+      "error": "",
+      "oracle_ok": true,
+      "oracle_detail": "{'game_over_after_extra_fall': True, 'game_over_after_last_fall': True, 'game_over_initial': False, 'lives_after_extra_fall': 0, 'lives_after_first_fall': 2, 'lives_after_last_fall': 0, 'lives_after_second_fall': 1, 'lives_initial': 3, 'lives_label_extra fall': 'Lives: 0', 'lives_label_first fall': ",
+      "agent_ok": true,
+      "returncode": 0,
+      "wall_s": 124.9,
+      "iterations": 11,
+      "tool_calls": 14,
+      "compactions": 0,
+      "reason": "model finished",
+      "usage": {
+        "input_tokens": 55859,
+        "cache_read_input_tokens": 49664,
+        "output_tokens": 12283
+      },
+      "est_cost_cny": 0.11,
+      "lesson_trigger_hits": {},
+      "lesson_trigger_total": 0,
+      "stderr_tail": "[model-tier] tier=medium (source=rules) active_tools=14 deferred_tools=14 temp=0.15 max_iter=60\n"
+    },
+    {
+      "task": "g12_checkpoint_respawn",
+      "domain": "game",
+      "seed": 1,
+      "arm": "treatment",
+      "injected_lessons": [
+        "repair_Bash",
+        "repair_Edit",
+        "taskclass_backend_http_service",
+        "taskclass_blender_build_script",
+        "taskclass_game_godot_project"
+      ],
+      "timed_out": false,
+      "error": "",
+      "oracle_ok": true,
+      "oracle_detail": "{'game_over_after_extra_fall': True, 'game_over_after_last_fall': True, 'game_over_initial': False, 'lives_after_extra_fall': 0, 'lives_after_first_fall': 2, 'lives_after_last_fall': 0, 'lives_after_second_fall': 1, 'lives_initial': 3, 'lives_label_extra fall': 'Lives: 0', 'lives_label_first fall': ",
+      "agent_ok": true,
+      "returncode": 0,
+      "wall_s": 187.2,
+      "iterations": 11,
+      "tool_calls": 14,
+      "compactions": 0,
+      "reason": "model finished",
+      "usage": {
+        "input_tokens": 52251,
+        "cache_read_input_tokens": 54272,
+        "output_tokens": 18119
+      },
+      "est_cost_cny": 0.1302,
+      "lesson_trigger_hits": {
+        "repair_Bash": 0,
+        "repair_Edit": 0,
+        "taskclass_backend_http_service": 0,
+        "taskclass_blender_build_script": 0,
+        "taskclass_game_godot_project": 0
+      },
+      "lesson_trigger_total": 0,
+      "stderr_tail": "[model-tier] tier=medium (source=rules) active_tools=14 deferred_tools=14 temp=0.15 max_iter=60\n"
+    }
+  ]
+}

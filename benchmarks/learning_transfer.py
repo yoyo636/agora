@@ -86,7 +86,10 @@ ARMS = ("control", "treatment")
 ARM_LABELS = {"control": "Control (fresh home)", "treatment": "Treatment (mined lessons)"}
 
 MINE_TASKS_DEFAULT = ("k01_idempotent_charges", "b01_crate_export", "g01_player_controller")
-EVAL_TASKS_DEFAULT = ("k03_authz_injection", "b04_fence_array", "g02_asset_pipeline")
+# Follow-up selection (#8): held-out tasks from the same task classes that are
+# harder than the first evaluation set, where the model is likelier not to sit
+# at ceiling (backend/http-service, blender/build-script, game/godot-project).
+EVAL_TASKS_DEFAULT = ("k18_job_lease_queue", "b14_turntable", "g12_checkpoint_respawn")
 
 _SESSION_RE = re.compile(
     r"^session=(\S+) iterations=(\d+) tool_calls=(\d+) compactions=(\d+) ok=(True|False) reason=(.*)$",
@@ -152,6 +155,7 @@ def active_procedures(home: Path) -> List[Dict[str, str]]:
                 "name": str(name),
                 "id": str(name)[len("lesson_"):] if str(name).startswith("lesson_") else str(name),
                 "title": str(entry.get("title") or name),
+                "task_class": str(entry.get("task_class") or ""),
                 "body": redact_lesson_body(str(entry.get("text") or "")),
             }
         )
@@ -263,6 +267,8 @@ def _call_agora(args: argparse.Namespace, task: Any, workdir: Path, home: Path, 
         "--prices",
         args.prices,
         "--no-snapshot",
+        "--llm-timeout",
+        str(getattr(args, "llm_timeout", 0) or 0),
     ]
     started = time.time()
     proc = subprocess.Popen(argv, cwd=str(ROOT), env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True)
@@ -442,10 +448,24 @@ def render_markdown(summary: Dict[str, Any], mined: Dict[str, Any], meta: Dict[s
     if not lessons:
         lines.append("**No procedure lessons were mined** — treatment and control are identical in this run; the result is a true null by construction.")
     else:
-        lines.append("| Lesson | Title | Mined from |")
-        lines.append("|---|---|---|")
+        lines.append("| Lesson | Title | Task class | Mined from |")
+        lines.append("|---|---|---|---|")
         for l in lessons:
-            lines.append("| `%s` | %s | %s |" % (l.get("name"), l.get("title"), l.get("source") or ""))
+            lines.append(
+                "| `%s` | %s | %s | %s |"
+                % (
+                    l.get("name"),
+                    l.get("title"),
+                    ("`%s`" % l.get("task_class")) if l.get("task_class") else "—",
+                    l.get("source") or "",
+                )
+            )
+        class_procs = [l for l in lessons if l.get("task_class")]
+        lines.append("")
+        lines.append(
+            "**Task-class procedures:** %d of %d mined lessons are class-scoped and injected only into sessions of the same class; "
+            "the rest are generic discipline lessons." % (len(class_procs), len(lessons))
+        )
     lines.append("")
     lines.append("## Held-out results (subset B)")
     lines.append("")
@@ -492,15 +512,34 @@ def render_markdown(summary: Dict[str, Any], mined: Dict[str, Any], meta: Dict[s
 # ---------------------------------------------------------------------------
 # Experiment phases
 # ---------------------------------------------------------------------------
+def _already_mined(home: Path, task: Any) -> str:
+    """Skill name of the task-class procedure this task would teach, if present."""
+    from agora.core.domains import classify_task
+    from agora.core.lessons import task_procedure_name
+
+    cls = classify_task(getattr(task, "prompt", "") or "", getattr(task, "domain", "") or "")
+    name = task_procedure_name(cls)
+    return name if (Path(home) / "skills" / name).is_dir() else ""
+
+
 def mine_lessons_phase(args: argparse.Namespace, key: str, out_dir: Path) -> Dict[str, Any]:
     """Run mining tasks against one persistent home and report mined artifacts."""
     home = Path(args.home_base) / "mine-home"
-    shutil.rmtree(home, ignore_errors=True)
-    home.mkdir(parents=True, exist_ok=True)
+    if getattr(args, "resume_mining", False) and home.is_dir():
+        print("[M] reusing mining home: %s" % home, flush=True)
+    else:
+        shutil.rmtree(home, ignore_errors=True)
+        home.mkdir(parents=True, exist_ok=True)
     records: List[Dict[str, Any]] = []
     print("[M] mining home: %s" % home, flush=True)
     for i, tid in enumerate(args.mine_tasks, start=1):
         task = harness.load_tasks(task_id=tid)[0]
+        if getattr(args, "resume_mining", False):
+            existing = _already_mined(home, task)
+            if existing:
+                print("[M %d/%d] %s skipped: %s already mined" % (i, len(args.mine_tasks), tid, existing), flush=True)
+                records.append({"task": tid, "reused": True, "skill": existing})
+                continue
         wd = harness.prepare_workspace(task)
         print("[M %d/%d] %s ..." % (i, len(args.mine_tasks), tid), flush=True)
         raw = _call_agora(args, task, wd, home, key)
@@ -533,21 +572,48 @@ def mine_lessons_phase(args: argparse.Namespace, key: str, out_dir: Path) -> Dic
     return {"home": str(home), "template": str(template), "lessons": lessons, "records": records}
 
 
-def evaluate_phase(args: argparse.Namespace, key: str, template_home: Path, seeds: Sequence[int], out_dir: Path) -> List[Dict[str, Any]]:
+def _job_key(record: Dict[str, Any]) -> tuple:
+    return (str(record.get("task") or ""), int(record.get("seed") or 0), str(record.get("arm") or ""))
+
+
+def evaluate_phase(
+    args: argparse.Namespace,
+    key: str,
+    template_home: Path,
+    seeds: Sequence[int],
+    out_dir: Path,
+    prior: Optional[Sequence[Dict[str, Any]]] = None,
+) -> List[Dict[str, Any]]:
     jobs = build_jobs(args.eval_tasks, seeds, args.order_seed)
     families = {tid: harness.load_tasks(task_id=tid)[0] for tid in args.eval_tasks}
-    records: List[Dict[str, Any]] = []
-    print("[E] %d held-out jobs x %d arms = %d runs" % (len(jobs), len(ARMS), len(jobs) * len(ARMS)), flush=True)
-    done = 0
+    records: List[Dict[str, Any]] = list(prior or [])
+    already = {_job_key(r) for r in records}
+    max_runs = int(getattr(args, "max_runs", 0) or 0)
+    print("[E] %d held-out jobs x %d arms = %d runs (%d already done)" % (
+        len(jobs), len(ARMS), len(jobs) * len(ARMS), len(already)), flush=True)
+    ran = 0
     for idx, (tid, seed) in enumerate(jobs, start=1):
         task = families[tid]
         order = list(ARMS) if idx % 2 else list(reversed(ARMS))
         for arm in order:
-            done += 1
-            rec = run_single(args, task, seed, arm, template_home, key, Path(args.home_base))
+            if (tid, int(seed), arm) in already:
+                continue
+            if max_runs and ran >= max_runs:
+                return records
+            attempts = 0
+            while True:
+                rec = run_single(args, task, seed, arm, template_home, key, Path(args.home_base))
+                attempts += 1
+                infra = bool(rec.get("error")) or str(rec.get("reason") or "").startswith("llm_error")
+                if not infra or attempts >= 2:
+                    break
+                print("[E retry] %s seed=%d %-9s transport failure (%s); re-running once" % (
+                    tid, seed, arm, str(rec.get("reason") or rec.get("error"))[:80]), flush=True)
             records.append(rec)
-            print("[E %d/%d] %s seed=%d %-9s oracle=%s clean=%s %.0fs iters=%s tools=%s cost=%s" % (
-                done, len(jobs) * len(ARMS), tid, seed, arm, rec.get("oracle_ok"),
+            already.add(_job_key(rec))
+            ran += 1
+            print("[E run %d] %s seed=%d %-9s oracle=%s clean=%s %.0fs iters=%s tools=%s cost=%s" % (
+                ran, tid, seed, arm, rec.get("oracle_ok"),
                 bool(rec.get("agent_ok")) and not rec.get("timed_out"), rec.get("wall_s") or 0,
                 rec.get("iterations"), rec.get("tool_calls"), rec.get("est_cost_cny")), flush=True)
             write_progress(out_dir, args, records)
@@ -579,8 +645,16 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--seeds", default="1,2,3")
     ap.add_argument("--order-seed", type=int, default=0)
     ap.add_argument("--run-timeout", type=float, default=0.0, help="override per-run timeout seconds (0 = task default)")
+    ap.add_argument("--llm-timeout", type=float, default=180.0, help="per-request LLM timeout seconds passed to agora code")
     ap.add_argument("--mine-only", action="store_true", help="only run the mining phase and print lessons")
+    ap.add_argument(
+        "--resume-mining",
+        action="store_true",
+        help="keep an existing mining home and skip tasks whose task-class skill is already there",
+    )
     ap.add_argument("--skip-mining", action="store_true", help="reuse out/mined.json + the existing treatment template instead of re-mining")
+    ap.add_argument("--resume-eval", action="store_true", help="keep already-recorded runs in out/records.json and only run the missing ones")
+    ap.add_argument("--max-runs", type=int, default=0, help="stop after this many new evaluation runs in one invocation (0 = all)")
     ap.add_argument("--keep-workdirs", action="store_true")
     ap.add_argument("--keep-homes", action="store_true")
     args = ap.parse_args(argv)
@@ -606,7 +680,13 @@ def main(argv: Optional[List[str]] = None) -> int:
         if args.mine_only:
             return 0
 
-    records = evaluate_phase(args, key, template_path, seeds, out_dir)
+    prior: List[Dict[str, Any]] = []
+    if args.resume_eval:
+        try:
+            prior = list(json.loads((out_dir / "records.json").read_text(encoding="utf-8")).get("records") or [])
+        except (OSError, ValueError):
+            prior = []
+    records = evaluate_phase(args, key, template_path, seeds, out_dir, prior=prior)
     summary = summarize_experiment(records)
     meta = {
         "schema": "agora-learning-transfer-v1",

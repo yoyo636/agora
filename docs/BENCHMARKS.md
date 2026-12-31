@@ -288,3 +288,41 @@ Same protocol, model, shim, budgets and prices as §8/§10. Tasks: `k09_conditio
 **Excluded runs (stated).** `k15_soft_delete_reuse` seed 3 was attempted twice; both attempts wedged inside the local sandbox (the harness process stopped making progress and was killed after 31 min and 12 min, no result JSON written), so `k15` is reported at n=2 only and seed 3 was not counted. `b03_material_render` (from §10) remains unmeasured.
 
 **Cumulative across §8, §10 and §11:** 3 batches, 26 paired runs per arm, 8 tasks measured at n=3 (`k01`, `k02`, `k04`, `b02`, `g01`, `g02`, `k09`, `g12`) plus `k15` at n=2 → 9 of 30 arena tasks have multi-seed data. Oracle pass: Agora 26/26, Claude Code 26/26; clean finish: Agora 26/26, Claude Code 25/26; total estimated cost: Agora ¥2.0955 vs Claude Code ¥8.4119 (**4.0× lower**). Still not a capability claim on hard coding tasks — this model pair mostly converges — but the reliability, latency and cost gap is now measured on nine task classes instead of three.
+
+## 12. #8 follow-up — task-class procedures, mined and injected per class (2027-01-01)
+
+Question: §7 mined only generic tool-repair rules (`repair_Bash`, `repair_Edit`) and found no transfer. Can Agora mine **task-class specialist procedures** from successful sessions and inject each one **only into sessions of the same task class**, and does that change held-out outcomes? Script: `benchmarks/learning_transfer.py`; raw results: `benchmarks/results/2027-01-01-learning-followup/` (`SUMMARY.md`, `summary.json`, `records.json`, `mined.json`).
+
+**What changed (new behavior).** (a) `classify_task(task, domain)` maps the task text to a task class — `backend/http-service` (`app.py --port`), `backend/sqlite-migration`, `blender/build-script` (`build.py`), `game/godot-project` (`project.godot`), else `<domain>/general`. (b) After a **successful** session, `agora code` distils a procedure from the step trace (`procedure_from_steps`): base names of files changed, the working order of tool calls, which verification tools ran **after the last edit** (and how many times), and any mid-run recovery (`Edit failed 2 time(s) then succeeded (first error: …)`); local paths are rewritten to `<path>` so nothing machine-specific is stored. Failed or empty sessions produce nothing. (c) `promote_task_procedure` stores it as `taskclass_<class>` and is idempotent on identical body, bumping the version when the body changes. (d) `procedures_text(..., task_class)` injects a class-scoped skill only when the session's class matches; generic `lesson_*` rules still apply everywhere.
+
+**Mining phase** (one persistent home; `--resume-mining` reused an earlier pass on `k01`): `k01_idempotent_charges` reused (oracle pass), `b01_crate_export` oracle pass in 23 s / 5 iters, `g01_player_controller` oracle pass in 83 s / 16 iters. Outcome: 5 procedures — generic `repair_Bash`, `repair_Edit`, plus **3 task-class procedures** `taskclass_backend_http_service`, `taskclass_blender_build_script`, `taskclass_game_godot_project`.
+
+**Held-out evaluation.** Tasks matched to those classes: `k18_job_lease_queue` (`backend/http-service`), `b14_turntable` (`blender/build-script`), `g12_checkpoint_respawn` (`game/godot-project`) × seeds 1,2,3 × 2 arms = 18 runs, deterministic interleaved order (`--order-seed 0`), same model/budgets/prices as §8 (`sensenova-6.9-flash`, anthropic protocol, think budget 8000, context 200000, max out 16384, `--model-tier auto`, temperature 0.15, prices ¥1 / ¥0.1 / ¥4 per 1M). Control = fresh empty home; treatment = fresh home carrying the 5 mined procedures.
+
+| Arm | Oracle pass (95% Wilson CI) | Clean finish | Mean wall (s) | Mean iters | Mean tools | Mean in / cache / out tokens | Est. cost, 9 runs (CNY) | Cost per pass (CNY) |
+|---|---:|---:|---:|---:|---:|---|---:|---:|
+| Control (fresh home) | 9/9 (100%, 70.1%–100%) | 9/9 | 112.5 | 11.56 | 13.22 | 63,158 / 45,056 / 10,914 | 1.0019 | 0.1113 |
+| Treatment (mined procedures) | 9/9 (100%, 70.1%–100%) | 9/9 | 112.9 | 10.44 | 12.00 | 51,526 / 42,325 / 10,798 | 0.8906 | 0.0990 |
+
+Paired outcomes over 9 same-(task, seed) pairs: both pass 9, only treatment 0, only control 0, neither 0.
+
+| Task (class) | Oracle pass (control / treatment) | Mean wall control / treatment (s) | Est. cost control / treatment (CNY) |
+|---|---:|---:|---:|
+| `k18_job_lease_queue` (`backend/http-service`) | 3/3 / 3/3 | 121.0 / 88.2 | 0.3899 / 0.2915 |
+| `b14_turntable` (`blender/build-script`) | 3/3 / 3/3 | 67.6 / 93.8 | 0.1812 / 0.2060 |
+| `g12_checkpoint_respawn` (`game/godot-project`) | 3/3 / 3/3 | 149.0 / 156.8 | 0.4308 / 0.3931 |
+
+**Was any injected lesson heeded?** Coarse proxy as in §7 (absence of the warned failure signature in tool errors): `repair_Bash` injected 9 / still hit 0; `repair_Edit` injected 9 / still hit 2 (2 hits); the three `taskclass_*` procedures injected 9 each and their trigger signatures never appeared (9/9 runs without trigger) — but they are procedure playbooks, not error-response rules, so that proxy says little about whether the steps were followed. What the numbers do show is budget: treatment used 9.7% fewer iterations, 9.2% fewer tool calls and 18.4% fewer input tokens (despite a longer system prompt), and 11.1% lower estimated cost, with the same pass rate and the same mean wall time. Split by class the direction is mixed: `k18` was faster and cheaper under treatment (2 of 3 seeds), `b14` was **slower on all three seeds** (72.2/106.0/103.1 vs 53.1/77.4/72.2 s), `g12` mixed and cheaper overall.
+
+**Honest bottom line.** Still a ceiling sample — both arms pass 9/9, so this is **not** a capability win, and n=3 per class cannot separate the class procedure from run-to-run variance. It does confirm the mechanism end to end (class-scoped procedures are mined from real sessions and only reach matching tasks) and shows the first non-null efficiency signal for transfer on held-out tasks (cheaper, fewer tools, fewer iterations) without a cost in pass rate. Confounds unchanged from §7: the treatment prompt is longer by the injected text; mining came from one pass on three tasks; the proxy for "heeded" is coarse.
+
+**Transport reliability found while running this A/B (fixed in the client).** The gateway holds the HTTP connection open after the final SSE event, so reading to EOF could block forever; the client now stops at the protocol terminator (`message_stop` / `[DONE]` / Ollama `done: true`). Streams that stall server-side while still sending pings or empty deltas also hung sessions: a watchdog now tracks *content* progress only (non-empty text/thinking/tool-json deltas and block boundaries), aborts after `idle_limit` (≥ `llm-timeout`) or a wall cap of 4× `idle_limit` (120–1800 s), shuts the raw socket down so the blocked read fails, turns that into a retryable `TimeoutError`, and retries a stalled request once instead of six times. Covered by `tests/test_anthropic_client.py` (24 tests). One `g12` seed-3 control run was killed at 200 s by a deliberately tight experimental harness `--run-timeout`, which is a harness artifact, not a task failure; that record was removed and the run repeated to completion (202.5 s, oracle pass, clean finish). All 18 recorded runs above finished cleanly with `model finished` or `verified (stopped after verification plateau)` — none timed out and none ended in `llm_error`.
+
+Reproduce (export `AGORA_LLM_API_KEY`; mining then evaluation):
+
+```bash
+python3 benchmarks/learning_transfer.py --out benchmarks/results/2027-01-01-learning-followup --seeds 1,2,3
+# resumable phases used on the sandboxed machine (10-minute capability limit):
+python3 benchmarks/learning_transfer.py --out benchmarks/results/2027-01-01-learning-followup --mine-only --resume-mining
+python3 benchmarks/learning_transfer.py --out benchmarks/results/2027-01-01-learning-followup --skip-mining --resume-eval --max-runs 1 --seeds 1,2,3 --llm-timeout 30
+```
