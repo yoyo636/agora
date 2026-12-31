@@ -201,3 +201,37 @@ Paired outcomes over 9 same-(task, seed) pairs: both pass 9, only treatment 0, o
 **Was any injected lesson heeded?** Coarse proxy = no tool error matching the warned failure signature in that run. `repair_Bash`: injected in 9 treatment runs, warned failure hit 0 times (9 runs without trigger). `repair_Edit`: 1 run still hit it (2 trigger hits), 8 runs without trigger.
 
 **Honest bottom line.** On this held-out set the mined lessons produced **no measurable improvement**: both arms passed 9/9 (ceiling effect — this model already solves these tasks cleanly without lessons), while treatment cost ~16% more (¥0.529 vs ¥0.455), ran ~15% longer (72.2s vs 62.7s) and used ~16% more tool calls (10.44 vs 9.00). Two confounds are both real and both stated: (a) the treatment system prompt is longer by the injected lesson text, which raises input tokens; (b) the mining phase only yielded generic repair procedures (`repair_*`), not the task-class specialist procedures #8 originally aimed at — so this run tests the weakest form of transfer. Caveats: n=3 seeds, one model, one mining pass; the ceiling effect hides any benefit that a harder or unseen task class might show. Reproduce with `python3 benchmarks/learning_transfer.py --out benchmarks/results/<dir> --seeds 1,2,3` (see `benchmarks/README.md`).
+
+## 8. Multi-seed paired run (n=3) — Agora vs Claude Code (#6)
+
+Question: does the n=1 direction in section 5 survive seed variance? Script: `benchmarks/ab_compare.py --seeds 1,2,3`; raw results: `benchmarks/results/2026-12-31-multiseed/` (`SUMMARY.md`, `summary.json`, `run_metadata.json`, per-task JSON — local machine paths are scrubbed to `<tmp>` / `/Users/<user>` on write since this run).
+
+**Protocol.** Three tasks (`k01_idempotent_charges`, `b02_manifold_cup`, `g02_asset_pipeline`) × seeds 1,2,3 = 9 paired runs per arm (18 runs), executed sequentially in a deterministic interleaved order. Same model and budgets as sections 2–5: `sensenova-6.9-flash`, `--protocol anthropic`, thinking budget 8000, context 200000, max out 16384, `--model-tier auto`, effort medium, prices ¥1 input / ¥0.1 cache-read / ¥4 output per 1M tokens (recorded in metadata). Claude Code 2.1.178 goes through `anthropic_compat_shim.py` on `127.0.0.1:18999`; its temperature is the endpoint default while Agora uses the profile temperature (0.15) — both listed in `residual_asymmetries` in `run_metadata.json`.
+
+**Aggregate (95% Wilson CI over 9 runs per arm):**
+
+| Arm | Oracle pass | Clean finish | Mean wall (s) | Tool calls | Input / cache-read / output tokens | Est. cost, 9 runs (CNY) | Cost per passing task (CNY) |
+|---|---:|---:|---:|---:|---|---:|---:|
+| Agora | 9/9 (100%, 70.1%–100%) | 9/9 | 97.4 | 98 | 306,405 / 242,176 / 41,021 | 0.4947 | 0.0550 |
+| Claude Code 2.1.178 | 9/9 (100%, 70.1%–100%) | 9/9 | 197.7 | 81 | 2,697,093 / 0 / 92,740 | 3.0681 | 0.3409 |
+
+Paired outcomes over the 9 same-(task, seed) pairs: both pass 9, only Agora 0, only Claude Code 0, neither 0.
+
+**Per task (3 seeds each):**
+
+| Task | Agora: pass / mean wall / est. cost | Claude Code: pass / mean wall / est. cost |
+|---|---|---|
+| `k01_idempotent_charges` | 3/3, 90.0 s, ¥0.1811 | 3/3, 93.2 s, ¥0.5346 |
+| `b02_manifold_cup` | 3/3, 118.1 s, ¥0.1313 | 3/3, 423.7 s, ¥2.0435 |
+| `g02_asset_pipeline` | 3/3, 84.0 s, ¥0.1825 | 3/3, 76.1 s, ¥0.4900 |
+
+**Honest reading.** This is a ceiling sample, not a win: both arms pass every run, and n=9 only pins the pass rate inside 70.1%–100%. What the paired seeds do show is stability of the cost and latency gap: Agora's estimated cost is ~6.2× lower overall (¥0.4947 vs ¥3.0681; ¥0.0550 vs ¥0.3409 per passing task) and its mean wall time ~2× shorter, with Claude Code faster on one task (`g02`, 76.1 s vs 84.0 s) and Agora using more tool calls overall (98 vs 81). Token-accounting caveat: the gateway reports `cache_read = 0` for Claude Code, so its cost estimate bills all 2.70M input tokens at full price; Agora's 242k cache-read tokens come from its own prompt-cache breakpoints. The provider's actual bill may therefore differ in either direction, and this is a harness-level estimate, not a billing statement. Coverage caveat: 3 of the 13 arena tasks are measured here; the remaining tasks (`k02–k04`, `b01`, `b03–b05`, `g01`) are still pending for n=3.
+
+Reproduce (start the shim first, export `AGORA_LLM_API_KEY`):
+
+```bash
+python3 benchmarks/anthropic_compat_shim.py --port 18999 --upstream https://token.sensenova.cn --budget 8000 &
+python3 benchmarks/ab_compare.py --tasks k01_idempotent_charges b02_manifold_cup g02_asset_pipeline \
+    --seeds 1,2,3 --arms agora,claude --claude-base-url http://127.0.0.1:18999 \
+    --prices 1,0.1,4 --out benchmarks/results/2026-12-31-multiseed
+```

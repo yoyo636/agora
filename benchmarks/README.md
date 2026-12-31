@@ -54,6 +54,10 @@ For every paired task:
   held-out evaluation of fresh-home control vs mined-procedure treatment (see below and `docs/BENCHMARKS.md` section 7).
 - `results/2026-12-31-learning-ab/` — the #8 run: `mined.json` (lessons with redacted excerpts + mining records),
   `records.json` (per-run records), `summary.json` and `SUMMARY.md` (rendered by `learning_transfer.py`).
+- `results/2026-12-31-multiseed/` — n=3 paired Agora vs Claude Code run on 3 tasks (`k01_idempotent_charges`,
+  `b02_manifold_cup`, `g02_asset_pipeline`) × seeds 1,2,3 (18 runs); see `docs/BENCHMARKS.md` section 8.
+  `ab_compare.py` now scrubs local machine paths (`/tmp/...`, `/var/folders/...`, `/Users/<name>`) as well as
+  `sk-...` tokens before writing results.
 - `summarize_results.py` — renders Markdown per-task tables and aggregates directly from any results
   directory (legacy single-run layout and the multi-seed `{"runs": [...]}` layout). For multi-seed runs it adds
   95% Wilson confidence intervals for the oracle pass rate, clean-finish rate, mean wall time, token totals,

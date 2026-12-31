@@ -1,0 +1,393 @@
+{
+  "task": "k01_idempotent_charges",
+  "runs": [
+    {
+      "seed": 1,
+      "agora": {
+        "arm": "agora",
+        "wall_s": 88.8,
+        "timed_out": false,
+        "iterations": 7,
+        "compactions": 0,
+        "ok_flag": true,
+        "reason": "verified (stopped after verification plateau)",
+        "usage_sum": {
+          "input_tokens": 24019,
+          "output_tokens": 6473,
+          "cache_read_input_tokens": 27648
+        },
+        "usage_turns": 7,
+        "retries": 0,
+        "tier_line": "tier=medium (source=rules) active_tools=18 deferred_tools=8 temp=0.15 max_iter=60",
+        "tools": {
+          "Read": 1,
+          "Bash": 2,
+          "Write": 1,
+          "ProcessStart": 1,
+          "HttpRequest": 13,
+          "HttpBatch": 1,
+          "ProcessStop": 1
+        },
+        "n_tool_calls": 20,
+        "seed": 1,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 1.28,
+          "detail": {
+            "port": 61099,
+            "invalid_payloads_rejected": true,
+            "first_status": 201,
+            "replay": {
+              "status": 200,
+              "same_id": true
+            },
+            "concurrent_statuses": [
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              201
+            ],
+            "concurrent_ids": [
+              3
+            ],
+            "third_status": 201,
+            "db_rows": 3,
+            "db_keys": {
+              "k1": 1,
+              "k2": 1,
+              "k3": 1
+            }
+          },
+          "stdout": "ORACLE_RESULT {\"ok\": true, \"checks\": {\"port\": 61099, \"invalid_payloads_rejected\": true, \"first_status\": 201, \"replay\": {\"status\": 200, \"same_id\": true}, \"concurrent_statuses\": [200, 200, 200, 200, 200, 200, 200, 201], \"concurrent_ids\": [3], \"third_status\": 201, \"db_rows\": 3, \"db_keys\": {\"k1\": 1, \"k2\": 1, \"k3\": 1}}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "k01_idempotent_charges",
+        "temperature_applied": "profile-default"
+      },
+      "claude": {
+        "arm": "claude",
+        "wall_s": 137.7,
+        "timed_out": false,
+        "is_error": false,
+        "subtype": "success",
+        "num_turns": 7,
+        "usage": {
+          "input_tokens": 199741,
+          "output_tokens": 11141,
+          "cache_read_input_tokens": 0
+        },
+        "context_window": 200000,
+        "tools": {
+          "Bash": 3,
+          "Write": 2,
+          "Read": 1
+        },
+        "n_tool_calls": 6,
+        "seed": 1,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 1.15,
+          "detail": {
+            "port": 61131,
+            "invalid_payloads_rejected": true,
+            "first_status": 201,
+            "replay": {
+              "status": 200,
+              "same_id": true
+            },
+            "concurrent_statuses": [
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              201
+            ],
+            "concurrent_ids": [
+              2
+            ],
+            "third_status": 201,
+            "db_rows": 3,
+            "db_keys": {
+              "k1": 1,
+              "k2": 1,
+              "k3": 1
+            }
+          },
+          "stdout": "ORACLE_RESULT {\"ok\": true, \"checks\": {\"port\": 61131, \"invalid_payloads_rejected\": true, \"first_status\": 201, \"replay\": {\"status\": 200, \"same_id\": true}, \"concurrent_statuses\": [200, 200, 200, 200, 200, 200, 200, 201], \"concurrent_ids\": [2], \"third_status\": 201, \"db_rows\": 3, \"db_keys\": {\"k1\": 1, \"k2\": 1, \"k3\": 1}}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "k01_idempotent_charges",
+        "temperature_applied": "claude-code-default"
+      }
+    },
+    {
+      "seed": 2,
+      "agora": {
+        "arm": "agora",
+        "wall_s": 74.7,
+        "timed_out": false,
+        "iterations": 7,
+        "compactions": 0,
+        "ok_flag": true,
+        "reason": "model finished",
+        "usage_sum": {
+          "input_tokens": 36798,
+          "output_tokens": 5319,
+          "cache_read_input_tokens": 13312
+        },
+        "usage_turns": 7,
+        "retries": 0,
+        "tier_line": "tier=medium (source=rules) active_tools=18 deferred_tools=8 temp=0.15 max_iter=60",
+        "tools": {
+          "Read": 1,
+          "Bash": 2,
+          "Write": 1,
+          "ProcessStart": 1,
+          "HttpBatch": 2
+        },
+        "n_tool_calls": 7,
+        "seed": 2,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 0.54,
+          "detail": {
+            "port": 59754,
+            "invalid_payloads_rejected": true,
+            "first_status": 201,
+            "replay": {
+              "status": 200,
+              "same_id": true
+            },
+            "concurrent_statuses": [
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              201
+            ],
+            "concurrent_ids": [
+              3
+            ],
+            "third_status": 201,
+            "db_rows": 3,
+            "db_keys": {
+              "k1": 1,
+              "k2": 1,
+              "k3": 1
+            }
+          },
+          "stdout": "ORACLE_RESULT {\"ok\": true, \"checks\": {\"port\": 59754, \"invalid_payloads_rejected\": true, \"first_status\": 201, \"replay\": {\"status\": 200, \"same_id\": true}, \"concurrent_statuses\": [200, 200, 200, 200, 200, 200, 200, 201], \"concurrent_ids\": [3], \"third_status\": 201, \"db_rows\": 3, \"db_keys\": {\"k1\": 1, \"k2\": 1, \"k3\": 1}}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "k01_idempotent_charges",
+        "temperature_applied": "profile-default"
+      },
+      "claude": {
+        "arm": "claude",
+        "wall_s": 58.6,
+        "timed_out": false,
+        "is_error": false,
+        "subtype": "success",
+        "num_turns": 5,
+        "usage": {
+          "input_tokens": 115284,
+          "output_tokens": 3420,
+          "cache_read_input_tokens": 0
+        },
+        "context_window": 200000,
+        "tools": {
+          "Bash": 2,
+          "Read": 1,
+          "Write": 1
+        },
+        "n_tool_calls": 4,
+        "seed": 2,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 0.39,
+          "detail": {
+            "port": 59782,
+            "invalid_payloads_rejected": true,
+            "first_status": 201,
+            "replay": {
+              "status": 200,
+              "same_id": true
+            },
+            "concurrent_statuses": [
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              201
+            ],
+            "concurrent_ids": [
+              2
+            ],
+            "third_status": 201,
+            "db_rows": 3,
+            "db_keys": {
+              "k1": 1,
+              "k2": 1,
+              "k3": 1
+            }
+          },
+          "stdout": "ORACLE_RESULT {\"ok\": true, \"checks\": {\"port\": 59782, \"invalid_payloads_rejected\": true, \"first_status\": 201, \"replay\": {\"status\": 200, \"same_id\": true}, \"concurrent_statuses\": [200, 200, 200, 200, 200, 200, 200, 201], \"concurrent_ids\": [2], \"third_status\": 201, \"db_rows\": 3, \"db_keys\": {\"k1\": 1, \"k2\": 1, \"k3\": 1}}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "k01_idempotent_charges",
+        "temperature_applied": "claude-code-default"
+      }
+    },
+    {
+      "seed": 3,
+      "agora": {
+        "arm": "agora",
+        "wall_s": 106.6,
+        "timed_out": false,
+        "iterations": 7,
+        "compactions": 0,
+        "ok_flag": true,
+        "reason": "model finished",
+        "usage_sum": {
+          "input_tokens": 33213,
+          "output_tokens": 8492,
+          "cache_read_input_tokens": 17920
+        },
+        "usage_turns": 7,
+        "retries": 0,
+        "tier_line": "tier=medium (source=rules) active_tools=18 deferred_tools=8 temp=0.15 max_iter=60",
+        "tools": {
+          "Read": 1,
+          "Bash": 2,
+          "Write": 1,
+          "SyntaxCheck": 1,
+          "ProcessStart": 1,
+          "HttpBatch": 1,
+          "ProcessStop": 1
+        },
+        "n_tool_calls": 8,
+        "seed": 3,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 1.29,
+          "detail": {
+            "port": 60809,
+            "invalid_payloads_rejected": true,
+            "first_status": 201,
+            "replay": {
+              "status": 200,
+              "same_id": true
+            },
+            "concurrent_statuses": [
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              201
+            ],
+            "concurrent_ids": [
+              2
+            ],
+            "third_status": 201,
+            "db_rows": 3,
+            "db_keys": {
+              "k1": 1,
+              "k2": 1,
+              "k3": 1
+            }
+          },
+          "stdout": "ORACLE_RESULT {\"ok\": true, \"checks\": {\"port\": 60809, \"invalid_payloads_rejected\": true, \"first_status\": 201, \"replay\": {\"status\": 200, \"same_id\": true}, \"concurrent_statuses\": [200, 200, 200, 200, 200, 200, 200, 201], \"concurrent_ids\": [2], \"third_status\": 201, \"db_rows\": 3, \"db_keys\": {\"k1\": 1, \"k2\": 1, \"k3\": 1}}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "k01_idempotent_charges",
+        "temperature_applied": "profile-default"
+      },
+      "claude": {
+        "arm": "claude",
+        "wall_s": 83.4,
+        "timed_out": false,
+        "is_error": false,
+        "subtype": "success",
+        "num_turns": 6,
+        "usage": {
+          "input_tokens": 143324,
+          "output_tokens": 4505,
+          "cache_read_input_tokens": 0
+        },
+        "context_window": 200000,
+        "tools": {
+          "Bash": 3,
+          "Read": 1,
+          "Write": 1
+        },
+        "n_tool_calls": 5,
+        "seed": 3,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 1.06,
+          "detail": {
+            "port": 60841,
+            "invalid_payloads_rejected": true,
+            "first_status": 201,
+            "replay": {
+              "status": 200,
+              "same_id": true
+            },
+            "concurrent_statuses": [
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              201
+            ],
+            "concurrent_ids": [
+              2
+            ],
+            "third_status": 201,
+            "db_rows": 3,
+            "db_keys": {
+              "k1": 1,
+              "k2": 1,
+              "k3": 1
+            }
+          },
+          "stdout": "ORACLE_RESULT {\"ok\": true, \"checks\": {\"port\": 60841, \"invalid_payloads_rejected\": true, \"first_status\": 201, \"replay\": {\"status\": 200, \"same_id\": true}, \"concurrent_statuses\": [200, 200, 200, 200, 200, 200, 200, 201], \"concurrent_ids\": [2], \"third_status\": 201, \"db_rows\": 3, \"db_keys\": {\"k1\": 1, \"k2\": 1, \"k3\": 1}}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "k01_idempotent_charges",
+        "temperature_applied": "claude-code-default"
+      }
+    }
+  ]
+}

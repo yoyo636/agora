@@ -75,8 +75,15 @@ RESIDUAL_ASYMMETRIES = [
 ]
 
 
+_PATH_RES = (
+    (re.compile(r"(?:/private)?/var/folders/[^\s\"'\\]+"), "<tmp>"),
+    (re.compile(r"/tmp/[^\s\"'\\]+"), "<tmp>"),
+    (re.compile(r"/Users/[^/\s\"'\\]+"), "/Users/<user>"),
+)
+
+
 def sanitize(obj):
-    """Strip workdir/api keys and redact sk-... tokens recursively before persisting."""
+    """Strip workdir/api keys and redact sk-... tokens and local machine paths before persisting."""
     if isinstance(obj, dict):
         out = {}
         for k, v in obj.items():
@@ -87,7 +94,10 @@ def sanitize(obj):
     if isinstance(obj, list):
         return [sanitize(x) for x in obj]
     if isinstance(obj, str):
-        return _SECRET_RE.sub("sk-***", obj)
+        cleaned = _SECRET_RE.sub("sk-***", obj)
+        for pattern, repl in _PATH_RES:
+            cleaned = pattern.sub(repl, cleaned)
+        return cleaned
     return obj
 
 
@@ -491,7 +501,7 @@ def main() -> None:
         write_task_result(out_dir, tid, collected[tid])
     write_metadata(out_dir, args, seeds, prices)
     summary = summarize_results.summarize(str(out_dir), prices)
-    (out_dir / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
+    (out_dir / "summary.json").write_text(json.dumps(sanitize(summary), ensure_ascii=False, indent=2), encoding="utf-8")
     md = summarize_results.render(str(out_dir), prices)
     (out_dir / "SUMMARY.md").write_text(md + "\n", encoding="utf-8")
     print("wrote %s (%d task files, summary.json, SUMMARY.md)" % (out_dir, len(collected)), flush=True)

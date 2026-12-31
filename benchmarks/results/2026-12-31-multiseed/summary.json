@@ -1,0 +1,375 @@
+{
+  "schema": "agora-ab-summary-v1",
+  "runs": 9,
+  "tasks": [
+    "b02_manifold_cup",
+    "g02_asset_pipeline",
+    "k01_idempotent_charges"
+  ],
+  "prices_cny_per_1m_tokens": [
+    1.0,
+    0.1,
+    4.0
+  ],
+  "arms": {
+    "agora": {
+      "label": "Agora",
+      "runs": 9,
+      "tasks": 3,
+      "oracle_pass": 9,
+      "pass_rate": 1.0,
+      "wilson_95": [
+        0.7008,
+        1.0
+      ],
+      "clean_finish": 9,
+      "clean_rate": 1.0,
+      "mean_wall_s": 97.4,
+      "tool_calls": 98,
+      "input_tokens": 306405,
+      "cache_read_tokens": 242176,
+      "output_tokens": 41021,
+      "cost_cny": 0.4947,
+      "cost_runs": 9,
+      "cost_per_passing_task_cny": 0.055
+    },
+    "claude": {
+      "label": "Claude Code",
+      "runs": 9,
+      "tasks": 3,
+      "oracle_pass": 9,
+      "pass_rate": 1.0,
+      "wilson_95": [
+        0.7008,
+        1.0
+      ],
+      "clean_finish": 9,
+      "clean_rate": 1.0,
+      "mean_wall_s": 197.7,
+      "tool_calls": 81,
+      "input_tokens": 2697093,
+      "cache_read_tokens": 0,
+      "output_tokens": 92740,
+      "cost_cny": 3.0681,
+      "cost_runs": 9,
+      "cost_per_passing_task_cny": 0.3409
+    }
+  },
+  "paired": {
+    "agora_vs_claude": {
+      "both_pass": 9,
+      "only_agora": 0,
+      "only_claude": 0,
+      "neither": 0,
+      "n": 9
+    }
+  },
+  "records": [
+    {
+      "task": "b02_manifold_cup",
+      "seed": 1,
+      "arm": "agora",
+      "oracle": true,
+      "clean": true,
+      "iters": 11,
+      "tools": 10,
+      "wall": 148.1,
+      "tokens": [
+        35924,
+        37376,
+        4099
+      ],
+      "reason": "model finished",
+      "cost": 0.0561
+    },
+    {
+      "task": "b02_manifold_cup",
+      "seed": 1,
+      "arm": "claude",
+      "oracle": true,
+      "clean": true,
+      "iters": 16,
+      "tools": 15,
+      "wall": 504.7,
+      "tokens": [
+        626781,
+        0,
+        25677
+      ],
+      "reason": "success",
+      "cost": 0.7295
+    },
+    {
+      "task": "b02_manifold_cup",
+      "seed": 2,
+      "arm": "agora",
+      "oracle": true,
+      "clean": true,
+      "iters": 6,
+      "tools": 6,
+      "wall": 101.6,
+      "tokens": [
+        19985,
+        12288,
+        2714
+      ],
+      "reason": "model finished",
+      "cost": 0.0321
+    },
+    {
+      "task": "b02_manifold_cup",
+      "seed": 2,
+      "arm": "claude",
+      "oracle": true,
+      "clean": true,
+      "iters": 23,
+      "tools": 22,
+      "wall": 549.3,
+      "tokens": [
+        791713,
+        0,
+        26146
+      ],
+      "reason": "success",
+      "cost": 0.8963
+    },
+    {
+      "task": "b02_manifold_cup",
+      "seed": 3,
+      "arm": "agora",
+      "oracle": true,
+      "clean": true,
+      "iters": 7,
+      "tools": 8,
+      "wall": 104.6,
+      "tokens": [
+        25141,
+        17408,
+        4056
+      ],
+      "reason": "model finished",
+      "cost": 0.0431
+    },
+    {
+      "task": "b02_manifold_cup",
+      "seed": 3,
+      "arm": "claude",
+      "oracle": true,
+      "clean": true,
+      "iters": 11,
+      "tools": 10,
+      "wall": 217.1,
+      "tokens": [
+        359969,
+        0,
+        14425
+      ],
+      "reason": "success",
+      "cost": 0.4177
+    },
+    {
+      "task": "g02_asset_pipeline",
+      "seed": 1,
+      "arm": "agora",
+      "oracle": true,
+      "clean": true,
+      "iters": 11,
+      "tools": 11,
+      "wall": 76.3,
+      "tokens": [
+        31889,
+        30208,
+        2397
+      ],
+      "reason": "model finished",
+      "cost": 0.0445
+    },
+    {
+      "task": "g02_asset_pipeline",
+      "seed": 1,
+      "arm": "claude",
+      "oracle": true,
+      "clean": true,
+      "iters": 6,
+      "tools": 5,
+      "wall": 71.4,
+      "tokens": [
+        136285,
+        0,
+        2382
+      ],
+      "reason": "success",
+      "cost": 0.1458
+    },
+    {
+      "task": "g02_asset_pipeline",
+      "seed": 2,
+      "arm": "agora",
+      "oracle": true,
+      "clean": true,
+      "iters": 13,
+      "tools": 14,
+      "wall": 70.2,
+      "tokens": [
+        48497,
+        43520,
+        3254
+      ],
+      "reason": "model finished",
+      "cost": 0.0659
+    },
+    {
+      "task": "g02_asset_pipeline",
+      "seed": 2,
+      "arm": "claude",
+      "oracle": true,
+      "clean": true,
+      "iters": 7,
+      "tools": 6,
+      "wall": 63.0,
+      "tokens": [
+        134318,
+        0,
+        1839
+      ],
+      "reason": "success",
+      "cost": 0.1417
+    },
+    {
+      "task": "g02_asset_pipeline",
+      "seed": 3,
+      "arm": "agora",
+      "oracle": true,
+      "clean": true,
+      "iters": 13,
+      "tools": 14,
+      "wall": 105.5,
+      "tokens": [
+        50939,
+        42496,
+        4217
+      ],
+      "reason": "model finished",
+      "cost": 0.0721
+    },
+    {
+      "task": "g02_asset_pipeline",
+      "seed": 3,
+      "arm": "claude",
+      "oracle": true,
+      "clean": true,
+      "iters": 9,
+      "tools": 8,
+      "wall": 94.0,
+      "tokens": [
+        189678,
+        0,
+        3205
+      ],
+      "reason": "success",
+      "cost": 0.2025
+    },
+    {
+      "task": "k01_idempotent_charges",
+      "seed": 1,
+      "arm": "agora",
+      "oracle": true,
+      "clean": true,
+      "iters": 7,
+      "tools": 20,
+      "wall": 88.8,
+      "tokens": [
+        24019,
+        27648,
+        6473
+      ],
+      "reason": "verified (stopped after verification plateau)",
+      "cost": 0.0527
+    },
+    {
+      "task": "k01_idempotent_charges",
+      "seed": 1,
+      "arm": "claude",
+      "oracle": true,
+      "clean": true,
+      "iters": 7,
+      "tools": 6,
+      "wall": 137.7,
+      "tokens": [
+        199741,
+        0,
+        11141
+      ],
+      "reason": "success",
+      "cost": 0.2443
+    },
+    {
+      "task": "k01_idempotent_charges",
+      "seed": 2,
+      "arm": "agora",
+      "oracle": true,
+      "clean": true,
+      "iters": 7,
+      "tools": 7,
+      "wall": 74.7,
+      "tokens": [
+        36798,
+        13312,
+        5319
+      ],
+      "reason": "model finished",
+      "cost": 0.0594
+    },
+    {
+      "task": "k01_idempotent_charges",
+      "seed": 2,
+      "arm": "claude",
+      "oracle": true,
+      "clean": true,
+      "iters": 5,
+      "tools": 4,
+      "wall": 58.6,
+      "tokens": [
+        115284,
+        0,
+        3420
+      ],
+      "reason": "success",
+      "cost": 0.129
+    },
+    {
+      "task": "k01_idempotent_charges",
+      "seed": 3,
+      "arm": "agora",
+      "oracle": true,
+      "clean": true,
+      "iters": 7,
+      "tools": 8,
+      "wall": 106.6,
+      "tokens": [
+        33213,
+        17920,
+        8492
+      ],
+      "reason": "model finished",
+      "cost": 0.069
+    },
+    {
+      "task": "k01_idempotent_charges",
+      "seed": 3,
+      "arm": "claude",
+      "oracle": true,
+      "clean": true,
+      "iters": 6,
+      "tools": 5,
+      "wall": 83.4,
+      "tokens": [
+        143324,
+        0,
+        4505
+      ],
+      "reason": "success",
+      "cost": 0.1613
+    }
+  ]
+}

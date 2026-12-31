@@ -1,0 +1,345 @@
+{
+  "task": "g02_asset_pipeline",
+  "runs": [
+    {
+      "seed": 1,
+      "agora": {
+        "arm": "agora",
+        "wall_s": 76.3,
+        "timed_out": false,
+        "iterations": 11,
+        "compactions": 0,
+        "ok_flag": true,
+        "reason": "model finished",
+        "usage_sum": {
+          "input_tokens": 31889,
+          "output_tokens": 2397,
+          "cache_read_input_tokens": 30208
+        },
+        "usage_turns": 11,
+        "retries": 0,
+        "tier_line": "tier=medium (source=rules) active_tools=14 deferred_tools=14 temp=0.15 max_iter=60",
+        "tools": {
+          "Bash": 3,
+          "Write": 3,
+          "MultiEdit": 2,
+          "Read": 1,
+          "GodotCheck": 1,
+          "GodotRun": 1
+        },
+        "n_tool_calls": 11,
+        "seed": 1,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 15.51,
+          "detail": {
+            "collider_box_size": [
+              2.0,
+              2.0,
+              2.0
+            ],
+            "collider_node": true,
+            "collider_position": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "collider_shapes": 1,
+            "crate_mesh_aabb_size": [
+              2.0,
+              2.0,
+              2.0
+            ],
+            "crate_meshes": 1,
+            "crate_node": true,
+            "root_node": "Level"
+          },
+          "stdout": "ORACLE_RESULT {\"ok\": true, \"checks\": {\"collider_box_size\": [2.0, 2.0, 2.0], \"collider_node\": true, \"collider_position\": [0.0, 1.0, 0.0], \"collider_shapes\": 1, \"crate_mesh_aabb_size\": [2.0, 2.0, 2.0], \"crate_meshes\": 1, \"crate_node\": true, \"root_node\": \"Level\"}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "g02_asset_pipeline",
+        "temperature_applied": "profile-default"
+      },
+      "claude": {
+        "arm": "claude",
+        "wall_s": 71.4,
+        "timed_out": false,
+        "is_error": false,
+        "subtype": "success",
+        "num_turns": 6,
+        "usage": {
+          "input_tokens": 136285,
+          "output_tokens": 2382,
+          "cache_read_input_tokens": 0
+        },
+        "context_window": 200000,
+        "tools": {
+          "Bash": 5
+        },
+        "n_tool_calls": 5,
+        "seed": 1,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 15.51,
+          "detail": {
+            "collider_box_size": [
+              2.0,
+              2.0,
+              2.0
+            ],
+            "collider_node": true,
+            "collider_position": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "collider_shapes": 1,
+            "crate_mesh_aabb_size": [
+              2.0,
+              2.0,
+              2.0
+            ],
+            "crate_meshes": 1,
+            "crate_node": true,
+            "root_node": "Level"
+          },
+          "stdout": "ORACLE_RESULT {\"ok\": true, \"checks\": {\"collider_box_size\": [2.0, 2.0, 2.0], \"collider_node\": true, \"collider_position\": [0.0, 1.0, 0.0], \"collider_shapes\": 1, \"crate_mesh_aabb_size\": [2.0, 2.0, 2.0], \"crate_meshes\": 1, \"crate_node\": true, \"root_node\": \"Level\"}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "g02_asset_pipeline",
+        "temperature_applied": "claude-code-default"
+      }
+    },
+    {
+      "seed": 2,
+      "agora": {
+        "arm": "agora",
+        "wall_s": 70.2,
+        "timed_out": false,
+        "iterations": 13,
+        "compactions": 0,
+        "ok_flag": true,
+        "reason": "model finished",
+        "usage_sum": {
+          "input_tokens": 48497,
+          "output_tokens": 3254,
+          "cache_read_input_tokens": 43520
+        },
+        "usage_turns": 13,
+        "retries": 0,
+        "tier_line": "tier=medium (source=rules) active_tools=14 deferred_tools=14 temp=0.15 max_iter=60",
+        "tools": {
+          "Bash": 4,
+          "Write": 3,
+          "MultiEdit": 4,
+          "Read": 2,
+          "GodotCheck": 1
+        },
+        "n_tool_calls": 14,
+        "seed": 2,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 3.94,
+          "detail": {
+            "collider_box_size": [
+              2.0,
+              2.0,
+              2.0
+            ],
+            "collider_node": true,
+            "collider_position": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "collider_shapes": 1,
+            "crate_mesh_aabb_size": [
+              2.0,
+              2.0,
+              2.0
+            ],
+            "crate_meshes": 1,
+            "crate_node": true,
+            "root_node": "Level"
+          },
+          "stdout": "ORACLE_RESULT {\"ok\": true, \"checks\": {\"collider_box_size\": [2.0, 2.0, 2.0], \"collider_node\": true, \"collider_position\": [0.0, 1.0, 0.0], \"collider_shapes\": 1, \"crate_mesh_aabb_size\": [2.0, 2.0, 2.0], \"crate_meshes\": 1, \"crate_node\": true, \"root_node\": \"Level\"}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "g02_asset_pipeline",
+        "temperature_applied": "profile-default"
+      },
+      "claude": {
+        "arm": "claude",
+        "wall_s": 63.0,
+        "timed_out": false,
+        "is_error": false,
+        "subtype": "success",
+        "num_turns": 7,
+        "usage": {
+          "input_tokens": 134318,
+          "output_tokens": 1839,
+          "cache_read_input_tokens": 0
+        },
+        "context_window": 200000,
+        "tools": {
+          "Bash": 4,
+          "Write": 2
+        },
+        "n_tool_calls": 6,
+        "seed": 2,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 3.87,
+          "detail": {
+            "collider_box_size": [
+              2.0,
+              2.0,
+              2.0
+            ],
+            "collider_node": true,
+            "collider_position": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "collider_shapes": 1,
+            "crate_mesh_aabb_size": [
+              2.0,
+              2.0,
+              2.0
+            ],
+            "crate_meshes": 1,
+            "crate_node": true,
+            "root_node": "Level"
+          },
+          "stdout": "ORACLE_RESULT {\"ok\": true, \"checks\": {\"collider_box_size\": [2.0, 2.0, 2.0], \"collider_node\": true, \"collider_position\": [0.0, 1.0, 0.0], \"collider_shapes\": 1, \"crate_mesh_aabb_size\": [2.0, 2.0, 2.0], \"crate_meshes\": 1, \"crate_node\": true, \"root_node\": \"Level\"}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "g02_asset_pipeline",
+        "temperature_applied": "claude-code-default"
+      }
+    },
+    {
+      "seed": 3,
+      "agora": {
+        "arm": "agora",
+        "wall_s": 105.5,
+        "timed_out": false,
+        "iterations": 13,
+        "compactions": 0,
+        "ok_flag": true,
+        "reason": "model finished",
+        "usage_sum": {
+          "input_tokens": 50939,
+          "output_tokens": 4217,
+          "cache_read_input_tokens": 42496
+        },
+        "usage_turns": 13,
+        "retries": 0,
+        "tier_line": "tier=medium (source=rules) active_tools=14 deferred_tools=14 temp=0.15 max_iter=60",
+        "tools": {
+          "Bash": 6,
+          "Write": 4,
+          "Read": 1,
+          "MultiEdit": 1,
+          "GodotCheck": 1,
+          "GodotRun": 1
+        },
+        "n_tool_calls": 14,
+        "seed": 3,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 16.58,
+          "detail": {
+            "collider_box_size": [
+              2.0,
+              2.0,
+              2.0
+            ],
+            "collider_node": true,
+            "collider_position": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "collider_shapes": 1,
+            "crate_mesh_aabb_size": [
+              2.0,
+              2.0,
+              2.0
+            ],
+            "crate_meshes": 1,
+            "crate_node": true,
+            "root_node": "Level"
+          },
+          "stdout": "ORACLE_RESULT {\"ok\": true, \"checks\": {\"collider_box_size\": [2.0, 2.0, 2.0], \"collider_node\": true, \"collider_position\": [0.0, 1.0, 0.0], \"collider_shapes\": 1, \"crate_mesh_aabb_size\": [2.0, 2.0, 2.0], \"crate_meshes\": 1, \"crate_node\": true, \"root_node\": \"Level\"}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "g02_asset_pipeline",
+        "temperature_applied": "profile-default"
+      },
+      "claude": {
+        "arm": "claude",
+        "wall_s": 94.0,
+        "timed_out": false,
+        "is_error": false,
+        "subtype": "success",
+        "num_turns": 9,
+        "usage": {
+          "input_tokens": 189678,
+          "output_tokens": 3205,
+          "cache_read_input_tokens": 0
+        },
+        "context_window": 200000,
+        "tools": {
+          "Bash": 6,
+          "Write": 2
+        },
+        "n_tool_calls": 8,
+        "seed": 3,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 19.26,
+          "detail": {
+            "collider_box_size": [
+              2.0,
+              2.0,
+              2.0
+            ],
+            "collider_node": true,
+            "collider_position": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "collider_shapes": 1,
+            "crate_mesh_aabb_size": [
+              2.0,
+              2.0,
+              2.0
+            ],
+            "crate_meshes": 1,
+            "crate_node": true,
+            "root_node": "Level"
+          },
+          "stdout": "ORACLE_RESULT {\"ok\": true, \"checks\": {\"collider_box_size\": [2.0, 2.0, 2.0], \"collider_node\": true, \"collider_position\": [0.0, 1.0, 0.0], \"collider_shapes\": 1, \"crate_mesh_aabb_size\": [2.0, 2.0, 2.0], \"crate_meshes\": 1, \"crate_node\": true, \"root_node\": \"Level\"}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "g02_asset_pipeline",
+        "temperature_applied": "claude-code-default"
+      }
+    }
+  ]
+}

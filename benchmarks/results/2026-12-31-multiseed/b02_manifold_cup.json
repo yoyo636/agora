@@ -1,0 +1,572 @@
+{
+  "task": "b02_manifold_cup",
+  "runs": [
+    {
+      "seed": 1,
+      "agora": {
+        "arm": "agora",
+        "wall_s": 148.1,
+        "timed_out": false,
+        "iterations": 11,
+        "compactions": 0,
+        "ok_flag": true,
+        "reason": "model finished",
+        "usage_sum": {
+          "input_tokens": 35924,
+          "output_tokens": 4099,
+          "cache_read_input_tokens": 37376
+        },
+        "usage_turns": 11,
+        "retries": 0,
+        "tier_line": "tier=medium (source=rules) active_tools=15 deferred_tools=14 temp=0.15 max_iter=60",
+        "tools": {
+          "Bash": 1,
+          "Write": 2,
+          "BlenderRun": 3,
+          "Edit": 2,
+          "Read": 1,
+          "BlenderInspect": 1
+        },
+        "n_tool_calls": 10,
+        "seed": 1,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 14.67,
+          "detail": {
+            "build_rc": 0,
+            "blend_exists": true,
+            "glb_exists": true,
+            "objects": [
+              "Cup"
+            ],
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "rotation": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "bbox": {
+              "min": [
+                -0.048,
+                -0.048,
+                0.0
+              ],
+              "max": [
+                0.048,
+                0.048,
+                0.12
+              ]
+            },
+            "non_manifold_edges": 0,
+            "boundary_edges": 0,
+            "loose_verts": 0,
+            "components": 1,
+            "ngons": 0,
+            "triangles": 384,
+            "signed_volume": 0.00032462,
+            "materials": [
+              "Glaze"
+            ],
+            "base_color": [
+              0.55,
+              0.75,
+              0.68
+            ],
+            "roughness": 0.25,
+            "glb_objects": [
+              "Cup"
+            ],
+            "glb_dimensions": [
+              0.096,
+              0.096,
+              0.12
+            ]
+          },
+          "stdout": "00:09.964  blend            | Read blend: \"<tmp>\"\n16:15:36 | INFO: Data are loaded, start creating Blender stuff\n16:15:36 | INFO: Blender create Mesh node CupMesh\n16:15:36 | INFO: glTF import finished in 0.02s\nBlender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:49:19)\nORACLE_RESULT {\"ok\": true, \"checks\": {\"build_rc\": 0, \"blend_exists\": true, \"glb_exists\": true, \"objects\": [\"Cup\"], \"location\": [0.0, 0.0, 0.0], \"scale\": [1.0, 1.0, 1.0], \"rotation\": [0.0, 0.0, 0.0], \"bbox\": {\"min\": [-0.048, -0.048, 0.0], \"max\": [0.048, 0.048, 0.12]}, \"non_manifold_edges\": 0, \"boundary_edges\": 0, \"loose_verts\": 0, \"components\": 1, \"ngons\": 0, \"triangles\": 384, \"signed_volume\": 0.00032462, \"materials\": [\"Glaze\"], \"base_color\": [0.55, 0.75, 0.68], \"roughness\": 0.25, \"glb_objects\": [\"Cup\"], \"glb_dimensions\": [0.096, 0.096, 0.12]}, \"errors\": []}\n",
+          "stderr": "/Users/<user>/Projects/agora/training/tasks/blender/b02_manifold_cup/oracle.py:54: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0\n  if material is None or not material.use_nodes or material.node_tree is None:\n"
+        },
+        "task": "b02_manifold_cup",
+        "temperature_applied": "profile-default"
+      },
+      "claude": {
+        "arm": "claude",
+        "wall_s": 504.7,
+        "timed_out": false,
+        "is_error": false,
+        "subtype": "success",
+        "num_turns": 16,
+        "usage": {
+          "input_tokens": 626781,
+          "output_tokens": 25677,
+          "cache_read_input_tokens": 0
+        },
+        "context_window": 200000,
+        "tools": {
+          "Bash": 11,
+          "Write": 2,
+          "Read": 2
+        },
+        "n_tool_calls": 15,
+        "seed": 1,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 12.48,
+          "detail": {
+            "build_rc": 0,
+            "blend_exists": true,
+            "glb_exists": true,
+            "objects": [
+              "Cup"
+            ],
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "rotation": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "bbox": {
+              "min": [
+                -0.0556,
+                -0.0556,
+                0.0
+              ],
+              "max": [
+                0.0556,
+                0.0556,
+                0.118
+              ]
+            },
+            "non_manifold_edges": 0,
+            "boundary_edges": 0,
+            "loose_verts": 0,
+            "components": 1,
+            "ngons": 0,
+            "triangles": 448,
+            "signed_volume": 0.00031509,
+            "materials": [
+              "Glaze"
+            ],
+            "base_color": [
+              0.55,
+              0.75,
+              0.68
+            ],
+            "roughness": 0.25,
+            "glb_objects": [
+              "Cup"
+            ],
+            "glb_dimensions": [
+              0.1112,
+              0.1112,
+              0.118
+            ]
+          },
+          "stdout": "00:09.358  blend            | Read blend: \"<tmp>\"\n16:15:48 | INFO: Data are loaded, start creating Blender stuff\n16:15:48 | INFO: Blender create Mesh node Cup\n16:15:48 | INFO: glTF import finished in 0.01s\nBlender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:49:19)\nORACLE_RESULT {\"ok\": true, \"checks\": {\"build_rc\": 0, \"blend_exists\": true, \"glb_exists\": true, \"objects\": [\"Cup\"], \"location\": [0.0, 0.0, 0.0], \"scale\": [1.0, 1.0, 1.0], \"rotation\": [0.0, 0.0, 0.0], \"bbox\": {\"min\": [-0.0556, -0.0556, 0.0], \"max\": [0.0556, 0.0556, 0.118]}, \"non_manifold_edges\": 0, \"boundary_edges\": 0, \"loose_verts\": 0, \"components\": 1, \"ngons\": 0, \"triangles\": 448, \"signed_volume\": 0.00031509, \"materials\": [\"Glaze\"], \"base_color\": [0.55, 0.75, 0.68], \"roughness\": 0.25, \"glb_objects\": [\"Cup\"], \"glb_dimensions\": [0.1112, 0.1112, 0.118]}, \"errors\": []}\n",
+          "stderr": "/Users/<user>/Projects/agora/training/tasks/blender/b02_manifold_cup/oracle.py:54: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0\n  if material is None or not material.use_nodes or material.node_tree is None:\n"
+        },
+        "task": "b02_manifold_cup",
+        "temperature_applied": "claude-code-default"
+      }
+    },
+    {
+      "seed": 2,
+      "agora": {
+        "arm": "agora",
+        "wall_s": 101.6,
+        "timed_out": false,
+        "iterations": 6,
+        "compactions": 0,
+        "ok_flag": true,
+        "reason": "model finished",
+        "usage_sum": {
+          "input_tokens": 19985,
+          "output_tokens": 2714,
+          "cache_read_input_tokens": 12288
+        },
+        "usage_turns": 6,
+        "retries": 0,
+        "tier_line": "tier=medium (source=rules) active_tools=15 deferred_tools=14 temp=0.15 max_iter=60",
+        "tools": {
+          "Bash": 1,
+          "Write": 1,
+          "Edit": 1,
+          "BlenderRun": 1,
+          "BlenderInspect": 2
+        },
+        "n_tool_calls": 6,
+        "seed": 2,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 9.61,
+          "detail": {
+            "build_rc": 0,
+            "blend_exists": true,
+            "glb_exists": true,
+            "objects": [
+              "Cup"
+            ],
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "rotation": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "bbox": {
+              "min": [
+                -0.055,
+                -0.055,
+                0.0
+              ],
+              "max": [
+                0.055,
+                0.055,
+                0.12
+              ]
+            },
+            "non_manifold_edges": 0,
+            "boundary_edges": 0,
+            "loose_verts": 0,
+            "components": 1,
+            "ngons": 0,
+            "triangles": 128,
+            "signed_volume": 0.00100608,
+            "materials": [
+              "Glaze"
+            ],
+            "base_color": [
+              0.55,
+              0.75,
+              0.68
+            ],
+            "roughness": 0.25,
+            "glb_objects": [
+              "Cup"
+            ],
+            "glb_dimensions": [
+              0.11,
+              0.11,
+              0.12
+            ]
+          },
+          "stdout": "00:07.121  blend            | Read blend: \"<tmp>\"\n16:25:08 | INFO: Data are loaded, start creating Blender stuff\n16:25:08 | INFO: Blender create Mesh node CupMesh\n16:25:08 | INFO: glTF import finished in 0.01s\nBlender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:49:19)\nORACLE_RESULT {\"ok\": true, \"checks\": {\"build_rc\": 0, \"blend_exists\": true, \"glb_exists\": true, \"objects\": [\"Cup\"], \"location\": [0.0, 0.0, 0.0], \"scale\": [1.0, 1.0, 1.0], \"rotation\": [0.0, 0.0, 0.0], \"bbox\": {\"min\": [-0.055, -0.055, 0.0], \"max\": [0.055, 0.055, 0.12]}, \"non_manifold_edges\": 0, \"boundary_edges\": 0, \"loose_verts\": 0, \"components\": 1, \"ngons\": 0, \"triangles\": 128, \"signed_volume\": 0.00100608, \"materials\": [\"Glaze\"], \"base_color\": [0.55, 0.75, 0.68], \"roughness\": 0.25, \"glb_objects\": [\"Cup\"], \"glb_dimensions\": [0.11, 0.11, 0.12]}, \"errors\": []}\n",
+          "stderr": "/Users/<user>/Projects/agora/training/tasks/blender/b02_manifold_cup/oracle.py:54: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0\n  if material is None or not material.use_nodes or material.node_tree is None:\n"
+        },
+        "task": "b02_manifold_cup",
+        "temperature_applied": "profile-default"
+      },
+      "claude": {
+        "arm": "claude",
+        "wall_s": 549.3,
+        "timed_out": false,
+        "is_error": false,
+        "subtype": "success",
+        "num_turns": 23,
+        "usage": {
+          "input_tokens": 791713,
+          "output_tokens": 26146,
+          "cache_read_input_tokens": 0
+        },
+        "context_window": 200000,
+        "tools": {
+          "Bash": 15,
+          "Write": 1,
+          "Edit": 4,
+          "Read": 2
+        },
+        "n_tool_calls": 22,
+        "seed": 2,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 9.32,
+          "detail": {
+            "build_rc": 0,
+            "blend_exists": true,
+            "glb_exists": true,
+            "objects": [
+              "Cup"
+            ],
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "rotation": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "bbox": {
+              "min": [
+                -0.052,
+                -0.052,
+                0.0
+              ],
+              "max": [
+                0.052,
+                0.052,
+                0.117
+              ]
+            },
+            "non_manifold_edges": 0,
+            "boundary_edges": 0,
+            "loose_verts": 0,
+            "components": 1,
+            "ngons": 0,
+            "triangles": 576,
+            "signed_volume": 0.00043434,
+            "materials": [
+              "Glaze"
+            ],
+            "base_color": [
+              0.55,
+              0.75,
+              0.68
+            ],
+            "roughness": 0.25,
+            "glb_objects": [
+              "Cup"
+            ],
+            "glb_dimensions": [
+              0.104,
+              0.104,
+              0.117
+            ]
+          },
+          "stdout": "00:06.584  blend            | Read blend: \"<tmp>\"\n16:25:17 | INFO: Data are loaded, start creating Blender stuff\n16:25:17 | INFO: Blender create Mesh node Cup\n16:25:17 | INFO: glTF import finished in 0.01s\nBlender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:49:19)\nORACLE_RESULT {\"ok\": true, \"checks\": {\"build_rc\": 0, \"blend_exists\": true, \"glb_exists\": true, \"objects\": [\"Cup\"], \"location\": [0.0, 0.0, 0.0], \"scale\": [1.0, 1.0, 1.0], \"rotation\": [0.0, 0.0, 0.0], \"bbox\": {\"min\": [-0.052, -0.052, 0.0], \"max\": [0.052, 0.052, 0.117]}, \"non_manifold_edges\": 0, \"boundary_edges\": 0, \"loose_verts\": 0, \"components\": 1, \"ngons\": 0, \"triangles\": 576, \"signed_volume\": 0.00043434, \"materials\": [\"Glaze\"], \"base_color\": [0.55, 0.75, 0.68], \"roughness\": 0.25, \"glb_objects\": [\"Cup\"], \"glb_dimensions\": [0.104, 0.104, 0.117]}, \"errors\": []}\n",
+          "stderr": "/Users/<user>/Projects/agora/training/tasks/blender/b02_manifold_cup/oracle.py:54: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0\n  if material is None or not material.use_nodes or material.node_tree is None:\n"
+        },
+        "task": "b02_manifold_cup",
+        "temperature_applied": "claude-code-default"
+      }
+    },
+    {
+      "seed": 3,
+      "agora": {
+        "arm": "agora",
+        "wall_s": 104.6,
+        "timed_out": false,
+        "iterations": 7,
+        "compactions": 0,
+        "ok_flag": true,
+        "reason": "model finished",
+        "usage_sum": {
+          "input_tokens": 25141,
+          "output_tokens": 4056,
+          "cache_read_input_tokens": 17408
+        },
+        "usage_turns": 7,
+        "retries": 0,
+        "tier_line": "tier=medium (source=rules) active_tools=15 deferred_tools=14 temp=0.15 max_iter=60",
+        "tools": {
+          "Bash": 1,
+          "Glob": 1,
+          "Write": 2,
+          "BlenderRun": 2,
+          "BlenderInspect": 1,
+          "BlenderRender": 1
+        },
+        "n_tool_calls": 8,
+        "seed": 3,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 3.55,
+          "detail": {
+            "build_rc": 0,
+            "blend_exists": true,
+            "glb_exists": true,
+            "objects": [
+              "Cup"
+            ],
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "rotation": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "bbox": {
+              "min": [
+                -0.05,
+                -0.05,
+                0.0
+              ],
+              "max": [
+                0.05,
+                0.05,
+                0.12
+              ]
+            },
+            "non_manifold_edges": 0,
+            "boundary_edges": 0,
+            "loose_verts": 0,
+            "components": 1,
+            "ngons": 0,
+            "triangles": 352,
+            "signed_volume": 0.0002207,
+            "materials": [
+              "Glaze"
+            ],
+            "base_color": [
+              0.55,
+              0.75,
+              0.68
+            ],
+            "roughness": 0.25,
+            "glb_objects": [
+              "Cup"
+            ],
+            "glb_dimensions": [
+              0.1,
+              0.1,
+              0.12
+            ]
+          },
+          "stdout": "00:02.619  blend            | Read blend: \"<tmp>\"\n16:05:37 | INFO: Data are loaded, start creating Blender stuff\n16:05:37 | INFO: Blender create Mesh node Cup\n16:05:37 | INFO: glTF import finished in 0.00s\nBlender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:49:19)\nORACLE_RESULT {\"ok\": true, \"checks\": {\"build_rc\": 0, \"blend_exists\": true, \"glb_exists\": true, \"objects\": [\"Cup\"], \"location\": [0.0, 0.0, 0.0], \"scale\": [1.0, 1.0, 1.0], \"rotation\": [0.0, 0.0, 0.0], \"bbox\": {\"min\": [-0.05, -0.05, 0.0], \"max\": [0.05, 0.05, 0.12]}, \"non_manifold_edges\": 0, \"boundary_edges\": 0, \"loose_verts\": 0, \"components\": 1, \"ngons\": 0, \"triangles\": 352, \"signed_volume\": 0.0002207, \"materials\": [\"Glaze\"], \"base_color\": [0.55, 0.75, 0.68], \"roughness\": 0.25, \"glb_objects\": [\"Cup\"], \"glb_dimensions\": [0.1, 0.1, 0.12]}, \"errors\": []}\n",
+          "stderr": "/Users/<user>/Projects/agora/training/tasks/blender/b02_manifold_cup/oracle.py:54: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0\n  if material is None or not material.use_nodes or material.node_tree is None:\n"
+        },
+        "task": "b02_manifold_cup",
+        "temperature_applied": "profile-default"
+      },
+      "claude": {
+        "arm": "claude",
+        "wall_s": 217.1,
+        "timed_out": false,
+        "is_error": false,
+        "subtype": "success",
+        "num_turns": 11,
+        "usage": {
+          "input_tokens": 359969,
+          "output_tokens": 14425,
+          "cache_read_input_tokens": 0
+        },
+        "context_window": 200000,
+        "tools": {
+          "Bash": 7,
+          "Write": 1,
+          "Read": 2
+        },
+        "n_tool_calls": 10,
+        "seed": 3,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 3.43,
+          "detail": {
+            "build_rc": 0,
+            "blend_exists": true,
+            "glb_exists": true,
+            "objects": [
+              "Cup"
+            ],
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "rotation": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "bbox": {
+              "min": [
+                -0.052,
+                -0.052,
+                0.0
+              ],
+              "max": [
+                0.052,
+                0.052,
+                0.115
+              ]
+            },
+            "non_manifold_edges": 0,
+            "boundary_edges": 0,
+            "loose_verts": 0,
+            "components": 1,
+            "ngons": 0,
+            "triangles": 440,
+            "signed_volume": 0.00016941,
+            "materials": [
+              "Glaze"
+            ],
+            "base_color": [
+              0.55,
+              0.75,
+              0.68
+            ],
+            "roughness": 0.22,
+            "glb_objects": [
+              "Cup"
+            ],
+            "glb_dimensions": [
+              0.104,
+              0.104,
+              0.115
+            ]
+          },
+          "stdout": "00:02.498  blend            | Read blend: \"<tmp>\"\n16:05:41 | INFO: Data are loaded, start creating Blender stuff\n16:05:41 | INFO: Blender create Mesh node Cup\n16:05:41 | INFO: glTF import finished in 0.00s\nBlender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:49:19)\nORACLE_RESULT {\"ok\": true, \"checks\": {\"build_rc\": 0, \"blend_exists\": true, \"glb_exists\": true, \"objects\": [\"Cup\"], \"location\": [0.0, 0.0, 0.0], \"scale\": [1.0, 1.0, 1.0], \"rotation\": [0.0, 0.0, 0.0], \"bbox\": {\"min\": [-0.052, -0.052, 0.0], \"max\": [0.052, 0.052, 0.115]}, \"non_manifold_edges\": 0, \"boundary_edges\": 0, \"loose_verts\": 0, \"components\": 1, \"ngons\": 0, \"triangles\": 440, \"signed_volume\": 0.00016941, \"materials\": [\"Glaze\"], \"base_color\": [0.55, 0.75, 0.68], \"roughness\": 0.22, \"glb_objects\": [\"Cup\"], \"glb_dimensions\": [0.104, 0.104, 0.115]}, \"errors\": []}\n",
+          "stderr": "/Users/<user>/Projects/agora/training/tasks/blender/b02_manifold_cup/oracle.py:54: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0\n  if material is None or not material.use_nodes or material.node_tree is None:\n"
+        },
+        "task": "b02_manifold_cup",
+        "temperature_applied": "claude-code-default"
+      }
+    }
+  ]
+}
