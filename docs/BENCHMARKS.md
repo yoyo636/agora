@@ -235,3 +235,22 @@ python3 benchmarks/ab_compare.py --tasks k01_idempotent_charges b02_manifold_cup
     --seeds 1,2,3 --arms agora,claude --claude-base-url http://127.0.0.1:18999 \
     --prices 1,0.1,4 --out benchmarks/results/2026-12-31-multiseed
 ```
+
+## 9. Fixed per-turn prompt footprint (offline, zero cost)
+
+Question: before any task-specific content, how much input does each harness send on **every** turn? Script: `benchmarks/prompt_footprint.py`; raw result: `benchmarks/results/2027-01-01-prompt-footprint/footprint.json` (with `SUMMARY.md`). Both CLIs ran once on the identical task prompt against a local stub (`127.0.0.1`) that records the first request body and answers HTTP 400 — no model is called, the run costs ¥0 and the counts are deterministic across repeats. Model id, tier detection and prices match §8 (`sensenova-6.9-flash` → `tier=medium`, 17 active tools + 9 deferred, ¥1 / ¥0.1 / ¥4 per 1M input / cache-read / output tokens).
+
+| Metric | Agora | Claude Code 2.1.178 | Ratio |
+|---|---:|---:|---:|
+| Main-turn request body | 12,420 B | 93,497 B | 7.5× smaller |
+| System prompt | 4,025 chars ≈ 1,007 tok | 5,942 chars ≈ 1,486 tok | 1.5× smaller |
+| Tools declared | 17 | 26 | — |
+| Tool schemas | ≈ 1,969 tok | ≈ 20,261 tok | 10.3× smaller |
+| Fixed overhead per turn (system + tools) | ≈ 2,976 tok | ≈ 21,747 tok | 7.3× smaller |
+| `cache_control` markers | 3 | 3 | same |
+| Requests before first turn | 1 | 2 (extra 2,275 B, tool-less preflight) | — |
+| Time to first request | 0.25 s | 0.25 s | — |
+
+**Cost effect.** At the §8 prices, the fixed overhead alone costs ¥0.00298 (Agora) vs ¥0.02175 (Claude Code) on an uncached turn, and ¥0.00030 vs ¥0.00217 on a cached one. For a 20-turn session with one uncached first turn plus 19 cached turns that is ≈ ¥0.0086 vs ≈ ¥0.0630 — **7.3× cheaper fixed input even when both arms use prompt caching**, so the gap in §8 is not an artifact of cache accounting. It also explains the smaller first-byte delay budget: both harnesses reach their first request in ~0.25 s on this machine, and Agora spends it on 12 KB of payload instead of 93 KB.
+
+**Honest caveats.** Token numbers are character-based estimates (`ceil(chars/4)`); exact character/byte counts are reported per component in the JSON so any tokenizer can recompute. This measures fixed input overhead only — not capability or per-task success (those are §7–§8). Claude Code's own accounting also shows its prompt as cacheable, and a gateway that reports `cache_read = 0` bills its full size as fresh input, which is the accounting asymmetry noted in §8. Reproduce with `python3 benchmarks/prompt_footprint.py --model sensenova-6.9-flash --out <dir>` (needs only a local stub, no API key).

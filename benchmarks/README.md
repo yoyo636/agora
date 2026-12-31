@@ -54,6 +54,11 @@ For every paired task:
   held-out evaluation of fresh-home control vs mined-procedure treatment (see below and `docs/BENCHMARKS.md` section 7).
 - `results/2026-12-31-learning-ab/` — the #8 run: `mined.json` (lessons with redacted excerpts + mining records),
   `records.json` (per-run records), `summary.json` and `SUMMARY.md` (rendered by `learning_transfer.py`).
+- `prompt_footprint.py` — zero-cost probe of the fixed per-turn `prompt footprint`: runs Agora and Claude Code
+  once each against a local capture stub and splits the first request into system prompt, tool schemas and
+  conversation, reporting exact byte/char counts plus a `ceil(chars/4)` token estimate. No model is called.
+- `results/2027-01-01-prompt-footprint/` — the probe's output (`footprint.json`, `SUMMARY.md`): Agora ships
+  ≈2,976 fixed tokens per turn vs Claude Code's ≈21,747 (7.3×); see `docs/BENCHMARKS.md` section 9.
 - `results/2026-12-31-multiseed/` — n=3 paired Agora vs Claude Code run on 3 tasks (`k01_idempotent_charges`,
   `b02_manifold_cup`, `g02_asset_pipeline`) × seeds 1,2,3 (18 runs); see `docs/BENCHMARKS.md` section 8.
   `ab_compare.py` now scrubs local machine paths (`/tmp/...`, `/var/folders/...`, `/Users/<name>`) as well as
