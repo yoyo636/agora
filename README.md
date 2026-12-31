@@ -206,6 +206,8 @@ agora ui --plain        # line mode, no extra dependencies
 agora status
 ```
 
+Homebrew users: a formula is maintained at [`Formula/agora.rb`](Formula/agora.rb) (pinned to the v0.2.1 release sdist with its sha256; it installs the core CLI, while the optional TUI extra stays a pip/uv concern). Homebrew 6 only installs formulae from taps, so serve it from a tap repository named `homebrew-agora` and run `brew install <owner>/agora/agora`.
+
 Or skip installing and run straight from a clone (replace `agora` below with `python3 -m agora.cli`):
 
 ```bash
