@@ -549,6 +549,7 @@ class AnthropicChatClient(ChatClient):
         on_retry: Any = None,
         on_delta: Optional[Any] = None,
         on_reasoning: Optional[Any] = None,
+        prompt_cache: Optional[bool] = None,
     ):
         raw_base = (base_url or os.environ.get("AGORA_ANTHROPIC_BASE_URL") or os.environ.get("AGORA_LLM_BASE_URL") or "https://api.anthropic.com").rstrip("/")
         if raw_base.endswith("/messages"):
@@ -570,6 +571,9 @@ class AnthropicChatClient(ChatClient):
         self.on_retry = on_retry
         self.on_delta = on_delta
         self.on_reasoning = on_reasoning
+        if prompt_cache is None:
+            prompt_cache = os.environ.get("AGORA_PROMPT_CACHE", "1").strip().lower() not in ("0", "false", "no", "off")
+        self.prompt_cache = bool(prompt_cache)
 
     def check_model(self, timeout: float = 15.0) -> Dict[str, Any]:
         payload = {
@@ -701,16 +705,52 @@ class AnthropicChatClient(ChatClient):
             payload["thinking"] = {"type": "disabled"}
         if stream:
             payload["stream"] = True
+        if self.prompt_cache:
+            self._apply_prompt_cache(payload)
         return payload
+
+    @staticmethod
+    def _apply_prompt_cache(payload: Dict[str, Any]) -> None:
+        """Mark the stable prefix as an ephemeral prompt cache breakpoint.
+
+        System prompt + tool schemas + the rolling conversation tail are the
+        three breakpoints Claude Code uses, so multi-turn tool loops re-read
+        the prefix at ~10% of the input price instead of re-prefilling it.
+        """
+        system = payload.get("system")
+        if isinstance(system, str) and system:
+            payload["system"] = [{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}]
+        tools = payload.get("tools")
+        if isinstance(tools, list) and tools and isinstance(tools[-1], dict):
+            tools[-1]["cache_control"] = {"type": "ephemeral"}
+        messages = payload.get("messages") or []
+        if not messages:
+            return
+        last = messages[-1]
+        content = last.get("content")
+        if isinstance(content, str) and content:
+            last["content"] = [{"type": "text", "text": content, "cache_control": {"type": "ephemeral"}}]
+        elif isinstance(content, list) and content and isinstance(content[-1], dict):
+            content[-1]["cache_control"] = {"type": "ephemeral"}
 
     def complete(self, messages, tools=None, system="", max_tokens=4096, temperature=0.2, stream=True) -> AssistantTurn:
         payload = self._payload(messages, tools, system, max_tokens, temperature, stream)
         last_error: Optional[Exception] = None
         for attempt in range(self.max_retries + 1):
             try:
-                if stream:
-                    return self._stream(payload)
-                return self._blocking(payload)
+                try:
+                    if stream:
+                        return self._stream(payload)
+                    return self._blocking(payload)
+                except ChatError as exc:
+                    if not (self.prompt_cache and exc.status == 400 and "cache_control" in str(exc).lower()):
+                        raise
+                    # Gateway rejects cache markers: strip them and resend once.
+                    self.prompt_cache = False
+                    payload = self._payload(messages, tools, system, max_tokens, temperature, stream)
+                    if stream:
+                        return self._stream(payload)
+                    return self._blocking(payload)
             except ChatError as exc:
                 last_error = exc
                 if not exc.retryable:

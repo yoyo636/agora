@@ -389,6 +389,8 @@ export AGORA_LLM_MODEL=your-model
 agora code "fix the failing tests" --cwd ~/myproj
 ```
 
+Anthropic `/v1/messages` endpoints (`--protocol anthropic`, e.g. Claude or an Anthropic-compatible gateway) are sent ephemeral prompt-cache breakpoints on the system prompt, the tool schemas and the rolling conversation tail, so later turns of a tool loop bill cached input at a fraction of the price (measured on a compatible gateway: `input=3002 cache_read=2560` on repeat calls). Set `AGORA_PROMPT_CACHE=0` to disable; a gateway that rejects the markers triggers one automatic retry without them.
+
 The planner (`APIPlanner`) and coder (`APICoder`) in `core/models.py` support:
 - OpenAI-compatible HTTP endpoints (SSE streaming handled automatically), such as a local WorkBuddy gateway or Ollama;
 - a `kimi -p` CLI subprocess backend (`AGORA_LLM_PROVIDER=kimi-cli`).

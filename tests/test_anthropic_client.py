@@ -3,7 +3,7 @@ import json
 import unittest
 from unittest import mock
 
-from agora.core.chat import AnthropicChatClient
+from agora.core.chat import AnthropicChatClient, AssistantTurn, ChatError
 
 
 class FakeResponse:
@@ -63,7 +63,7 @@ class AnthropicClientTest(unittest.TestCase):
         self.assertNotIn("function", out[0])
 
     def test_payload_thinking_budget_and_max_tokens(self):
-        c = AnthropicChatClient(base_url="https://x.test", model="m", thinking_budget=8000)
+        c = AnthropicChatClient(base_url="https://x.test", model="m", thinking_budget=8000, prompt_cache=False)
         p = c._payload([{"role": "user", "content": "hi"}], None, "sys", 4096, 0.2, False)
         self.assertEqual(p["thinking"], {"type": "enabled", "budget_tokens": 8000})
         self.assertGreaterEqual(p["max_tokens"], 8000 + 1024)
@@ -71,6 +71,62 @@ class AnthropicClientTest(unittest.TestCase):
         self.assertNotIn("stream", p)
         c.thinking_budget = 0
         self.assertEqual(c._payload([{"role": "user", "content": "hi"}], None, "", 4096, 0.2, False)["thinking"], {"type": "disabled"})
+
+    def test_prompt_cache_marks_system_tools_and_tail(self):
+        c = AnthropicChatClient(base_url="https://x.test", model="m", prompt_cache=True)
+        tools = [
+            {"type": "function", "function": {"name": "Read", "parameters": {"type": "object"}}},
+            {"type": "function", "function": {"name": "Bash", "parameters": {"type": "object"}}},
+        ]
+        msgs = [
+            {"role": "user", "content": "fix it"},
+            {"role": "assistant", "content": "", "tool_calls": [{"id": "t1", "function": {"name": "Read", "arguments": "{}"}}]},
+            {"role": "tool", "tool_call_id": "t1", "content": "body"},
+        ]
+        p = c._payload(msgs, tools, "sys prompt", 4096, 0.2, True)
+        self.assertEqual(
+            p["system"],
+            [{"type": "text", "text": "sys prompt", "cache_control": {"type": "ephemeral"}}],
+        )
+        self.assertNotIn("cache_control", p["tools"][0])
+        self.assertEqual(p["tools"][-1]["cache_control"], {"type": "ephemeral"})
+        self.assertEqual(p["messages"][-1]["content"][-1]["cache_control"], {"type": "ephemeral"})
+        self.assertNotIn("cache_control", p["messages"][0]["content"][0])
+
+    def test_prompt_cache_string_last_message_is_wrapped(self):
+        c = AnthropicChatClient(base_url="https://x.test", model="m", prompt_cache=True)
+        p = c._payload([{"role": "user", "content": "hi"}], None, "", 256, 0.2, False)
+        self.assertEqual(
+            p["messages"][-1]["content"],
+            [{"type": "text", "text": "hi", "cache_control": {"type": "ephemeral"}}],
+        )
+
+    def test_prompt_cache_disabled_by_env_and_flag(self):
+        with mock.patch.dict("os.environ", {"AGORA_PROMPT_CACHE": "0"}):
+            c = AnthropicChatClient(base_url="https://x.test", model="m")
+        self.assertFalse(c.prompt_cache)
+        p = c._payload([{"role": "user", "content": "hi"}], None, "sys", 256, 0.2, False)
+        self.assertEqual(p["system"], "sys")
+        self.assertEqual(p["messages"][-1]["content"], [{"type": "text", "text": "hi"}])
+        self.assertFalse(AnthropicChatClient(base_url="https://x.test", model="m", prompt_cache=False).prompt_cache)
+
+    def test_gateway_rejecting_cache_markers_falls_back_once(self):
+        c = AnthropicChatClient(base_url="https://x.test", model="m", prompt_cache=True, max_retries=0)
+        seen = []
+
+        def fake_stream(payload):
+            seen.append(payload)
+            if "cache_control" in json.dumps(payload):
+                raise ChatError("HTTP 400: unknown field cache_control", status=400)
+            return AssistantTurn(content="ok")
+
+        with mock.patch.object(c, "_stream", side_effect=fake_stream):
+            turn = c.complete([{"role": "user", "content": "hi"}], None, "sys", 256, 0.2, True)
+        self.assertEqual(turn.content, "ok")
+        self.assertFalse(c.prompt_cache)
+        self.assertEqual(len(seen), 2)
+        self.assertEqual(seen[0]["system"][0]["cache_control"], {"type": "ephemeral"})
+        self.assertEqual(seen[1]["system"], "sys")
 
     def test_streaming_sse_assembles_thinking_text_and_tool_calls(self):
         events = [
