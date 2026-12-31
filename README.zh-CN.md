@@ -296,6 +296,8 @@ python3 training/harness.py learn --domain backend --rounds 3 --model <model>
 
 设计、课程、与 Claude Code 的公平对比协议与路线图：[docs/SPECIALIST_TRAINING.md](docs/SPECIALIST_TRAINING.md)。
 
+三篇可照着跑的工作流食谱与本地模型指南：[docs/recipes/](docs/recipes/README.md)（[本地 Ollama](docs/recipes/local-ollama.md)、[后端服务加固](docs/recipes/backend-service-hardening.md)、[Blender 资产管线](docs/recipes/blender-asset-pipeline.md)）。
+
 ### 与 Claude Code 的同模型配对实测（公开全部原始数据）
 
 在**完全相同的模型（`sensenova-6.9-flash`）、thinking budget（`8000`）、上下文窗口（`200000`）与最大输出 token（`16384`）**下配对对比 Claude Code `2.1.178`，隐藏 oracle 与工作区完全一致，**赢的和输的都公开**，原始脱敏 JSON 全部落盘在仓库中。详见 [docs/BENCHMARKS.md](docs/BENCHMARKS.md) 与复现脚本 [benchmarks/README.md](benchmarks/README.md)。当前基线与优化后结果均为 **每题 n=1**，只能作为方向性证据，不能当作统计显著的胜率证明。2026-12-31 的同模型三方实测（n=1）加入 **Kimi Code CLI 2.10.0**：oracle 通过 Agora 6/6、Claude Code 5/6、Kimi Code 5/6（干净交卷 6/6、5/6、6/6；估算费用 ¥0.31 / ¥1.50 / ¥0.80），详见 [docs/BENCHMARKS.md](docs/BENCHMARKS.md) 第 5 节。

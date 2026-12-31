@@ -293,6 +293,8 @@ python3 training/harness.py learn --domain backend --rounds 3 --model <model>
 
 Design, curriculum, fair-comparison protocol and roadmap: [docs/SPECIALIST_TRAINING.md](docs/SPECIALIST_TRAINING.md).
 
+Step-by-step runnable walkthroughs for the three domain packs and local models: [docs/recipes/](docs/recipes/README.md) — [local Ollama setup](docs/recipes/local-ollama.md), [backend service hardening](docs/recipes/backend-service-hardening.md), [Blender asset pipeline](docs/recipes/blender-asset-pipeline.md).
+
 ### Paired benchmark vs Claude Code (same model, same thinking budget)
 
 We run paired A/B comparisons with the **exact same model (`sensenova-6.9-flash`), thinking budget (`8000`), context window (`200000`) and max output (`16384`)**, fresh workspaces/homes and the same hidden oracle, and publish both wins and losses (plus the raw sanitized JSONs) in [docs/BENCHMARKS.md](docs/BENCHMARKS.md). Reproduce them with [`benchmarks/ab_compare.py`](benchmarks/README.md). Baseline and after-optimization runs are **n=1 per task**, so treat them as directional evidence, not statistical proof. A 2026-12-31 three-way run on the same model also includes **Kimi Code CLI 2.10.0**: oracle pass Agora 6/6, Claude Code 5/6, Kimi Code 5/6 (clean finish 6/6, 5/6, 6/6; estimated ¥0.31 / ¥1.50 / ¥0.80) — see [docs/BENCHMARKS.md](docs/BENCHMARKS.md) section 5.

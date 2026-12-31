@@ -20,6 +20,7 @@ Goal: **beat or match Claude Code with the exact same model, thinking budget, co
 - [x] Domain verification tools (`BlenderRun/Inspect/Render`, `GodotRun/Check`) count for `_verification_gap`, and kernel stops cleanly after a verification plateau instead of burning 60 rounds.
 - [ ] Repeat paired runs on `k01–k04`, `b01–b05`, `g01–g02` with **n ≥ 3 seeds** and report pass@1 mean, Wilson 95% confidence intervals, and cost per passing task. ([#6](https://github.com/yoyo636/agora/issues/6))
 - [x] Cost discipline: `--prices` / `--max-cost` token cost accounting and hard budget stop in the kernel, CLI and terminal UIs.
+- [x] Prompt caching on Anthropic-protocol endpoints: ephemeral cache breakpoints on the system prompt, tool schemas and the rolling message tail (`AGORA_PROMPT_CACHE=0` to disable; a gateway that rejects the field triggers one automatic retry without markers). Measured on a compatible gateway: repeat request `input=3002 cache_read=2560` instead of 5562 uncached.
 - [x] Vision feedback loop: let models that support image inputs directly inspect rendered PNGs inside the kernel tool loop. ([#7](https://github.com/yoyo636/agora/issues/7)) — implemented (`ViewImage` + `--vision auto|on|off`, tier-aware: strong/medium on, weak off; pure-stdlib PNG downscale; Anthropic `image` / OpenAI `image_url` blocks); live vision-vs-`ImageStats` benchmark note still pending.
 - [x] Broaden `classify_model` heuristics for open-weight / MoE / gateway model IDs. ([#4](https://github.com/yoyo636/agora/issues/4)) — MoE `Nb-aMb` / `NxMb` parsing, token-boundary variant tags (fixes `gemini` read as `mini`), Kimi K2/K3, MiniMax M2, DeepSeek V3/V4, Gemini Pro, GPT-5 codex, o3/o4, Grok 4, GLM-4.5/4.6, QwQ, Qwen Coder.
 
@@ -33,7 +34,7 @@ Goal: **beat or match Claude Code with the exact same model, thinking budget, co
 
 - [ ] PyPI package release + Homebrew formula (currently `pip install` from source / release tarball). ([#9](https://github.com/yoyo636/agora/issues/9))
 - [ ] Optional container sandbox runner for untrusted model-generated commands. ([#10](https://github.com/yoyo636/agora/issues/10))
-- [ ] CI matrix runs training `selftest` + a tiny scripted smoke of `agora code` on every PR. ([#9](https://github.com/yoyo636/agora/issues/9))
+- [x] CI matrix runs training `selftest` + a tiny scripted smoke of `agora code` on every PR. ([#9](https://github.com/yoyo636/agora/issues/9)) — `.github/workflows/tests.yml`: `tests` on Python 3.9/3.11/3.13 plus an offline `arena-smoke` job (`training.harness selftest --domain backend`, `tests/smoke_code_cli.py` against a local fake endpoint, no network, no keys).
 
 ## Milestone 4 — Open, healthy community (no fake growth targets)
 
@@ -43,7 +44,7 @@ We measure community health by **real contributors and reproducible external run
 - [x] Public, honest benchmark results (wins *and* losses included) under `benchmarks/` and `docs/BENCHMARKS.md`.
 - [ ] First **external contributor** PR merged (not from the maintainer account).
 - [ ] Benchmark reproduction by someone running `benchmarks/ab_compare.py` on their own hardware/model and filing a `benchmark` report.
-- [ ] A small set of curated recipes (`docs/recipes/`) for common workflows (Blender asset pipeline, FastAPI/stdlib service hardening, local Ollama model setup). ([#5](https://github.com/yoyo636/agora/issues/5))
+- [x] A small set of curated recipes (`docs/recipes/`) for common workflows (Blender asset pipeline, FastAPI/stdlib service hardening, local Ollama model setup). ([#5](https://github.com/yoyo636/agora/issues/5)) — `docs/recipes/`: index + `local-ollama.md`, `backend-service-hardening.md`, `blender-asset-pipeline.md`; the Ollama walkthrough was executed locally (qwen2.5:3b) and the backend starter reproduces the double-charge bug before the task runs.
 
 ## Non-goals (at least for now)
 
