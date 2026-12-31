@@ -2,10 +2,15 @@
 
 Build a small 3D asset with a headless Blender script, export it as `.blend` + `.glb`, and verify the artefact in a *fresh* Blender process — because a build script's own `print("done")` proves nothing.
 
+## Verified environment
+
+- macOS (Apple silicon), Python 3.13.12, Blender 5.2.2 LTS on `PATH` (`blender --version` works headless).
+- Live run: `sensenova-6.9-flash`, `--protocol anthropic --think-budget 8000`, `--model-tier auto` → `medium` (15 active tools incl. `BlenderRun`, `BlenderInspect`, `BlenderRender`, `ViewImage`), prices `1,0.1,4`, `--max-iterations 40`. Date 2026-12-31; the run and the manual check below were executed on this machine.
+- Expected verification signal: `BlenderInspect` reports on both `.blend` and `.glb`, a `BlenderRender` pixel summary, and `ok=True reason=model finished` with `out/crate.blend`, `out/crate.glb`, `out/crate.png` on disk.
+
 ## Prerequisites
 
 - Blender 4.x or 5.x available as `blender` on `PATH`, or point `AGORA_BLENDER_BIN` at the binary, e.g. `export AGORA_BLENDER_BIN=/Applications/Blender.app/Contents/MacOS/Blender`.
-- `blender --version` works headless. Verified with Blender 5.2.2 LTS.
 - A model endpoint (Anthropic protocol with thinking, or a strong OpenAI-compatible model).
 
 ## 1. Set up a workspace
@@ -20,8 +25,27 @@ export AGORA_LLM_API_KEY=sk-...
 
 ```bash
 agora code "Build a wooden crate: 1.2m x 0.8m x 0.8m, origin at the base centre, scale (1,1,1), closed manifold mesh under 2000 triangles, one Principled BSDF material with a brown base colour and roughness 0.7. Save out/crate.blend and export out/crate.glb. Then re-open the .blend and the .glb in a fresh Blender, report dimensions, triangle count, non-manifold edges and materials, and render a 480x360 Cycles PNG to out/crate.png." \
-  --cwd /tmp/agora-blender --domain blender --model your-model --verbose
+  --cwd /tmp/agora-blender --domain blender --model sensenova-6.9-flash \
+  --protocol anthropic --think-budget 8000 --prices 1,0.1,4 --verbose
 ```
+
+### Measured on this recipe (one live run)
+
+`ok=True reason=model finished` in **6 iterations / 7 tool calls**, `usage: input=18,675 cache_read=16,384 output=5,787  est_cost=¥0.0435`. The tool transcript:
+
+```
+[ok ] Write          Wrote 124 lines to /private/tmp/agora-blender/build.py (created)
+[ok ] BlenderRun     Blender script finished (exit 0) in 3.2s -> out/crate.blend, out/crate.glb
+[ok ] BlenderInspect INSPECT out/crate.blend: 1 mesh object, 264 triangles, 0 non-manifold edges,
+                     material CrateWood (Principled, base_color [0.36, 0.2, 0.09], roughness 0.7)
+[ok ] BlenderInspect INSPECT out/crate.glb: 264 triangles, same material; 528 non-manifold edges after
+                     glTF import (expected: glTF splits vertices at hard edges)
+[ok ] BlenderRender  Rendered 480x360 PNG in 2.0s -> out/crate.png (122.1 KB); coverage 42.9%,
+                     mean RGB [0.209, 0.157, 0.105], dominant palette #775533 / #775544 / #886644
+[ok ] ViewImage      Image attached: crate.png (480x360) — the model looked at the render itself
+```
+
+The model's summary reported world bbox min `[-0.6, -0.4, 0.0]` max `[0.6, 0.4, 0.8]` and explicitly listed what it left alone (no UVs, bevels, texture, or saved camera/lights — none were requested). The script starts from `read_factory_settings(use_empty=True)` and builds with `bmesh`, one node material, `export_apply=True`.
 
 What the `blender` domain pack gives the model (from `agora domains blender`):
 
@@ -42,7 +66,9 @@ print('MATS', [m.name for m in o.data.materials])
 " 2>&1 | grep -E "^(DIM|MATS)"
 ```
 
-What good output looks like: dimensions near `(1.2, 0.8, 0.8)`, `LOC` at the base centre (not `(0,0,0)` with the offset baked into vertices), one material, and an `out/crate.png` that is not blank.
+Observed for the run above: `DIM (1.2, 0.8, 0.8) LOC (0.0, 0.0, 0.0)` and `MATS ['CrateWood']`.
+
+What good output looks like: dimensions `(1.2, 0.8, 0.8)`; the mesh sits on the ground with the base centre at the world origin (`BlenderInspect` world bbox `min [-0.6, -0.4, 0.0]`, `max [0.6, 0.4, 0.8]`; `obj.location == (0,0,0)` is fine when the base centre *is* the world origin — the failure mode to catch is an offset applied into vertices while the brief asked for a different `obj.location`); one node material with the requested colour/roughness; `0` non-manifold edges on the `.blend` mesh (ignore the higher count glTF reports after vertex splitting); and an `out/crate.png` with non-zero, non-100% coverage. For a quicker look at the PNG yourself, `ViewImage` inside Agora or any image viewer will do.
 
 ## Cost, safety and speed knobs
 

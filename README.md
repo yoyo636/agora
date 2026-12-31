@@ -293,7 +293,7 @@ python3 training/harness.py learn --domain backend --rounds 3 --model <model>
 
 Design, curriculum, fair-comparison protocol and roadmap: [docs/SPECIALIST_TRAINING.md](docs/SPECIALIST_TRAINING.md).
 
-Step-by-step runnable walkthroughs for the three domain packs and local models: [docs/recipes/](docs/recipes/README.md) — [local Ollama setup](docs/recipes/local-ollama.md), [backend service hardening](docs/recipes/backend-service-hardening.md), [Blender asset pipeline](docs/recipes/blender-asset-pipeline.md).
+Step-by-step runnable walkthroughs for the three domain packs and local models: [docs/recipes/](docs/recipes/README.md) — [local Ollama + model tiers](docs/recipes/local-ollama-model-tiers.md), [backend service hardening](docs/recipes/backend-hardening.md), [Blender asset pipeline](docs/recipes/blender-asset-pipeline.md).
 
 ### Paired benchmark vs Claude Code (same model, same thinking budget)
 

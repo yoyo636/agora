@@ -18,6 +18,7 @@ Goal: **beat or match Claude Code with the exact same model, thinking budget, co
 - [x] Compact extra tools (`MultiEdit`, `TestRun`, `SyntaxCheck`, `HttpBatch`, `GitDiff`, `WebFetch`, `JsonQuery`, `FindSymbol`, `ImageStats`) behind a tier-aware active/deferred split (`ToolLoad`).
 - [x] Three model profiles (`strong` / `medium` / `weak`) + `--model-tier auto` detection and optional `--probe-model` micro-probe (`agora model-tier` to inspect).
 - [x] Domain verification tools (`BlenderRun/Inspect/Render`, `GodotRun/Check`) count for `_verification_gap`, and kernel stops cleanly after a verification plateau instead of burning 60 rounds.
+- [x] Domain evidence gate for the backend pack: after the last edit `HttpRequest` / `HttpBatch` / `SqliteQuery` / `TestRun` must succeed for `--domain backend`; a plain `Bash` exit 0 (syntax check) no longer satisfies the contract (found during recipe live runs — the first run was reported `verified` after `py_compile` only; the next run proved the fix with `HttpBatch` + `SqliteQuery` read-backs).
 - [ ] Repeat paired runs on `k01–k04`, `b01–b05`, `g01–g02` with **n ≥ 3 seeds** and report pass@1 mean, Wilson 95% confidence intervals, and cost per passing task. ([#6](https://github.com/yoyo636/agora/issues/6))
 - [x] Cost discipline: `--prices` / `--max-cost` token cost accounting and hard budget stop in the kernel, CLI and terminal UIs.
 - [x] Prompt caching on Anthropic-protocol endpoints: ephemeral cache breakpoints on the system prompt, tool schemas and the rolling message tail (`AGORA_PROMPT_CACHE=0` to disable; a gateway that rejects the field triggers one automatic retry without markers). Measured on a compatible gateway: repeat request `input=3002 cache_read=2560` instead of 5562 uncached.
@@ -45,7 +46,7 @@ We measure community health by **real contributors and reproducible external run
 - [x] Public, honest benchmark results (wins *and* losses included) under `benchmarks/` and `docs/BENCHMARKS.md`.
 - [ ] First **external contributor** PR merged (not from the maintainer account).
 - [ ] Benchmark reproduction by someone running `benchmarks/ab_compare.py` on their own hardware/model and filing a `benchmark` report.
-- [x] A small set of curated recipes (`docs/recipes/`) for common workflows (Blender asset pipeline, FastAPI/stdlib service hardening, local Ollama model setup). ([#5](https://github.com/yoyo636/agora/issues/5)) — `docs/recipes/`: index + `local-ollama.md`, `backend-service-hardening.md`, `blender-asset-pipeline.md`; the Ollama walkthrough was executed locally (qwen2.5:3b) and the backend starter reproduces the double-charge bug before the task runs.
+- [x] A small set of curated recipes (`docs/recipes/`) for common workflows (Blender asset pipeline, FastAPI/stdlib service hardening, local Ollama model setup). ([#5](https://github.com/yoyo636/agora/issues/5)) — `docs/recipes/`: index + `local-ollama-model-tiers.md`, `backend-hardening.md`, `blender-asset-pipeline.md`; all three were executed live on 2026-12-31 (Ollama `qwen2.5:3b`; backend + Blender with `sensenova-6.9-flash`), with measured results and the starter's reproduced race/double-charge recorded in each file.
 
 ## Non-goals (at least for now)
 

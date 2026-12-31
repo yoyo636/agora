@@ -296,7 +296,7 @@ python3 training/harness.py learn --domain backend --rounds 3 --model <model>
 
 设计、课程、与 Claude Code 的公平对比协议与路线图：[docs/SPECIALIST_TRAINING.md](docs/SPECIALIST_TRAINING.md)。
 
-三篇可照着跑的工作流食谱与本地模型指南：[docs/recipes/](docs/recipes/README.md)（[本地 Ollama](docs/recipes/local-ollama.md)、[后端服务加固](docs/recipes/backend-service-hardening.md)、[Blender 资产管线](docs/recipes/blender-asset-pipeline.md)）。
+三篇可照着跑的工作流食谱与本地模型指南：[docs/recipes/](docs/recipes/README.md)（[本地 Ollama 与模型分档](docs/recipes/local-ollama-model-tiers.md)、[后端服务加固](docs/recipes/backend-hardening.md)、[Blender 资产管线](docs/recipes/blender-asset-pipeline.md)）。
 
 ### 与 Claude Code 的同模型配对实测（公开全部原始数据）
 
