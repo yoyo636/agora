@@ -27,6 +27,12 @@ Examples:
         --tasks k02_atomic_transfers b03_material_render g01_player_controller \
         --out benchmarks/results/my-run
 
+Arms: ``agora``, ``claude`` (Claude Code) and ``kimi`` (Kimi Code CLI, prompt
+mode ``-p --output-format stream-json``). ``--arms`` selects any subset. The
+``kimi`` arm runs with an isolated ``KIMI_CODE_HOME`` and ``HOME`` so it does not
+load the user's local skills or ``~/.agents/AGENTS.md``; its token usage is read
+from the session ``wire.jsonl`` ``usage.record`` events.
+
 Multi-seed mode (``--seeds 1,2,3``) runs every task ``seed`` times in isolated
 workspaces and isolated ``AGORA_HOME`` / Claude config directories, shuffles the
 (task, seed) execution order (deterministic from ``--order-seed``) so slow
@@ -65,6 +71,7 @@ RESIDUAL_ASYMMETRIES = [
     "Agora's system prompt and tool schemas are smaller than Claude Code's by design; that is the harness difference under test.",
     "Token accounting differs: Agora sums per-turn input_tokens/cache_read_input_tokens/output_tokens from an in-process wrapper; Claude Code numbers come from its stream-json result event. On third-party gateways Claude Code's cache_read_input_tokens is often 0.",
     "On non-Anthropic endpoints Claude Code traffic goes through benchmarks/anthropic_compat_shim.py (thinking.type=adaptive -> enabled + budget_tokens); the shim's own forwarding overhead is not counted in token usage.",
+    "Kimi Code CLI runs in prompt mode (-p --output-format stream-json) with an isolated KIMI_CODE_HOME/HOME, its own system prompt and tool set, and its own default thinking effort; token usage is summed from usage.record events in its session wire.jsonl (inputOther -> input_tokens, inputCacheRead -> cache_read, output -> output_tokens).",
 ]
 
 
@@ -278,9 +285,98 @@ def run_claude(args, task, wd: Path, key: str, seed: int = 1) -> dict:
     }
 
 
+def run_kimi(args, task, wd: Path, key: str, seed: int = 1) -> dict:
+    """Run Kimi Code CLI headlessly in prompt mode with an isolated home."""
+    base = Path(args.home_base) / ("%s-s%d-kimi-%d" % (task.id, seed, int(time.time() * 1000)))
+    kimi_home = base / "home"
+    fake_home = base / "fakehome"
+    skills_dir = base / "empty-skills"
+    for d in (kimi_home, fake_home, skills_dir):
+        d.mkdir(parents=True, exist_ok=True)
+    cfg_src = Path(os.path.expanduser(args.kimi_config))
+    if cfg_src.exists():
+        shutil.copy2(cfg_src, kimi_home / "config.toml")
+    env = dict(os.environ)
+    for k in ("HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "http_proxy", "https_proxy", "all_proxy"):
+        env.pop(k, None)
+    env["HOME"] = str(fake_home)
+    env["KIMI_CODE_HOME"] = str(kimi_home)
+    argv = [
+        args.kimi_bin, "--skills-dir", str(skills_dir),
+        "-p", task.prompt, "--model", args.kimi_model,
+        "--output-format", "stream-json",
+    ]
+    t0 = time.time()
+    timed_out = False
+    proc = subprocess.Popen(argv, cwd=str(wd), env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True)
+    try:
+        out, err = proc.communicate(timeout=task.timeout_s)
+    except subprocess.TimeoutExpired:
+        timed_out = True
+        _kill_group(proc)
+        out, err = proc.communicate(timeout=30)
+    secs = time.time() - t0
+    tools: dict = {}
+    usage_sum = {"input_tokens": 0, "output_tokens": 0, "cache_read_input_tokens": 0}
+    steps = 0
+    tool_events = 0
+    turn_reason = ""
+    prompt_completed = False
+    err_line = ""
+    for line in out.decode("utf-8", "replace").splitlines():
+        line = line.strip()
+        if not line.startswith("{"):
+            if line:
+                err_line = line
+            continue
+        try:
+            ev = json.loads(line)
+        except ValueError:
+            continue
+        role = ev.get("role")
+        if role == "assistant":
+            for tc in (ev.get("tool_calls") or []):
+                n = ((tc.get("function") or {}).get("name")) or ""
+                if n:
+                    tools[n] = tools.get(n, 0) + 1
+        elif role == "tool":
+            tool_events += 1
+        elif role == "meta":
+            et = ev.get("type")
+            if et == "prompt.completed":
+                prompt_completed = True
+            elif et == "error":
+                err_line = str(ev.get("message") or ev.get("error") or "")[:300]
+    for wire in kimi_home.glob("sessions/*/*/agents/main/wire.jsonl"):
+        for wline in wire.read_text(encoding="utf-8", errors="replace").splitlines():
+            try:
+                ev = json.loads(wline)
+            except ValueError:
+                continue
+            et = ev.get("type")
+            if et == "usage.record":
+                u = ev.get("usage") or {}
+                usage_sum["input_tokens"] += int(u.get("inputOther") or 0) + int(u.get("inputCacheCreation") or 0)
+                usage_sum["cache_read_input_tokens"] += int(u.get("inputCacheRead") or 0)
+                usage_sum["output_tokens"] += int(u.get("output") or 0)
+                steps += 1
+            elif et == "turn.ended":
+                turn_reason = str(ev.get("reason") or turn_reason)
+            elif et == "prompt.completed":
+                prompt_completed = True
+    ok_flag = (not timed_out) and proc.returncode == 0 and (prompt_completed or turn_reason == "completed")
+    return {
+        "arm": "kimi", "wall_s": round(secs, 1), "timed_out": timed_out, "iterations": steps,
+        "ok_flag": ok_flag, "reason": turn_reason or (err_line if not prompt_completed else ""),
+        "usage_sum": usage_sum, "usage_turns": steps, "retries": 0, "tier_line": "",
+        "tools": tools, "n_tool_calls": sum(tools.values()), "workdir": str(wd), "seed": seed,
+        "exit_code": proc.returncode, "stderr_tail": err.decode("utf-8", "replace")[-400:],
+    }
+
+
 def evaluate(args, tid: str, seed: int, key: str) -> dict:
     task = harness.load_tasks(task_id=tid)[0]
-    arms = [a for a in args.arms if a in ("agora", "claude")]
+    arms = [a for a in args.arms if a in ("agora", "claude", "kimi")]
     workspaces = {}
     for arm in arms:
         workspaces[arm] = harness.prepare_workspace(task)
@@ -292,6 +388,8 @@ def evaluate(args, tid: str, seed: int, key: str) -> dict:
             futs["agora"] = ex.submit(run_agora, args, task, workspaces["agora"], key, seed)
         if "claude" in arms:
             futs["claude"] = ex.submit(run_claude, args, task, workspaces["claude"], key, seed)
+        if "kimi" in arms:
+            futs["kimi"] = ex.submit(run_kimi, args, task, workspaces["kimi"], key, seed)
         for arm, fut in futs.items():
             results[arm] = fut.result()
     run = {"seed": seed}
@@ -323,7 +421,7 @@ def write_metadata(out_dir: Path, args, seeds, prices) -> None:
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
         "tasks": list(args.tasks),
         "seeds": list(seeds),
-        "arms": [a for a in args.arms if a in ("agora", "claude")],
+        "arms": [a for a in args.arms if a in ("agora", "claude", "kimi")],
         "model": args.model,
         "base_url": args.base_url,
         "protocol": args.protocol,
@@ -365,16 +463,22 @@ def main() -> None:
     ap.add_argument("--order-seed", type=int, default=0, help="seed for deterministically shuffling (task, seed) job order")
     ap.add_argument("--arms", default="agora,claude", help="comma-separated arms to run: agora,claude")
     ap.add_argument("--prices", default="", help="CNY per 1M tokens as input,cache_read,output, recorded in run_metadata.json")
+    ap.add_argument("--kimi-bin", default="kimi", help="Kimi Code CLI binary (prompt mode: -p --output-format stream-json)")
+    ap.add_argument("--kimi-model", default="sensenova/sensenova-6.9-flash", help="Kimi Code model alias (provider/model)")
+    ap.add_argument("--kimi-config", default="~/.kimi-code/config.toml", help="Kimi Code config.toml copied into each isolated home")
     args = ap.parse_args()
     seeds = parse_seeds(args.seeds)
     args.arms = [a.strip() for a in args.arms.split(",") if a.strip()]
-    bad = [a for a in args.arms if a not in ("agora", "claude")]
+    bad = [a for a in args.arms if a not in ("agora", "claude", "kimi")]
     if bad:
-        raise SystemExit("unknown arm(s): %s (expected agora,claude)" % ", ".join(bad))
+        raise SystemExit("unknown arm(s): %s (expected agora,claude,kimi)" % ", ".join(bad))
     prices = summarize_results.parse_prices(args.prices) if args.prices else None
-    key = os.environ.get("AGORA_LLM_API_KEY") or os.environ.get("ANTHROPIC_API_KEY")
-    if not key:
+    key = os.environ.get("AGORA_LLM_API_KEY") or os.environ.get("ANTHROPIC_API_KEY") or ""
+    needs_key = any(a in ("agora", "claude") for a in args.arms)
+    if needs_key and not key:
         raise SystemExit("set AGORA_LLM_API_KEY in the environment (do not hardcode keys)")
+    if "kimi" in args.arms and not shutil.which(args.kimi_bin):
+        raise SystemExit("kimi arm requested but %r was not found on PATH" % args.kimi_bin)
     out_dir = Path(args.out)
     jobs = build_jobs(args.tasks, seeds, args.order_seed)
     print("multi-seed plan: %d tasks x %d seeds = %d jobs (arms=%s, order-seed=%d)" % (

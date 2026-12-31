@@ -150,8 +150,8 @@ class MultiSeedRenderTest(unittest.TestCase):
         # cost per passing task > 0 and is total cost / passes
         self.assertGreater(agora["cost_per_passing_task_cny"], 0.0)
         self.assertGreater(claude["cost_per_passing_task_cny"], agora["cost_per_passing_task_cny"])
-        self.assertEqual(summary["arms"]["paired"], {
-            "both_pass": 1, "agora_only": 2, "claude_only": 0, "neither": 3, "n": 6,
+        self.assertEqual(summary["paired"]["agora_vs_claude"], {
+            "both_pass": 1, "only_agora": 2, "only_claude": 0, "neither": 3, "n": 6,
         })
 
     def test_render_multiseed_has_ci_and_cost_table(self):
@@ -218,3 +218,68 @@ class WriteMetadataTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def _arm3(oracle_ok, wall=10.0, inp=1000, out=100, ok_flag=True):
+    return {
+        "wall_s": wall, "timed_out": False, "iterations": 4, "ok_flag": ok_flag,
+        "reason": "model finished", "num_turns": 4, "subtype": "success",
+        "usage_sum": {"input_tokens": inp, "cache_read_input_tokens": 0, "output_tokens": out},
+        "tools": {"Bash": 3}, "n_tool_calls": 3, "oracle": {"ok": oracle_ok},
+    }
+
+
+class ThreeArmTest(unittest.TestCase):
+    def test_summary_and_render_include_kimi(self):
+        root = Path(tempfile.mkdtemp(prefix="agora-3arm-"))
+        payload = {"task": "t1", "runs": [{
+            "seed": 1,
+            "agora": _arm3(True),
+            "claude": _arm3(False),
+            "kimi": _arm3(True, inp=2000, out=200),
+        }]}
+        (root / "t1.json").write_text(json.dumps(payload), encoding="utf-8")
+        summary = summarize_results.summarize(str(root))
+        self.assertEqual(set(summary["arms"]), {"agora", "claude", "kimi"})
+        self.assertEqual(summary["arms"]["kimi"]["oracle_pass"], 1)
+        self.assertEqual(set(summary["paired"]), {"agora_vs_claude", "agora_vs_kimi", "claude_vs_kimi"})
+        self.assertEqual(summary["paired"]["agora_vs_kimi"]["both_pass"], 1)
+        self.assertEqual(summary["paired"]["claude_vs_kimi"]["only_kimi"], 1)
+        md = summarize_results.render(str(root))
+        self.assertIn("Kimi Code", md)
+        self.assertIn("Paired outcomes Agora vs Kimi Code", md)
+
+    def test_run_kimi_parses_stream_json_and_wire_usage(self):
+        tmp = Path(tempfile.mkdtemp(prefix="agora-kimi-fake-"))
+        fake_bin = tmp / "kimi"
+        fake_bin.write_text(
+            "#!/bin/sh\n"
+            'echo \'{"role":"meta","type":"system.version","version":"2.10.0"}\'\n'
+            'echo \'{"role":"assistant","content":"","tool_calls":[{"type":"function","id":"c1","function":{"name":"Write","arguments":"{}"}}]}\'\n'
+            'echo \'{"role":"tool","tool_call_id":"c1","content":"ok"}\'\n'
+            'echo \'{"role":"assistant","content":"done"}\'\n'
+            'echo \'{"role":"meta","type":"prompt.completed","reason":"completed"}\'\n'
+            'd="$KIMI_CODE_HOME/sessions/wd_x/s1/agents/main"\n'
+            'mkdir -p "$d"\n'
+            'echo \'{"type":"usage.record","usage":{"inputOther":100,"output":20,"inputCacheRead":30,"inputCacheCreation":5}}\' >> "$d/wire.jsonl"\n'
+            'echo \'{"type":"usage.record","usage":{"inputOther":200,"output":10,"inputCacheRead":0,"inputCacheCreation":0}}\' >> "$d/wire.jsonl"\n'
+            'echo \'{"type":"turn.ended","reason":"completed"}\' >> "$d/wire.jsonl"\n'
+            "exit 0\n",
+            encoding="utf-8",
+        )
+        fake_bin.chmod(0o755)
+        args = SimpleNamespace(
+            home_base=str(tmp / "homes"), kimi_bin=str(fake_bin),
+            kimi_model="sensenova/sensenova-6.9-flash", kimi_config=str(tmp / "missing.toml"),
+        )
+        task = SimpleNamespace(id="t1", prompt="do it", timeout_s=30)
+        wd = tmp / "wd"
+        wd.mkdir()
+        res = ab_compare.run_kimi(args, task, wd, key="", seed=1)
+        self.assertTrue(res["ok_flag"])
+        self.assertFalse(res["timed_out"])
+        self.assertEqual(res["tools"], {"Write": 1})
+        self.assertEqual(res["n_tool_calls"], 1)
+        self.assertEqual(res["iterations"], 2)
+        self.assertEqual(res["usage_sum"], {"input_tokens": 305, "output_tokens": 30, "cache_read_input_tokens": 30})
+        self.assertEqual(res["reason"], "completed")
