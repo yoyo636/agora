@@ -158,5 +158,317 @@ class AnthropicClientTest(unittest.TestCase):
         self.assertEqual(turn.usage.get("output_tokens"), 64)
 
 
+class StreamStallTest(unittest.TestCase):
+    def _clock(self, base, step):
+        state = {"n": 0}
+
+        def fake_monotonic():
+            state["n"] += 1
+            return base + state["n"] * step
+
+        return fake_monotonic
+
+    def test_guard_raises_once_progress_stops(self):
+        from agora.core.chat import _StreamGuard
+
+        guard = _StreamGuard(30.0)
+        start = guard.last
+        with mock.patch("agora.core.chat.time.monotonic", return_value=start + 29.0):
+            guard.check()  # within the limit
+        with mock.patch("agora.core.chat.time.monotonic", return_value=start + 31.0):
+            with self.assertRaises(TimeoutError):
+                guard.check()
+        with mock.patch("agora.core.chat.time.monotonic", return_value=start + 31.0):
+            guard.progress()  # content arrived: clock resets
+            guard.check()
+
+    def test_anthropic_stream_aborts_on_endless_pings(self):
+        import time as _time
+
+        sse = 'event: ping\ndata: {"type": "ping"}\n' * 4
+        client = AnthropicChatClient(base_url="https://x.test", api_key="k", model="m", timeout=30)
+        with mock.patch("agora.core.chat.time.monotonic", side_effect=self._clock(_time.monotonic(), 20.0)):
+            with mock.patch.object(client, "_open", return_value=FakeResponse(sse)):
+                with self.assertRaises(TimeoutError):
+                    client._stream({})
+
+    def test_anthropic_stream_completes_when_content_keeps_flowing(self):
+        import time as _time
+
+        events = [
+            {"type": "message_start", "message": {"usage": {"input_tokens": 5}}},
+            {"type": "content_block_start", "index": 0, "content_block": {"type": "text", "text": ""}},
+            {"type": "content_block_delta", "index": 0, "delta": {"type": "text_delta", "text": "ok"}},
+            {"type": "content_block_stop", "index": 0},
+            {"type": "message_delta", "delta": {"stop_reason": "end_turn"}},
+        ]
+        sse = "".join("event: x\ndata: %s\n" % json.dumps(e) for e in events)
+        client = AnthropicChatClient(base_url="https://x.test", api_key="k", model="m", timeout=30)
+        with mock.patch("agora.core.chat.time.monotonic", side_effect=self._clock(_time.monotonic(), 8.0)):
+            with mock.patch.object(client, "_open", return_value=FakeResponse(sse)):
+                turn = client._stream({})
+        self.assertEqual(turn.content, "ok")
+        self.assertEqual(turn.finish_reason, "end_turn")
+
+    def test_openai_stream_aborts_on_keepalive_comments(self):
+        import time as _time
+        from agora.core.chat import OpenAIChatClient
+
+        client = OpenAIChatClient(base_url="http://127.0.0.1:9/v1", api_key="k", model="m", timeout=30)
+        with mock.patch("agora.core.chat.time.monotonic", side_effect=self._clock(_time.monotonic(), 20.0)):
+            with mock.patch.object(client, "_request", return_value=FakeResponse(": keep-alive\n" * 4)):
+                with self.assertRaises(TimeoutError):
+                    client._stream({})
+
+    def test_anthropic_stream_aborts_on_empty_deltas(self):
+        """Non-ping events that carry no content must not reset the idle clock."""
+        import time as _time
+
+        ev = {"type": "content_block_delta", "index": 0, "delta": {"type": "text_delta", "text": ""}}
+        sse = "".join("data: %s\n" % json.dumps(ev) for _ in range(4))
+        client = AnthropicChatClient(base_url="https://x.test", api_key="k", model="m", timeout=30)
+        with mock.patch("agora.core.chat.time.monotonic", side_effect=self._clock(_time.monotonic(), 20.0)):
+            with mock.patch.object(client, "_open", return_value=FakeResponse(sse)):
+                with self.assertRaises(TimeoutError):
+                    client._stream({})
+
+    def test_openai_stream_aborts_on_empty_delta_chunks(self):
+        import time as _time
+        from agora.core.chat import OpenAIChatClient
+
+        client = OpenAIChatClient(base_url="http://127.0.0.1:9/v1", api_key="k", model="m", timeout=30)
+        line = 'data: {"choices": [{"delta": {}}]}\n'
+        with mock.patch("agora.core.chat.time.monotonic", side_effect=self._clock(_time.monotonic(), 20.0)):
+            with mock.patch.object(client, "_request", return_value=FakeResponse(line * 4)):
+                with self.assertRaises(TimeoutError):
+                    client._stream({})
+
+
+class HangingResponse:
+    """A response whose iterator blocks forever until the guard closes it."""
+
+    def __init__(self):
+        import threading
+
+        self.closed = threading.Event()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+    def __iter__(self):
+        self.closed.wait(5.0)
+        raise OSError("connection aborted")
+
+    def close(self):
+        self.closed.set()
+
+
+class StreamWatchdogTest(unittest.TestCase):
+    def test_watchdog_closes_a_response_that_never_sends_a_line(self):
+        import threading
+        import time
+        from agora.core import chat as chat_mod
+
+        guard = chat_mod._StreamGuard(30.0)
+        guard.idle_limit = 0.05
+        resp = HangingResponse()
+        guard.attach(resp)
+        started = time.monotonic()
+        while not guard.fired and time.monotonic() - started < 3.0:
+            time.sleep(0.01)
+        closed = resp.closed.wait(1.0)
+        guard.stop()
+        self.assertTrue(guard.fired)
+        self.assertTrue(closed)
+        with self.assertRaises(TimeoutError):
+            guard.check()
+
+    def test_stream_turns_a_watchdog_abort_into_timeout(self):
+        from agora.core import chat as chat_mod
+
+        real_guard = chat_mod._StreamGuard
+
+        def fast_guard(limit):
+            guard = real_guard(limit)
+            guard.idle_limit = 0.05
+            return guard
+
+        client = AnthropicChatClient(base_url="https://x.test", api_key="k", model="m", timeout=30)
+        with mock.patch("agora.core.chat._StreamGuard", side_effect=fast_guard):
+            with mock.patch.object(client, "_open", return_value=HangingResponse()):
+                with self.assertRaises(TimeoutError) as ctx:
+                    client._stream({})
+        self.assertIn("stalled", str(ctx.exception))
+
+    def test_progress_keeps_the_watchdog_quiet(self):
+        import time
+        from agora.core import chat as chat_mod
+
+        guard = chat_mod._StreamGuard(30.0)
+        guard.idle_limit = 0.1
+        resp = HangingResponse()
+        guard.attach(resp)
+        for _ in range(4):
+            time.sleep(0.04)
+            guard.progress()
+        guard.stop()
+        self.assertFalse(guard.fired)
+        self.assertFalse(resp.closed.is_set())
+
+    def test_watchdog_fires_when_stream_exceeds_wall_limit(self):
+        """Endless content that never finishes still has to die eventually."""
+        import time
+        from agora.core import chat as chat_mod
+
+        guard = chat_mod._StreamGuard(30.0)
+        guard.idle_limit = 0.2
+        guard.wall_limit = 0.1
+        resp = HangingResponse()
+        guard.attach(resp)
+        started = time.monotonic()
+        while not guard.fired and time.monotonic() - started < 3.0:
+            guard.progress()
+            time.sleep(0.01)
+        guard.stop()
+        self.assertTrue(guard.fired)
+        self.assertIn("without finishing", guard._message())
+
+
+class StreamTerminationTest(unittest.TestCase):
+    """The transport must end on the protocol terminator, not on EOF.
+
+    Gateways using HTTP keep-alive can hold the connection open after the last
+    SSE event; waiting for EOF then hangs the session forever.
+    """
+
+    def test_anthropic_stops_at_message_stop_without_eof(self):
+        from agora.core import chat as chat_mod
+
+        events = [
+            {"type": "message_start", "message": {"usage": {"input_tokens": 5}}},
+            {"type": "content_block_start", "index": 0, "content_block": {"type": "text", "text": ""}},
+            {"type": "content_block_delta", "index": 0, "delta": {"type": "text_delta", "text": "done"}},
+            {"type": "content_block_stop", "index": 0},
+            {"type": "message_delta", "delta": {"stop_reason": "end_turn"}},
+            {"type": "message_stop"},
+        ]
+        sse = "".join("event: x\ndata: %s\n" % json.dumps(e) for e in events)
+
+        class OpenEnded(FakeResponse):
+            def __iter__(self):
+                yield from super().__iter__()
+                raise AssertionError("stream read past message_stop")
+
+        client = AnthropicChatClient(base_url="https://x.test", api_key="k", model="m", timeout=30)
+        with mock.patch.object(client, "_open", return_value=OpenEnded(sse)):
+            turn = client._stream({})
+        self.assertEqual(turn.content, "done")
+        self.assertEqual(turn.finish_reason, "end_turn")
+
+    def test_openai_stops_at_done_marker_without_eof(self):
+        from agora.core.chat import OpenAIChatClient
+
+        lines = [
+            'data: {"choices": [{"delta": {"content": "hi"}}]}',
+            'data: {"choices": [{"delta": {}, "finish_reason": "stop"}], "usage": {"total_tokens": 3}}',
+            "data: [DONE]",
+        ]
+
+        class OpenEnded(FakeResponse):
+            def __iter__(self):
+                yield from super().__iter__()
+                raise AssertionError("stream read past [DONE]")
+
+        client = OpenAIChatClient(base_url="http://127.0.0.1:9/v1", api_key="k", model="m", timeout=30)
+        with mock.patch.object(client, "_request", return_value=OpenEnded("\n".join(lines) + "\n")):
+            turn = client._stream({})
+        self.assertEqual(turn.content, "hi")
+        self.assertEqual(turn.finish_reason, "stop")
+
+
+class StreamAbortTransportTest(unittest.TestCase):
+    """The watchdog must reach the raw socket for every urllib response shape."""
+
+    def test_abort_shuts_down_an_sslsocket_like_raw(self):
+        import time
+        from agora.core import chat as chat_mod
+
+        class TlsSock:
+            def __init__(self):
+                self.shutdown_calls = 0
+                self.closed = False
+
+            def shutdown(self, how):
+                self.shutdown_calls += 1
+
+            def close(self):
+                self.closed = True
+
+        class TlsResponse:
+            """Mimics HTTPSResponse: fp.raw is the socket itself, no _sock."""
+
+            def __init__(self):
+                self.fp = type("FP", (), {"raw": TlsSock()})()
+                self.closed = False
+
+            def close(self):
+                self.closed = True
+
+        guard = chat_mod._StreamGuard(30.0)
+        guard.idle_limit = 0.05
+        resp = TlsResponse()
+        guard.attach(resp)
+        started = time.monotonic()
+        while not guard.fired and time.monotonic() - started < 3.0:
+            time.sleep(0.01)
+        guard.stop()
+        self.assertTrue(guard.fired)
+        self.assertEqual(resp.fp.raw.shutdown_calls, 1)
+        self.assertTrue(resp.fp.raw.closed)
+        self.assertTrue(resp.closed)
+
+
+class StallRetryCapTest(unittest.TestCase):
+    def test_anthropic_stalled_stream_is_retried_once(self):
+        from agora.core.chat import ChatError as ArenaChatError
+
+        client = AnthropicChatClient(
+            base_url="https://x.test", api_key="k", model="m", timeout=30, max_retries=5, retry_sleep=0
+        )
+        calls = []
+
+        def stalled(payload):
+            calls.append(1)
+            raise TimeoutError("LLM stream stalled: no content for 30s (limit 30s)")
+
+        with mock.patch.object(client, "_stream", side_effect=stalled):
+            with self.assertRaises(ArenaChatError) as ctx:
+                client.complete([{"role": "user", "content": "hi"}], max_tokens=16)
+        self.assertEqual(len(calls), 2)
+        self.assertIn("2 attempts", str(ctx.exception))
+
+    def test_openai_stalled_stream_is_retried_once(self):
+        from agora.core.chat import ChatError as ArenaChatError
+        from agora.core.chat import OpenAIChatClient
+
+        client = OpenAIChatClient(
+            base_url="http://127.0.0.1:9/v1", api_key="k", model="m", timeout=30, max_retries=5, retry_sleep=0
+        )
+        calls = []
+
+        def stalled(payload):
+            calls.append(1)
+            raise TimeoutError("LLM stream stalled: no content for 30s (limit 30s)")
+
+        with mock.patch.object(client, "_stream", side_effect=stalled):
+            with self.assertRaises(ArenaChatError) as ctx:
+                client.complete([{"role": "user", "content": "hi"}], max_tokens=16)
+        self.assertEqual(len(calls), 2)
+        self.assertIn("2 attempts", str(ctx.exception))
+
+
 if __name__ == "__main__":
     unittest.main()

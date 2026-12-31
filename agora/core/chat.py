@@ -16,12 +16,105 @@ import json
 import os
 import random
 import socket
+import threading
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
 from dataclasses import dataclass, field
 from typing import Any, Dict, Iterable, List, Optional
+
+
+class _StreamGuard:
+    """Abort a streaming response that stops making content progress.
+
+    The socket timeout only bounds a single read, and SSE streams keep sending
+    keep-alive events while a generation is stuck server-side (some sandboxes
+    also drop the socket timeout), so a stalled request can otherwise hang a
+    session indefinitely. A watchdog closes the response once no content has
+    arrived for ``idle_limit`` seconds or the whole request exceeds
+    ``wall_limit`` (so a trickling never-ending stream also dies); the blocked
+    read then fails, the guard reports ``fired`` and the caller turns it into a
+    retryable TimeoutError.
+    """
+
+    def __init__(self, idle_limit: float):
+        self.idle_limit = max(30.0, float(idle_limit or 0) or 300.0)
+        self.last = time.monotonic()
+        self.started = self.last
+        self.wall_limit = max(120.0, min(1800.0, self.idle_limit * 4.0))
+        self._reason = ""
+        self._fired = threading.Event()
+        self._stop = threading.Event()
+        self._response: Any = None
+        self._thread: Optional[threading.Thread] = None
+
+    def _message(self, idle: float = 0.0, walled: float = 0.0) -> str:
+        if self._reason:
+            return self._reason
+        if walled > self.wall_limit:
+            return "LLM stream stalled: ran %.0fs without finishing (wall limit %.0fs)" % (walled, self.wall_limit)
+        return "LLM stream stalled: no content for %.0fs (limit %.0fs)" % (idle or self.idle_limit, self.idle_limit)
+
+    @property
+    def fired(self) -> bool:
+        return self._fired.is_set()
+
+    def attach(self, response: Any) -> None:
+        self._response = response
+        self._thread = threading.Thread(target=self._watch, name="agora-stream-watch", daemon=True)
+        self._thread.start()
+
+    def _watch(self) -> None:
+        interval = max(0.01, min(5.0, self.idle_limit / 2.0))
+        while not self._stop.wait(interval):
+            now = time.monotonic()
+            idle = now - self.last
+            walled = now - self.started
+            if idle > self.idle_limit or walled > self.wall_limit:
+                self._reason = self._message(idle, walled)
+                self._fired.set()
+                self._abort()
+                return
+
+    def _abort(self) -> None:
+        # urllib wraps the transport differently per scheme: plain HTTP exposes a
+        # SocketIO in ``fp.raw`` (the socket lives in ``._sock``), while HTTPS
+        # exposes the SSLSocket itself (no ``_sock``), and an SSLSocket's
+        # ``close`` alone does not interrupt a read blocked on another thread.
+        raw = getattr(getattr(self._response, "fp", None), "raw", None) or self._response
+        sock = raw if hasattr(raw, "shutdown") else getattr(raw, "_sock", None)
+        try:
+            if sock is not None:
+                sock.shutdown(socket.SHUT_RDWR)
+        except OSError:
+            pass
+        try:
+            if sock is not None:
+                sock.close()
+        except OSError:
+            pass
+        try:
+            if self._response is not None:
+                self._response.close()
+        except Exception:
+            pass
+
+    def progress(self) -> None:
+        self.last = time.monotonic()
+
+    def check(self) -> None:
+        if self.fired:
+            raise TimeoutError(self._message())
+        now = time.monotonic()
+        idle = now - self.last
+        walled = now - self.started
+        if idle > self.idle_limit or walled > self.wall_limit:
+            self._reason = self._message(idle, walled)
+            raise TimeoutError(self._reason)
+
+    def stop(self) -> None:
+        self._stop.set()
 
 
 @dataclass
@@ -99,6 +192,11 @@ def _is_rate_limit(err: Optional[Exception]) -> bool:
         return True
     text = str(err).lower()
     return "tpm" in text or "rpm" in text or "resource pool" in text or "rate limit" in text or "rate_limit" in text
+
+
+def _is_stream_stall(err: Optional[Exception]) -> bool:
+    """A stalled stream already waited a full idle window; retry it once, not six times."""
+    return isinstance(err, TimeoutError) and "stalled" in str(err)
 
 
 class ChatClient:
@@ -181,6 +279,8 @@ class OpenAIChatClient(ChatClient):
                     raise
             except (urllib.error.URLError, TimeoutError, socket.timeout, http.client.HTTPException, ConnectionError, OSError) as exc:
                 last_error = exc
+            if _is_stream_stall(last_error) and attempt >= 1:
+                break
             if attempt < self.max_retries and self.on_retry is not None:
                 try:
                     self.on_retry(attempt + 1, self.max_retries, last_error)
@@ -198,7 +298,7 @@ class OpenAIChatClient(ChatClient):
                     time.sleep(min(8.0, self.retry_sleep * (2 ** attempt)) + random.uniform(0, self.retry_sleep * 0.2))
         if isinstance(last_error, ChatError):
             raise last_error
-        raise ChatError("LLM request failed after %d attempts: %s" % (self.max_retries + 1, last_error))
+        raise ChatError("LLM request failed after %d attempts: %s" % (attempt + 1, last_error))
 
     def check_model(self, timeout: float = 10.0) -> Dict[str, Any]:
         """Preflight: confirm the endpoint is reachable and lists our model."""
@@ -300,21 +400,37 @@ class OpenAIChatClient(ChatClient):
                 raw = resp.read().decode("utf-8")
             else:
                 raw_lines: List[str] = []
-                for raw_line in resp:
-                    line = raw_line.decode("utf-8") if isinstance(raw_line, bytes) else str(raw_line)
-                    line = line.strip()
-                    if not line:
-                        continue
-                    raw_lines.append(line)
-                    try:
-                        ev = json.loads(line)
-                    except ValueError:
-                        continue
-                    msg_ev = ev.get("message") or {}
-                    if self.on_reasoning is not None and (msg_ev.get("thinking") or msg_ev.get("reasoning_content")):
-                        self.on_reasoning(msg_ev.get("thinking") or msg_ev.get("reasoning_content"))
-                    if self.on_delta is not None and msg_ev.get("content"):
-                        self.on_delta(msg_ev["content"])
+                guard = _StreamGuard(self.timeout)
+                guard.attach(resp)
+                try:
+                    for raw_line in resp:
+                        guard.check()
+                        line = raw_line.decode("utf-8") if isinstance(raw_line, bytes) else str(raw_line)
+                        line = line.strip()
+                        if not line:
+                            continue
+                        raw_lines.append(line)
+                        try:
+                            ev = json.loads(line)
+                        except ValueError:
+                            continue
+                        msg_ev = ev.get("message") or {}
+                        if msg_ev.get("content") or msg_ev.get("thinking") or msg_ev.get("tool_calls"):
+                            guard.progress()
+                        if self.on_reasoning is not None and (msg_ev.get("thinking") or msg_ev.get("reasoning_content")):
+                            self.on_reasoning(msg_ev.get("thinking") or msg_ev.get("reasoning_content"))
+                        if self.on_delta is not None and msg_ev.get("content"):
+                            self.on_delta(msg_ev["content"])
+                        if ev.get("done"):
+                            break
+                except TimeoutError:
+                    raise
+                except Exception:
+                    if guard.fired:
+                        raise TimeoutError(guard._message()) from None
+                    raise
+                finally:
+                    guard.stop()
                 raw = "\n".join(raw_lines)
         if not stream:
             body = json.loads(raw)
@@ -403,28 +519,49 @@ class OpenAIChatClient(ChatClient):
         payload["stream"] = True
         with self._request(payload) as resp:
             lines: List[str] = []
-            for raw_line in resp:
-                line = raw_line.decode("utf-8") if isinstance(raw_line, bytes) else str(raw_line)
-                line = line.strip()
-                if not line:
-                    continue
-                lines.append(line)
-                if self.on_delta is not None or self.on_reasoning is not None:
+            guard = _StreamGuard(self.timeout)
+            guard.attach(resp)
+            try:
+                for raw_line in resp:
+                    guard.check()
+                    line = raw_line.decode("utf-8") if isinstance(raw_line, bytes) else str(raw_line)
+                    line = line.strip()
+                    if not line:
+                        continue
+                    lines.append(line)
                     if not line.startswith("data:"):
                         continue
                     data_str = line[5:].strip()
                     if data_str == "[DONE]":
-                        continue
+                        break
                     try:
                         chunk = json.loads(data_str)
                     except ValueError:
                         continue
-                    for choice in chunk.get("choices") or []:
+                    choices = chunk.get("choices") or []
+                    if chunk.get("usage"):
+                        guard.progress()
+                    for choice in choices:
                         delta = choice.get("delta") or {}
+                        if (
+                            delta.get("content")
+                            or delta.get("reasoning_content")
+                            or delta.get("tool_calls")
+                            or choice.get("finish_reason")
+                        ):
+                            guard.progress()
                         if self.on_reasoning is not None and delta.get("reasoning_content"):
                             self.on_reasoning(delta["reasoning_content"])
                         if self.on_delta is not None and delta.get("content"):
                             self.on_delta(delta["content"])
+            except TimeoutError:
+                raise
+            except Exception:
+                if guard.fired:
+                    raise TimeoutError(guard._message()) from None
+                raise
+            finally:
+                guard.stop()
         raw = "\n".join(lines)
         if raw.lstrip().startswith("{") and "data:" not in raw:
             return self._parse_blocking_json(raw)
@@ -757,6 +894,8 @@ class AnthropicChatClient(ChatClient):
                     raise
             except (urllib.error.URLError, TimeoutError, socket.timeout, http.client.HTTPException, ConnectionError, OSError) as exc:
                 last_error = exc
+            if _is_stream_stall(last_error) and attempt >= 1:
+                break
             if attempt < self.max_retries and self.on_retry is not None:
                 try:
                     self.on_retry(attempt + 1, self.max_retries, last_error)
@@ -772,7 +911,7 @@ class AnthropicChatClient(ChatClient):
                     time.sleep(min(8.0, self.retry_sleep * (2 ** attempt)) + random.uniform(0, self.retry_sleep * 0.2))
         if isinstance(last_error, ChatError):
             raise last_error
-        raise ChatError("LLM request failed after %d attempts: %s" % (self.max_retries + 1, last_error))
+        raise ChatError("LLM request failed after %d attempts: %s" % (attempt + 1, last_error))
 
     def _open(self, payload: Dict[str, Any]):
         req = urllib.request.Request(self.url, data=json.dumps(payload, ensure_ascii=False).encode("utf-8"), headers=self._headers())
@@ -796,13 +935,23 @@ class AnthropicChatClient(ChatClient):
         return self._turn_from_blocks(data.get("content") or [], data.get("stop_reason") or "", data.get("usage") or {})
 
     def _stream(self, payload: Dict[str, Any]) -> AssistantTurn:
+        with self._open(payload) as resp:
+            guard = _StreamGuard(self.timeout)
+            guard.attach(resp)
+            try:
+                return self._read_stream(resp, guard)
+            finally:
+                guard.stop()
+
+    def _read_stream(self, resp: Any, guard: _StreamGuard) -> AssistantTurn:
         text_parts: List[str] = []
         think_parts: List[str] = []
         blocks: Dict[int, Dict[str, Any]] = {}
         finish = ""
         usage: Dict[str, Any] = {}
-        with self._open(payload) as resp:
+        try:
             for raw_line in resp:
+                guard.check()
                 line = raw_line.decode("utf-8") if isinstance(raw_line, bytes) else str(raw_line)
                 line = line.strip()
                 if not line.startswith("data:"):
@@ -816,9 +965,11 @@ class AnthropicChatClient(ChatClient):
                     continue
                 etype = ev.get("type")
                 if etype == "message_start":
+                    guard.progress()
                     mu = (ev.get("message") or {}).get("usage") or {}
                     usage.update(mu)
                 elif etype == "content_block_start":
+                    guard.progress()
                     idx = int(ev.get("index", 0))
                     cb = ev.get("content_block") or {}
                     entry = {"type": cb.get("type", "text"), "text": cb.get("text") or "", "thinking": cb.get("thinking") or "", "id": cb.get("id") or "", "name": cb.get("name") or "", "json": ""}
@@ -834,17 +985,25 @@ class AnthropicChatClient(ChatClient):
                         t = d.get("text") or ""
                         entry["text"] += t
                         text_parts.append(t)
+                        if t:
+                            guard.progress()
                         if self.on_delta is not None:
                             self.on_delta(t)
                     elif dt == "thinking_delta":
                         t = d.get("thinking") or ""
                         entry["thinking"] += t
                         think_parts.append(t)
+                        if t:
+                            guard.progress()
                         if self.on_reasoning is not None and t:
                             self.on_reasoning(t)
                     elif dt == "input_json_delta":
-                        entry["json"] += d.get("partial_json") or ""
+                        partial = d.get("partial_json") or ""
+                        if partial:
+                            entry["json"] += partial
+                            guard.progress()
                 elif etype == "content_block_stop":
+                    guard.progress()
                     idx = int(ev.get("index", 0))
                     entry = blocks.get(idx)
                     if entry and entry.get("type") == "tool_use":
@@ -857,6 +1016,7 @@ class AnthropicChatClient(ChatClient):
                             args = {"value": args}
                         entry["_call"] = ToolCall(id=entry["id"], name=entry["name"], arguments=args, raw_arguments=raw_json)
                 elif etype == "message_delta":
+                    guard.progress()
                     d = ev.get("delta") or {}
                     if d.get("stop_reason"):
                         finish = d["stop_reason"]
@@ -865,6 +1025,14 @@ class AnthropicChatClient(ChatClient):
                 elif etype == "error":
                     err = ev.get("error") or {}
                     raise ChatError("stream error: %s" % (err.get("message") or str(err)[:200]), retryable=err.get("type") in ("overloaded_error", "api_error"))
+                elif etype == "message_stop":
+                    break
+        except TimeoutError:
+            raise
+        except Exception:
+            if guard.fired:
+                raise TimeoutError(guard._message()) from None
+            raise
         content = "".join(e.get("text") or "" for k, e in sorted(blocks.items()) if e.get("type") == "text") or "".join(text_parts)
         reasoning = "".join(e.get("thinking") or "" for k, e in sorted(blocks.items()) if e.get("type") == "thinking") or "".join(think_parts)
         calls = [e["_call"] for k, e in sorted(blocks.items()) if e.get("_call")]
