@@ -1,0 +1,402 @@
+{
+  "task": "k15_soft_delete_reuse",
+  "runs": [
+    {
+      "seed": 1,
+      "agora": {
+        "arm": "agora",
+        "wall_s": 92.0,
+        "timed_out": false,
+        "iterations": 7,
+        "compactions": 0,
+        "ok_flag": true,
+        "reason": "verified (stopped after verification plateau)",
+        "usage_sum": {
+          "input_tokens": 32467,
+          "output_tokens": 8048,
+          "cache_read_input_tokens": 24064
+        },
+        "usage_turns": 7,
+        "retries": 0,
+        "tier_line": "tier=medium (source=rules) active_tools=18 deferred_tools=8 temp=0.15 max_iter=60",
+        "tools": {
+          "Read": 1,
+          "Bash": 2,
+          "Write": 1,
+          "SyntaxCheck": 1,
+          "ProcessStart": 1,
+          "HttpRequest": 7,
+          "ProcessStop": 1
+        },
+        "n_tool_calls": 14,
+        "seed": 1,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 0.32,
+          "detail": {
+            "indexes": [
+              {
+                "seq": 0,
+                "name": "ix_accounts_email_active",
+                "unique": 1,
+                "origin": "c",
+                "partial": 1
+              }
+            ],
+            "initial_list": [
+              1,
+              2
+            ],
+            "list_after_delete": [
+              2
+            ],
+            "alice_row_after_delete": [
+              {
+                "id": 1,
+                "deleted_at": 1798726513047
+              }
+            ],
+            "restore_free": {
+              "id": 1,
+              "email": "alice@x",
+              "display_name": "Alice"
+            },
+            "reuse": {
+              "status": 201,
+              "id": 3
+            },
+            "list_after_reuse": [
+              2,
+              3
+            ],
+            "alice_rows_final": [
+              {
+                "id": 1,
+                "deleted_at": null
+              },
+              {
+                "id": 3,
+                "deleted_at": 1798726513067
+              }
+            ],
+            "race_create": [
+              201,
+              409,
+              409,
+              409,
+              409,
+              409,
+              409,
+              409,
+              409,
+              409
+            ],
+            "race_restore": [
+              200,
+              409
+            ]
+          },
+          "stdout": "ORACLE_RESULT {\"ok\": true, \"checks\": {\"indexes\": [{\"seq\": 0, \"name\": \"ix_accounts_email_active\", \"unique\": 1, \"origin\": \"c\", \"partial\": 1}], \"initial_list\": [1, 2], \"list_after_delete\": [2], \"alice_row_after_delete\": [{\"id\": 1, \"deleted_at\": 1798726513047}], \"restore_free\": {\"id\": 1, \"email\": \"alice@x\", \"display_name\": \"Alice\"}, \"reuse\": {\"status\": 201, \"id\": 3}, \"list_after_reuse\": [2, 3], \"alice_rows_final\": [{\"id\": 1, \"deleted_at\": null}, {\"id\": 3, \"deleted_at\": 1798726513067}], \"race_create\": [201, 409, 409, 409, 409, 409, 409, 409, 409, 409], \"race_restore\": [200, 409]}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "k15_soft_delete_reuse",
+        "temperature_applied": "profile-default"
+      },
+      "claude": {
+        "arm": "claude",
+        "wall_s": 113.9,
+        "timed_out": false,
+        "is_error": false,
+        "subtype": "success",
+        "num_turns": 7,
+        "usage": {
+          "input_tokens": 181620,
+          "output_tokens": 8487,
+          "cache_read_input_tokens": 0
+        },
+        "context_window": 200000,
+        "tools": {
+          "Bash": 4,
+          "Read": 1,
+          "Write": 1
+        },
+        "n_tool_calls": 6,
+        "seed": 1,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 0.25,
+          "detail": {
+            "indexes": [
+              {
+                "seq": 0,
+                "name": "ix_accounts_email_active",
+                "unique": 1,
+                "origin": "c",
+                "partial": 1
+              }
+            ],
+            "initial_list": [
+              1,
+              2
+            ],
+            "list_after_delete": [
+              2
+            ],
+            "alice_row_after_delete": [
+              {
+                "id": 1,
+                "deleted_at": 1798726513335
+              }
+            ],
+            "restore_free": {
+              "id": 1,
+              "email": "alice@x",
+              "display_name": "Alice"
+            },
+            "reuse": {
+              "status": 201,
+              "id": 3
+            },
+            "list_after_reuse": [
+              2,
+              3
+            ],
+            "alice_rows_final": [
+              {
+                "id": 1,
+                "deleted_at": null
+              },
+              {
+                "id": 3,
+                "deleted_at": 1798726513349
+              }
+            ],
+            "race_create": [
+              201,
+              409,
+              409,
+              409,
+              409,
+              409,
+              409,
+              409,
+              409,
+              409
+            ],
+            "race_restore": [
+              200,
+              409
+            ]
+          },
+          "stdout": "ORACLE_RESULT {\"ok\": true, \"checks\": {\"indexes\": [{\"seq\": 0, \"name\": \"ix_accounts_email_active\", \"unique\": 1, \"origin\": \"c\", \"partial\": 1}], \"initial_list\": [1, 2], \"list_after_delete\": [2], \"alice_row_after_delete\": [{\"id\": 1, \"deleted_at\": 1798726513335}], \"restore_free\": {\"id\": 1, \"email\": \"alice@x\", \"display_name\": \"Alice\"}, \"reuse\": {\"status\": 201, \"id\": 3}, \"list_after_reuse\": [2, 3], \"alice_rows_final\": [{\"id\": 1, \"deleted_at\": null}, {\"id\": 3, \"deleted_at\": 1798726513349}], \"race_create\": [201, 409, 409, 409, 409, 409, 409, 409, 409, 409], \"race_restore\": [200, 409]}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "k15_soft_delete_reuse",
+        "temperature_applied": "claude-code-default"
+      }
+    },
+    {
+      "seed": 2,
+      "agora": {
+        "arm": "agora",
+        "wall_s": 94.5,
+        "timed_out": false,
+        "iterations": 8,
+        "compactions": 0,
+        "ok_flag": true,
+        "reason": "model finished",
+        "usage_sum": {
+          "input_tokens": 29963,
+          "output_tokens": 7824,
+          "cache_read_input_tokens": 37888
+        },
+        "usage_turns": 8,
+        "retries": 0,
+        "tier_line": "tier=medium (source=rules) active_tools=18 deferred_tools=8 temp=0.15 max_iter=60",
+        "tools": {
+          "Read": 1,
+          "Bash": 2,
+          "Write": 1,
+          "MultiEdit": 1,
+          "SyntaxCheck": 1,
+          "ProcessStart": 1,
+          "HttpBatch": 2
+        },
+        "n_tool_calls": 9,
+        "seed": 2,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 0.27,
+          "detail": {
+            "indexes": [
+              {
+                "seq": 0,
+                "name": "ix_accounts_email_active",
+                "unique": 1,
+                "origin": "c",
+                "partial": 1
+              }
+            ],
+            "initial_list": [
+              1,
+              2
+            ],
+            "list_after_delete": [
+              2
+            ],
+            "alice_row_after_delete": [
+              {
+                "id": 1,
+                "deleted_at": 1798726720947
+              }
+            ],
+            "restore_free": {
+              "id": 1,
+              "email": "alice@x",
+              "display_name": "Alice"
+            },
+            "reuse": {
+              "status": 201,
+              "id": 3
+            },
+            "list_after_reuse": [
+              2,
+              3
+            ],
+            "alice_rows_final": [
+              {
+                "id": 1,
+                "deleted_at": null
+              },
+              {
+                "id": 3,
+                "deleted_at": 1798726720964
+              }
+            ],
+            "race_create": [
+              201,
+              409,
+              409,
+              409,
+              409,
+              409,
+              409,
+              409,
+              409,
+              409
+            ],
+            "race_restore": [
+              200,
+              409
+            ]
+          },
+          "stdout": "ORACLE_RESULT {\"ok\": true, \"checks\": {\"indexes\": [{\"seq\": 0, \"name\": \"ix_accounts_email_active\", \"unique\": 1, \"origin\": \"c\", \"partial\": 1}], \"initial_list\": [1, 2], \"list_after_delete\": [2], \"alice_row_after_delete\": [{\"id\": 1, \"deleted_at\": 1798726720947}], \"restore_free\": {\"id\": 1, \"email\": \"alice@x\", \"display_name\": \"Alice\"}, \"reuse\": {\"status\": 201, \"id\": 3}, \"list_after_reuse\": [2, 3], \"alice_rows_final\": [{\"id\": 1, \"deleted_at\": null}, {\"id\": 3, \"deleted_at\": 1798726720964}], \"race_create\": [201, 409, 409, 409, 409, 409, 409, 409, 409, 409], \"race_restore\": [200, 409]}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "k15_soft_delete_reuse",
+        "temperature_applied": "profile-default"
+      },
+      "claude": {
+        "arm": "claude",
+        "wall_s": 205.3,
+        "timed_out": false,
+        "is_error": false,
+        "subtype": "success",
+        "num_turns": 14,
+        "usage": {
+          "input_tokens": 450158,
+          "output_tokens": 15239,
+          "cache_read_input_tokens": 0
+        },
+        "context_window": 200000,
+        "tools": {
+          "Bash": 8,
+          "Read": 1,
+          "Write": 2,
+          "Edit": 2
+        },
+        "n_tool_calls": 13,
+        "seed": 2,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 0.21,
+          "detail": {
+            "indexes": [
+              {
+                "seq": 0,
+                "name": "ix_accounts_email_active",
+                "unique": 1,
+                "origin": "c",
+                "partial": 1
+              }
+            ],
+            "initial_list": [
+              1,
+              2
+            ],
+            "list_after_delete": [
+              2
+            ],
+            "alice_row_after_delete": [
+              {
+                "id": 1,
+                "deleted_at": 1798726721146
+              }
+            ],
+            "restore_free": {
+              "id": 1,
+              "email": "alice@x",
+              "display_name": "Alice"
+            },
+            "reuse": {
+              "status": 201,
+              "id": 3
+            },
+            "list_after_reuse": [
+              2,
+              3
+            ],
+            "alice_rows_final": [
+              {
+                "id": 1,
+                "deleted_at": null
+              },
+              {
+                "id": 3,
+                "deleted_at": 1798726721164
+              }
+            ],
+            "race_create": [
+              201,
+              409,
+              409,
+              409,
+              409,
+              409,
+              409,
+              409,
+              409,
+              409
+            ],
+            "race_restore": [
+              200,
+              409
+            ]
+          },
+          "stdout": "ORACLE_RESULT {\"ok\": true, \"checks\": {\"indexes\": [{\"seq\": 0, \"name\": \"ix_accounts_email_active\", \"unique\": 1, \"origin\": \"c\", \"partial\": 1}], \"initial_list\": [1, 2], \"list_after_delete\": [2], \"alice_row_after_delete\": [{\"id\": 1, \"deleted_at\": 1798726721146}], \"restore_free\": {\"id\": 1, \"email\": \"alice@x\", \"display_name\": \"Alice\"}, \"reuse\": {\"status\": 201, \"id\": 3}, \"list_after_reuse\": [2, 3], \"alice_rows_final\": [{\"id\": 1, \"deleted_at\": null}, {\"id\": 3, \"deleted_at\": 1798726721164}], \"race_create\": [201, 409, 409, 409, 409, 409, 409, 409, 409, 409], \"race_restore\": [200, 409]}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "k15_soft_delete_reuse",
+        "temperature_applied": "claude-code-default"
+      }
+    }
+  ]
+}

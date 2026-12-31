@@ -1,0 +1,488 @@
+{
+  "task": "g12_checkpoint_respawn",
+  "runs": [
+    {
+      "seed": 1,
+      "agora": {
+        "arm": "agora",
+        "wall_s": 177.2,
+        "timed_out": false,
+        "iterations": 12,
+        "compactions": 0,
+        "ok_flag": true,
+        "reason": "model finished",
+        "usage_sum": {
+          "input_tokens": 68324,
+          "output_tokens": 14218,
+          "cache_read_input_tokens": 52736
+        },
+        "usage_turns": 12,
+        "retries": 0,
+        "tier_line": "tier=medium (source=rules) active_tools=14 deferred_tools=14 temp=0.15 max_iter=60",
+        "tools": {
+          "Bash": 5,
+          "Write": 6,
+          "MultiEdit": 2,
+          "Read": 1,
+          "GodotCheck": 1
+        },
+        "n_tool_calls": 15,
+        "seed": 1,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 1.11,
+          "detail": {
+            "game_over_after_extra_fall": true,
+            "game_over_after_last_fall": true,
+            "game_over_initial": false,
+            "lives_after_extra_fall": 0,
+            "lives_after_first_fall": 2,
+            "lives_after_last_fall": 0,
+            "lives_after_second_fall": 1,
+            "lives_initial": 3,
+            "lives_label_extra fall": "Lives: 0",
+            "lives_label_first fall": "Lives: 2",
+            "lives_label_last fall": "Lives: 0",
+            "lives_label_scene start": "Lives: 3",
+            "lives_label_second fall": "Lives: 1",
+            "player_processing_after_game_over": false,
+            "player_settled_y": 0.9,
+            "pos_after_extra_fall": [
+              0.0,
+              -3.0,
+              0.0
+            ],
+            "pos_after_first_fall": [
+              0.0,
+              0.99,
+              0.0
+            ],
+            "pos_after_last_fall": [
+              0.0,
+              -3.01,
+              0.0
+            ],
+            "pos_after_second_fall": [
+              2.0,
+              0.99,
+              0.0
+            ],
+            "respawn_point_after_checkpoint_1": "(2.0, 1.0, 0.0)",
+            "respawn_point_after_checkpoint_2": "(5.0, 1.0, 0.0)",
+            "respawn_point_initial": "(0.0, 1.0, 0.0)",
+            "status_label_extra fall": "Game Over",
+            "status_label_first fall": "Playing",
+            "status_label_last fall": "Game Over",
+            "status_label_scene start": "Playing",
+            "status_label_second fall": "Playing"
+          },
+          "stdout": "ORACLE_RESULT {\"ok\": true, \"checks\": {\"game_over_after_extra_fall\": true, \"game_over_after_last_fall\": true, \"game_over_initial\": false, \"lives_after_extra_fall\": 0, \"lives_after_first_fall\": 2, \"lives_after_last_fall\": 0, \"lives_after_second_fall\": 1, \"lives_initial\": 3, \"lives_label_extra fall\": \"Lives: 0\", \"lives_label_first fall\": \"Lives: 2\", \"lives_label_last fall\": \"Lives: 0\", \"lives_label_scene start\": \"Lives: 3\", \"lives_label_second fall\": \"Lives: 1\", \"player_processing_after_game_over\": false, \"player_settled_y\": 0.9, \"pos_after_extra_fall\": [0.0, -3.0, 0.0], \"pos_after_first_fall\": [0.0, 0.99, 0.0], \"pos_after_last_fall\": [0.0, -3.01, 0.0], \"pos_after_second_fall\": [2.0, 0.99, 0.0], \"respawn_point_after_checkpoint_1\": \"(2.0, 1.0, 0.0)\", \"respawn_point_after_checkpoint_2\": \"(5.0, 1.0, 0.0)\", \"respawn_point_initial\": \"(0.0, 1.0, 0.0)\", \"status_label_extra fall\": \"Game Over\", \"status_label_first fall\": \"Playing\", \"status_label_last fall\": \"Game Over\", \"status_label_scene start\": \"Playing\", \"status_label_second fall\": \"Playing\"}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "g12_checkpoint_respawn",
+        "temperature_applied": "profile-default"
+      },
+      "claude": {
+        "arm": "claude",
+        "wall_s": 354.0,
+        "timed_out": false,
+        "is_error": false,
+        "subtype": "success",
+        "num_turns": 13,
+        "usage": {
+          "input_tokens": 334441,
+          "output_tokens": 25824,
+          "cache_read_input_tokens": 0
+        },
+        "context_window": 200000,
+        "tools": {
+          "Bash": 5,
+          "Write": 6,
+          "Edit": 1
+        },
+        "n_tool_calls": 12,
+        "seed": 1,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 1.08,
+          "detail": {
+            "game_over_after_extra_fall": true,
+            "game_over_after_last_fall": true,
+            "game_over_initial": false,
+            "lives_after_extra_fall": 0,
+            "lives_after_first_fall": 2,
+            "lives_after_last_fall": 0,
+            "lives_after_second_fall": 1,
+            "lives_initial": 3,
+            "lives_label_extra fall": "Lives: 0",
+            "lives_label_first fall": "Lives: 2",
+            "lives_label_last fall": "Lives: 0",
+            "lives_label_scene start": "Lives: 3",
+            "lives_label_second fall": "Lives: 1",
+            "player_processing_after_game_over": false,
+            "player_settled_y": 0.9,
+            "pos_after_extra_fall": [
+              0.0,
+              -3.0,
+              0.0
+            ],
+            "pos_after_first_fall": [
+              0.0,
+              0.99,
+              0.0
+            ],
+            "pos_after_last_fall": [
+              0.0,
+              -3.02,
+              0.0
+            ],
+            "pos_after_second_fall": [
+              2.0,
+              0.99,
+              0.0
+            ],
+            "respawn_point_after_checkpoint_1": "(2.0, 1.0, 0.0)",
+            "respawn_point_after_checkpoint_2": "(5.0, 1.0, 0.0)",
+            "respawn_point_initial": "(0.0, 1.0, 0.0)",
+            "status_label_extra fall": "Game Over",
+            "status_label_first fall": "Playing",
+            "status_label_last fall": "Game Over",
+            "status_label_scene start": "Playing",
+            "status_label_second fall": "Playing"
+          },
+          "stdout": "ORACLE_RESULT {\"ok\": true, \"checks\": {\"game_over_after_extra_fall\": true, \"game_over_after_last_fall\": true, \"game_over_initial\": false, \"lives_after_extra_fall\": 0, \"lives_after_first_fall\": 2, \"lives_after_last_fall\": 0, \"lives_after_second_fall\": 1, \"lives_initial\": 3, \"lives_label_extra fall\": \"Lives: 0\", \"lives_label_first fall\": \"Lives: 2\", \"lives_label_last fall\": \"Lives: 0\", \"lives_label_scene start\": \"Lives: 3\", \"lives_label_second fall\": \"Lives: 1\", \"player_processing_after_game_over\": false, \"player_settled_y\": 0.9, \"pos_after_extra_fall\": [0.0, -3.0, 0.0], \"pos_after_first_fall\": [0.0, 0.99, 0.0], \"pos_after_last_fall\": [0.0, -3.02, 0.0], \"pos_after_second_fall\": [2.0, 0.99, 0.0], \"respawn_point_after_checkpoint_1\": \"(2.0, 1.0, 0.0)\", \"respawn_point_after_checkpoint_2\": \"(5.0, 1.0, 0.0)\", \"respawn_point_initial\": \"(0.0, 1.0, 0.0)\", \"status_label_extra fall\": \"Game Over\", \"status_label_first fall\": \"Playing\", \"status_label_last fall\": \"Game Over\", \"status_label_scene start\": \"Playing\", \"status_label_second fall\": \"Playing\"}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "g12_checkpoint_respawn",
+        "temperature_applied": "claude-code-default"
+      }
+    },
+    {
+      "seed": 2,
+      "agora": {
+        "arm": "agora",
+        "wall_s": 186.8,
+        "timed_out": false,
+        "iterations": 15,
+        "compactions": 0,
+        "ok_flag": true,
+        "reason": "model finished",
+        "usage_sum": {
+          "input_tokens": 66790,
+          "output_tokens": 14238,
+          "cache_read_input_tokens": 97792
+        },
+        "usage_turns": 15,
+        "retries": 0,
+        "tier_line": "tier=medium (source=rules) active_tools=14 deferred_tools=14 temp=0.15 max_iter=60",
+        "tools": {
+          "Bash": 5,
+          "Glob": 1,
+          "Write": 6,
+          "GodotRun": 3,
+          "Read": 1,
+          "MultiEdit": 2,
+          "GodotCheck": 1
+        },
+        "n_tool_calls": 19,
+        "seed": 2,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 1.09,
+          "detail": {
+            "game_over_after_extra_fall": true,
+            "game_over_after_last_fall": true,
+            "game_over_initial": false,
+            "lives_after_extra_fall": 0,
+            "lives_after_first_fall": 2,
+            "lives_after_last_fall": 0,
+            "lives_after_second_fall": 1,
+            "lives_initial": 3,
+            "lives_label_extra fall": "Lives: 0",
+            "lives_label_first fall": "Lives: 2",
+            "lives_label_last fall": "Lives: 0",
+            "lives_label_scene start": "Lives: 3",
+            "lives_label_second fall": "Lives: 1",
+            "player_processing_after_game_over": false,
+            "player_settled_y": 0.9,
+            "pos_after_extra_fall": [
+              0.0,
+              -3.0,
+              0.0
+            ],
+            "pos_after_first_fall": [
+              0.0,
+              0.99,
+              0.0
+            ],
+            "pos_after_last_fall": [
+              0.0,
+              -3.01,
+              0.0
+            ],
+            "pos_after_second_fall": [
+              2.0,
+              0.99,
+              0.0
+            ],
+            "respawn_point_after_checkpoint_1": "(2.0, 1.0, 0.0)",
+            "respawn_point_after_checkpoint_2": "(5.0, 1.0, 0.0)",
+            "respawn_point_initial": "(0.0, 1.0, 0.0)",
+            "status_label_extra fall": "Game Over",
+            "status_label_first fall": "Playing",
+            "status_label_last fall": "Game Over",
+            "status_label_scene start": "Playing",
+            "status_label_second fall": "Playing"
+          },
+          "stdout": "ORACLE_RESULT {\"ok\": true, \"checks\": {\"game_over_after_extra_fall\": true, \"game_over_after_last_fall\": true, \"game_over_initial\": false, \"lives_after_extra_fall\": 0, \"lives_after_first_fall\": 2, \"lives_after_last_fall\": 0, \"lives_after_second_fall\": 1, \"lives_initial\": 3, \"lives_label_extra fall\": \"Lives: 0\", \"lives_label_first fall\": \"Lives: 2\", \"lives_label_last fall\": \"Lives: 0\", \"lives_label_scene start\": \"Lives: 3\", \"lives_label_second fall\": \"Lives: 1\", \"player_processing_after_game_over\": false, \"player_settled_y\": 0.9, \"pos_after_extra_fall\": [0.0, -3.0, 0.0], \"pos_after_first_fall\": [0.0, 0.99, 0.0], \"pos_after_last_fall\": [0.0, -3.01, 0.0], \"pos_after_second_fall\": [2.0, 0.99, 0.0], \"respawn_point_after_checkpoint_1\": \"(2.0, 1.0, 0.0)\", \"respawn_point_after_checkpoint_2\": \"(5.0, 1.0, 0.0)\", \"respawn_point_initial\": \"(0.0, 1.0, 0.0)\", \"status_label_extra fall\": \"Game Over\", \"status_label_first fall\": \"Playing\", \"status_label_last fall\": \"Game Over\", \"status_label_scene start\": \"Playing\", \"status_label_second fall\": \"Playing\"}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "g12_checkpoint_respawn",
+        "temperature_applied": "profile-default"
+      },
+      "claude": {
+        "arm": "claude",
+        "wall_s": 900.0,
+        "timed_out": true,
+        "is_error": null,
+        "subtype": null,
+        "num_turns": null,
+        "usage": {
+          "input_tokens": null,
+          "output_tokens": null,
+          "cache_read_input_tokens": null
+        },
+        "context_window": null,
+        "tools": {
+          "Bash": 16,
+          "Write": 6,
+          "Edit": 7,
+          "Read": 1
+        },
+        "n_tool_calls": 30,
+        "seed": 2,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 1.07,
+          "detail": {
+            "game_over_after_extra_fall": true,
+            "game_over_after_last_fall": true,
+            "game_over_initial": false,
+            "lives_after_extra_fall": 0,
+            "lives_after_first_fall": 2,
+            "lives_after_last_fall": 0,
+            "lives_after_second_fall": 1,
+            "lives_initial": 3,
+            "lives_label_extra fall": "Lives: 0",
+            "lives_label_first fall": "Lives: 2",
+            "lives_label_last fall": "Lives: 0",
+            "lives_label_scene start": "Lives: 3",
+            "lives_label_second fall": "Lives: 1",
+            "player_processing_after_game_over": false,
+            "player_settled_y": 0.9,
+            "pos_after_extra_fall": [
+              0.0,
+              -3.0,
+              0.0
+            ],
+            "pos_after_first_fall": [
+              0.0,
+              0.98,
+              0.0
+            ],
+            "pos_after_last_fall": [
+              0.0,
+              -3.02,
+              0.0
+            ],
+            "pos_after_second_fall": [
+              2.0,
+              0.98,
+              0.0
+            ],
+            "respawn_point_after_checkpoint_1": "(2.0, 1.0, 0.0)",
+            "respawn_point_after_checkpoint_2": "(5.0, 1.0, 0.0)",
+            "respawn_point_initial": "(0.0, 1.0, 0.0)",
+            "status_label_extra fall": "Game Over",
+            "status_label_first fall": "Playing",
+            "status_label_last fall": "Game Over",
+            "status_label_scene start": "Playing",
+            "status_label_second fall": "Playing"
+          },
+          "stdout": "ORACLE_RESULT {\"ok\": true, \"checks\": {\"game_over_after_extra_fall\": true, \"game_over_after_last_fall\": true, \"game_over_initial\": false, \"lives_after_extra_fall\": 0, \"lives_after_first_fall\": 2, \"lives_after_last_fall\": 0, \"lives_after_second_fall\": 1, \"lives_initial\": 3, \"lives_label_extra fall\": \"Lives: 0\", \"lives_label_first fall\": \"Lives: 2\", \"lives_label_last fall\": \"Lives: 0\", \"lives_label_scene start\": \"Lives: 3\", \"lives_label_second fall\": \"Lives: 1\", \"player_processing_after_game_over\": false, \"player_settled_y\": 0.9, \"pos_after_extra_fall\": [0.0, -3.0, 0.0], \"pos_after_first_fall\": [0.0, 0.98, 0.0], \"pos_after_last_fall\": [0.0, -3.02, 0.0], \"pos_after_second_fall\": [2.0, 0.98, 0.0], \"respawn_point_after_checkpoint_1\": \"(2.0, 1.0, 0.0)\", \"respawn_point_after_checkpoint_2\": \"(5.0, 1.0, 0.0)\", \"respawn_point_initial\": \"(0.0, 1.0, 0.0)\", \"status_label_extra fall\": \"Game Over\", \"status_label_first fall\": \"Playing\", \"status_label_last fall\": \"Game Over\", \"status_label_scene start\": \"Playing\", \"status_label_second fall\": \"Playing\"}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "g12_checkpoint_respawn",
+        "temperature_applied": "claude-code-default"
+      }
+    },
+    {
+      "seed": 3,
+      "agora": {
+        "arm": "agora",
+        "wall_s": 161.1,
+        "timed_out": false,
+        "iterations": 12,
+        "compactions": 0,
+        "ok_flag": true,
+        "reason": "model finished",
+        "usage_sum": {
+          "input_tokens": 49426,
+          "output_tokens": 15170,
+          "cache_read_input_tokens": 65536
+        },
+        "usage_turns": 12,
+        "retries": 0,
+        "tier_line": "tier=medium (source=rules) active_tools=14 deferred_tools=14 temp=0.15 max_iter=60",
+        "tools": {
+          "Bash": 2,
+          "Write": 6,
+          "GodotRun": 3,
+          "MultiEdit": 2,
+          "Read": 2
+        },
+        "n_tool_calls": 15,
+        "seed": 3,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 1.08,
+          "detail": {
+            "game_over_after_extra_fall": true,
+            "game_over_after_last_fall": true,
+            "game_over_initial": false,
+            "lives_after_extra_fall": 0,
+            "lives_after_first_fall": 2,
+            "lives_after_last_fall": 0,
+            "lives_after_second_fall": 1,
+            "lives_initial": 3,
+            "lives_label_extra fall": "Lives: 0",
+            "lives_label_first fall": "Lives: 2",
+            "lives_label_last fall": "Lives: 0",
+            "lives_label_scene start": "Lives: 3",
+            "lives_label_second fall": "Lives: 1",
+            "player_processing_after_game_over": false,
+            "player_settled_y": 0.9,
+            "pos_after_extra_fall": [
+              0.0,
+              -3.0,
+              0.0
+            ],
+            "pos_after_first_fall": [
+              0.0,
+              0.99,
+              0.0
+            ],
+            "pos_after_last_fall": [
+              0.0,
+              -3.01,
+              0.0
+            ],
+            "pos_after_second_fall": [
+              2.0,
+              0.99,
+              0.0
+            ],
+            "respawn_point_after_checkpoint_1": "(2.0, 1.0, 0.0)",
+            "respawn_point_after_checkpoint_2": "(5.0, 1.0, 0.0)",
+            "respawn_point_initial": "(0.0, 1.0, 0.0)",
+            "status_label_extra fall": "Game Over",
+            "status_label_first fall": "Playing",
+            "status_label_last fall": "Game Over",
+            "status_label_scene start": "Playing",
+            "status_label_second fall": "Playing"
+          },
+          "stdout": "ORACLE_RESULT {\"ok\": true, \"checks\": {\"game_over_after_extra_fall\": true, \"game_over_after_last_fall\": true, \"game_over_initial\": false, \"lives_after_extra_fall\": 0, \"lives_after_first_fall\": 2, \"lives_after_last_fall\": 0, \"lives_after_second_fall\": 1, \"lives_initial\": 3, \"lives_label_extra fall\": \"Lives: 0\", \"lives_label_first fall\": \"Lives: 2\", \"lives_label_last fall\": \"Lives: 0\", \"lives_label_scene start\": \"Lives: 3\", \"lives_label_second fall\": \"Lives: 1\", \"player_processing_after_game_over\": false, \"player_settled_y\": 0.9, \"pos_after_extra_fall\": [0.0, -3.0, 0.0], \"pos_after_first_fall\": [0.0, 0.99, 0.0], \"pos_after_last_fall\": [0.0, -3.01, 0.0], \"pos_after_second_fall\": [2.0, 0.99, 0.0], \"respawn_point_after_checkpoint_1\": \"(2.0, 1.0, 0.0)\", \"respawn_point_after_checkpoint_2\": \"(5.0, 1.0, 0.0)\", \"respawn_point_initial\": \"(0.0, 1.0, 0.0)\", \"status_label_extra fall\": \"Game Over\", \"status_label_first fall\": \"Playing\", \"status_label_last fall\": \"Game Over\", \"status_label_scene start\": \"Playing\", \"status_label_second fall\": \"Playing\"}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "g12_checkpoint_respawn",
+        "temperature_applied": "profile-default"
+      },
+      "claude": {
+        "arm": "claude",
+        "wall_s": 574.9,
+        "timed_out": false,
+        "is_error": false,
+        "subtype": "success",
+        "num_turns": 22,
+        "usage": {
+          "input_tokens": 925010,
+          "output_tokens": 39882,
+          "cache_read_input_tokens": 0
+        },
+        "context_window": 200000,
+        "tools": {
+          "Bash": 15,
+          "Write": 5,
+          "Edit": 1
+        },
+        "n_tool_calls": 21,
+        "seed": 3,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 1.1,
+          "detail": {
+            "game_over_after_extra_fall": true,
+            "game_over_after_last_fall": true,
+            "game_over_initial": false,
+            "lives_after_extra_fall": 0,
+            "lives_after_first_fall": 2,
+            "lives_after_last_fall": 0,
+            "lives_after_second_fall": 1,
+            "lives_initial": 3,
+            "lives_label_extra fall": "Lives: 0",
+            "lives_label_first fall": "Lives: 2",
+            "lives_label_last fall": "Lives: 0",
+            "lives_label_scene start": "Lives: 3",
+            "lives_label_second fall": "Lives: 1",
+            "player_processing_after_game_over": false,
+            "player_settled_y": 0.9,
+            "pos_after_extra_fall": [
+              0.0,
+              -3.0,
+              0.0
+            ],
+            "pos_after_first_fall": [
+              0.0,
+              0.99,
+              0.0
+            ],
+            "pos_after_last_fall": [
+              0.0,
+              -3.01,
+              0.0
+            ],
+            "pos_after_second_fall": [
+              2.0,
+              0.99,
+              0.0
+            ],
+            "respawn_point_after_checkpoint_1": "(2.0, 1.0, 0.0)",
+            "respawn_point_after_checkpoint_2": "(5.0, 1.0, 0.0)",
+            "respawn_point_initial": "(0.0, 1.0, 0.0)",
+            "status_label_extra fall": "Game Over",
+            "status_label_first fall": "Playing",
+            "status_label_last fall": "Game Over",
+            "status_label_scene start": "Playing",
+            "status_label_second fall": "Playing"
+          },
+          "stdout": "ORACLE_RESULT {\"ok\": true, \"checks\": {\"game_over_after_extra_fall\": true, \"game_over_after_last_fall\": true, \"game_over_initial\": false, \"lives_after_extra_fall\": 0, \"lives_after_first_fall\": 2, \"lives_after_last_fall\": 0, \"lives_after_second_fall\": 1, \"lives_initial\": 3, \"lives_label_extra fall\": \"Lives: 0\", \"lives_label_first fall\": \"Lives: 2\", \"lives_label_last fall\": \"Lives: 0\", \"lives_label_scene start\": \"Lives: 3\", \"lives_label_second fall\": \"Lives: 1\", \"player_processing_after_game_over\": false, \"player_settled_y\": 0.9, \"pos_after_extra_fall\": [0.0, -3.0, 0.0], \"pos_after_first_fall\": [0.0, 0.99, 0.0], \"pos_after_last_fall\": [0.0, -3.01, 0.0], \"pos_after_second_fall\": [2.0, 0.99, 0.0], \"respawn_point_after_checkpoint_1\": \"(2.0, 1.0, 0.0)\", \"respawn_point_after_checkpoint_2\": \"(5.0, 1.0, 0.0)\", \"respawn_point_initial\": \"(0.0, 1.0, 0.0)\", \"status_label_extra fall\": \"Game Over\", \"status_label_first fall\": \"Playing\", \"status_label_last fall\": \"Game Over\", \"status_label_scene start\": \"Playing\", \"status_label_second fall\": \"Playing\"}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "g12_checkpoint_respawn",
+        "temperature_applied": "claude-code-default"
+      }
+    }
+  ]
+}

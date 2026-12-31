@@ -63,6 +63,9 @@ For every paired task:
   `k04_cursor_pagination`, `g01_player_controller` × seeds 1,2,3 (18 runs, merged from per-seed part runs):
   both arms 9/9, Agora ¥0.7677 vs Claude Code ¥2.3651 (3.1× lower), mean wall 105.5 s vs 136.4 s; see
   `docs/BENCHMARKS.md` section 10.
+- `results/2027-01-01-multiseed-b3/` — third batch: `k09_conditional_etag` and `g12_checkpoint_respawn` × seeds 1,2,3,
+  `k15_soft_delete_reuse` × seeds 1,2: oracle pass 8/8 both arms, clean finish 8/8 (Agora) vs 7/8 (Claude Code, timed
+  out at 900 s on `g12` seed 2), cost ¥0.8331 vs ¥2.9787; see `docs/BENCHMARKS.md` section 11.
 - `results/2026-12-31-multiseed/` — n=3 paired Agora vs Claude Code run on 3 tasks (`k01_idempotent_charges`,
   `b02_manifold_cup`, `g02_asset_pipeline`) × seeds 1,2,3 (18 runs); see `docs/BENCHMARKS.md` section 8.
   `ab_compare.py` now scrubs local machine paths (`/tmp/...`, `/var/folders/...`, `/Users/<name>`) as well as

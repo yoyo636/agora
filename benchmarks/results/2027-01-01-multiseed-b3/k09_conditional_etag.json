@@ -1,0 +1,516 @@
+{
+  "task": "k09_conditional_etag",
+  "runs": [
+    {
+      "seed": 1,
+      "agora": {
+        "arm": "agora",
+        "wall_s": 128.0,
+        "timed_out": false,
+        "iterations": 14,
+        "compactions": 0,
+        "ok_flag": true,
+        "reason": "model finished",
+        "usage_sum": {
+          "input_tokens": 72071,
+          "output_tokens": 9684,
+          "cache_read_input_tokens": 66560
+        },
+        "usage_turns": 14,
+        "retries": 0,
+        "tier_line": "tier=medium (source=rules) active_tools=18 deferred_tools=8 temp=0.15 max_iter=60",
+        "tools": {
+          "Read": 1,
+          "Bash": 3,
+          "ProcessStart": 2,
+          "HttpBatch": 1,
+          "HttpRequest": 1,
+          "Write": 2,
+          "MultiEdit": 1,
+          "ProcessStop": 2,
+          "SyntaxCheck": 1,
+          "SqliteQuery": 1,
+          "ProcessLogs": 1
+        },
+        "n_tool_calls": 16,
+        "seed": 1,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 0.31,
+          "detail": {
+            "create": {
+              "status": 201,
+              "etag": "\"1\"",
+              "body": {
+                "id": 1,
+                "title": "t1",
+                "body": "b1",
+                "version": 1
+              }
+            },
+            "get": {
+              "status": 200,
+              "etag": "\"1\""
+            },
+            "conditional_get": {
+              "status": 304,
+              "etag": "\"1\"",
+              "body": {}
+            },
+            "put_ok": {
+              "status": 200,
+              "etag": "\"2\"",
+              "body": {
+                "id": 1,
+                "title": "t2",
+                "body": "b2",
+                "version": 2
+              }
+            },
+            "db_after_put": [
+              {
+                "version": 2,
+                "title": "t2",
+                "body": "b2",
+                "updated_at": 1798724275
+              }
+            ],
+            "race": {
+              "ok": 1,
+              "conflicts": 11,
+              "total": 12
+            },
+            "db_after_race": {
+              "version": 3,
+              "title": "race",
+              "body": "race-00"
+            }
+          },
+          "stdout": "ORACLE_RESULT {\"ok\": true, \"checks\": {\"create\": {\"status\": 201, \"etag\": \"\\\"1\\\"\", \"body\": {\"id\": 1, \"title\": \"t1\", \"body\": \"b1\", \"version\": 1}}, \"get\": {\"status\": 200, \"etag\": \"\\\"1\\\"\"}, \"conditional_get\": {\"status\": 304, \"etag\": \"\\\"1\\\"\", \"body\": {}}, \"put_ok\": {\"status\": 200, \"etag\": \"\\\"2\\\"\", \"body\": {\"id\": 1, \"title\": \"t2\", \"body\": \"b2\", \"version\": 2}}, \"db_after_put\": [{\"version\": 2, \"title\": \"t2\", \"body\": \"b2\", \"updated_at\": 1798724275}], \"race\": {\"ok\": 1, \"conflicts\": 11, \"total\": 12}, \"db_after_race\": {\"version\": 3, \"title\": \"race\", \"body\": \"race-00\"}}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "k09_conditional_etag",
+        "temperature_applied": "profile-default"
+      },
+      "claude": {
+        "arm": "claude",
+        "wall_s": 157.2,
+        "timed_out": false,
+        "is_error": false,
+        "subtype": "success",
+        "num_turns": 8,
+        "usage": {
+          "input_tokens": 211089,
+          "output_tokens": 12886,
+          "cache_read_input_tokens": 0
+        },
+        "context_window": 200000,
+        "tools": {
+          "Bash": 4,
+          "Read": 1,
+          "Write": 2
+        },
+        "n_tool_calls": 7,
+        "seed": 1,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 0.28,
+          "detail": {
+            "create": {
+              "status": 201,
+              "etag": "\"1\"",
+              "body": {
+                "id": 1,
+                "title": "t1",
+                "body": "b1",
+                "version": 1
+              }
+            },
+            "get": {
+              "status": 200,
+              "etag": "\"1\""
+            },
+            "conditional_get": {
+              "status": 304,
+              "etag": "\"1\"",
+              "body": {}
+            },
+            "put_ok": {
+              "status": 200,
+              "etag": "\"2\"",
+              "body": {
+                "id": 1,
+                "title": "t2",
+                "body": "b2",
+                "version": 2
+              }
+            },
+            "db_after_put": [
+              {
+                "version": 2,
+                "title": "t2",
+                "body": "b2",
+                "updated_at": 1798724276
+              }
+            ],
+            "race": {
+              "ok": 1,
+              "conflicts": 11,
+              "total": 12
+            },
+            "db_after_race": {
+              "version": 3,
+              "title": "race",
+              "body": "race-00"
+            }
+          },
+          "stdout": "ORACLE_RESULT {\"ok\": true, \"checks\": {\"create\": {\"status\": 201, \"etag\": \"\\\"1\\\"\", \"body\": {\"id\": 1, \"title\": \"t1\", \"body\": \"b1\", \"version\": 1}}, \"get\": {\"status\": 200, \"etag\": \"\\\"1\\\"\"}, \"conditional_get\": {\"status\": 304, \"etag\": \"\\\"1\\\"\", \"body\": {}}, \"put_ok\": {\"status\": 200, \"etag\": \"\\\"2\\\"\", \"body\": {\"id\": 1, \"title\": \"t2\", \"body\": \"b2\", \"version\": 2}}, \"db_after_put\": [{\"version\": 2, \"title\": \"t2\", \"body\": \"b2\", \"updated_at\": 1798724276}], \"race\": {\"ok\": 1, \"conflicts\": 11, \"total\": 12}, \"db_after_race\": {\"version\": 3, \"title\": \"race\", \"body\": \"race-00\"}}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "k09_conditional_etag",
+        "temperature_applied": "claude-code-default"
+      }
+    },
+    {
+      "seed": 2,
+      "agora": {
+        "arm": "agora",
+        "wall_s": 162.1,
+        "timed_out": false,
+        "iterations": 10,
+        "compactions": 0,
+        "ok_flag": true,
+        "reason": "model finished",
+        "usage_sum": {
+          "input_tokens": 55431,
+          "output_tokens": 13829,
+          "cache_read_input_tokens": 29184
+        },
+        "usage_turns": 10,
+        "retries": 0,
+        "tier_line": "tier=medium (source=rules) active_tools=18 deferred_tools=8 temp=0.15 max_iter=60",
+        "tools": {
+          "Read": 1,
+          "Bash": 4,
+          "Write": 1,
+          "Edit": 1,
+          "ProcessStart": 1,
+          "HttpRequest": 1
+        },
+        "n_tool_calls": 9,
+        "seed": 2,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 0.27,
+          "detail": {
+            "create": {
+              "status": 201,
+              "etag": "\"1\"",
+              "body": {
+                "id": 1,
+                "title": "t1",
+                "body": "b1",
+                "version": 1
+              }
+            },
+            "get": {
+              "status": 200,
+              "etag": "\"1\""
+            },
+            "conditional_get": {
+              "status": 304,
+              "etag": "\"1\"",
+              "body": {}
+            },
+            "put_ok": {
+              "status": 200,
+              "etag": "\"2\"",
+              "body": {
+                "id": 1,
+                "title": "t2",
+                "body": "b2",
+                "version": 2
+              }
+            },
+            "db_after_put": [
+              {
+                "version": 2,
+                "title": "t2",
+                "body": "b2",
+                "updated_at": 1798724441498
+              }
+            ],
+            "race": {
+              "ok": 1,
+              "conflicts": 11,
+              "total": 12
+            },
+            "db_after_race": {
+              "version": 3,
+              "title": "race",
+              "body": "race-00"
+            }
+          },
+          "stdout": "ORACLE_RESULT {\"ok\": true, \"checks\": {\"create\": {\"status\": 201, \"etag\": \"\\\"1\\\"\", \"body\": {\"id\": 1, \"title\": \"t1\", \"body\": \"b1\", \"version\": 1}}, \"get\": {\"status\": 200, \"etag\": \"\\\"1\\\"\"}, \"conditional_get\": {\"status\": 304, \"etag\": \"\\\"1\\\"\", \"body\": {}}, \"put_ok\": {\"status\": 200, \"etag\": \"\\\"2\\\"\", \"body\": {\"id\": 1, \"title\": \"t2\", \"body\": \"b2\", \"version\": 2}}, \"db_after_put\": [{\"version\": 2, \"title\": \"t2\", \"body\": \"b2\", \"updated_at\": 1798724441498}], \"race\": {\"ok\": 1, \"conflicts\": 11, \"total\": 12}, \"db_after_race\": {\"version\": 3, \"title\": \"race\", \"body\": \"race-00\"}}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "k09_conditional_etag",
+        "temperature_applied": "profile-default"
+      },
+      "claude": {
+        "arm": "claude",
+        "wall_s": 119.5,
+        "timed_out": false,
+        "is_error": false,
+        "subtype": "success",
+        "num_turns": 9,
+        "usage": {
+          "input_tokens": 231038,
+          "output_tokens": 9284,
+          "cache_read_input_tokens": 0
+        },
+        "context_window": 200000,
+        "tools": {
+          "Bash": 6,
+          "Read": 1,
+          "Write": 1
+        },
+        "n_tool_calls": 8,
+        "seed": 2,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 0.25,
+          "detail": {
+            "create": {
+              "status": 201,
+              "etag": "\"1\"",
+              "body": {
+                "id": 1,
+                "title": "t1",
+                "body": "b1",
+                "version": 1
+              }
+            },
+            "get": {
+              "status": 200,
+              "etag": "\"1\""
+            },
+            "conditional_get": {
+              "status": 304,
+              "etag": "\"1\"",
+              "body": {}
+            },
+            "put_ok": {
+              "status": 200,
+              "etag": "\"2\"",
+              "body": {
+                "id": 1,
+                "title": "t2",
+                "body": "b2",
+                "version": 2
+              }
+            },
+            "db_after_put": [
+              {
+                "version": 2,
+                "title": "t2",
+                "body": "b2",
+                "updated_at": 1798724442
+              }
+            ],
+            "race": {
+              "ok": 1,
+              "conflicts": 11,
+              "total": 12
+            },
+            "db_after_race": {
+              "version": 3,
+              "title": "race",
+              "body": "race-08"
+            }
+          },
+          "stdout": "ORACLE_RESULT {\"ok\": true, \"checks\": {\"create\": {\"status\": 201, \"etag\": \"\\\"1\\\"\", \"body\": {\"id\": 1, \"title\": \"t1\", \"body\": \"b1\", \"version\": 1}}, \"get\": {\"status\": 200, \"etag\": \"\\\"1\\\"\"}, \"conditional_get\": {\"status\": 304, \"etag\": \"\\\"1\\\"\", \"body\": {}}, \"put_ok\": {\"status\": 200, \"etag\": \"\\\"2\\\"\", \"body\": {\"id\": 1, \"title\": \"t2\", \"body\": \"b2\", \"version\": 2}}, \"db_after_put\": [{\"version\": 2, \"title\": \"t2\", \"body\": \"b2\", \"updated_at\": 1798724442}], \"race\": {\"ok\": 1, \"conflicts\": 11, \"total\": 12}, \"db_after_race\": {\"version\": 3, \"title\": \"race\", \"body\": \"race-08\"}}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "k09_conditional_etag",
+        "temperature_applied": "claude-code-default"
+      }
+    },
+    {
+      "seed": 3,
+      "agora": {
+        "arm": "agora",
+        "wall_s": 100.5,
+        "timed_out": false,
+        "iterations": 9,
+        "compactions": 0,
+        "ok_flag": true,
+        "reason": "model finished",
+        "usage_sum": {
+          "input_tokens": 51885,
+          "output_tokens": 8755,
+          "cache_read_input_tokens": 23040
+        },
+        "usage_turns": 9,
+        "retries": 0,
+        "tier_line": "tier=medium (source=rules) active_tools=18 deferred_tools=8 temp=0.15 max_iter=60",
+        "tools": {
+          "Read": 1,
+          "Bash": 2,
+          "MultiEdit": 1,
+          "SyntaxCheck": 1,
+          "ProcessStart": 1,
+          "HttpRequest": 2
+        },
+        "n_tool_calls": 8,
+        "seed": 3,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 0.28,
+          "detail": {
+            "create": {
+              "status": 201,
+              "etag": "\"1\"",
+              "body": {
+                "id": 1,
+                "title": "t1",
+                "body": "b1",
+                "version": 1
+              }
+            },
+            "get": {
+              "status": 200,
+              "etag": "\"1\""
+            },
+            "conditional_get": {
+              "status": 304,
+              "etag": "\"1\"",
+              "body": {}
+            },
+            "put_ok": {
+              "status": 200,
+              "etag": "\"2\"",
+              "body": {
+                "id": 1,
+                "title": "t2",
+                "body": "b2",
+                "version": 2
+              }
+            },
+            "db_after_put": [
+              {
+                "version": 2,
+                "title": "t2",
+                "body": "b2",
+                "updated_at": 1798724545
+              }
+            ],
+            "race": {
+              "ok": 1,
+              "conflicts": 11,
+              "total": 12
+            },
+            "db_after_race": {
+              "version": 3,
+              "title": "race",
+              "body": "race-00"
+            }
+          },
+          "stdout": "ORACLE_RESULT {\"ok\": true, \"checks\": {\"create\": {\"status\": 201, \"etag\": \"\\\"1\\\"\", \"body\": {\"id\": 1, \"title\": \"t1\", \"body\": \"b1\", \"version\": 1}}, \"get\": {\"status\": 200, \"etag\": \"\\\"1\\\"\"}, \"conditional_get\": {\"status\": 304, \"etag\": \"\\\"1\\\"\", \"body\": {}}, \"put_ok\": {\"status\": 200, \"etag\": \"\\\"2\\\"\", \"body\": {\"id\": 1, \"title\": \"t2\", \"body\": \"b2\", \"version\": 2}}, \"db_after_put\": [{\"version\": 2, \"title\": \"t2\", \"body\": \"b2\", \"updated_at\": 1798724545}], \"race\": {\"ok\": 1, \"conflicts\": 11, \"total\": 12}, \"db_after_race\": {\"version\": 3, \"title\": \"race\", \"body\": \"race-00\"}}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "k09_conditional_etag",
+        "temperature_applied": "profile-default"
+      },
+      "claude": {
+        "arm": "claude",
+        "wall_s": 91.4,
+        "timed_out": false,
+        "is_error": false,
+        "subtype": "success",
+        "num_turns": 7,
+        "usage": {
+          "input_tokens": 174957,
+          "output_tokens": 6006,
+          "cache_read_input_tokens": 0
+        },
+        "context_window": 200000,
+        "tools": {
+          "Bash": 4,
+          "Read": 2
+        },
+        "n_tool_calls": 6,
+        "seed": 3,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 0.21,
+          "detail": {
+            "create": {
+              "status": 201,
+              "etag": "\"1\"",
+              "body": {
+                "id": 1,
+                "title": "t1",
+                "body": "b1",
+                "version": 1
+              }
+            },
+            "get": {
+              "status": 200,
+              "etag": "\"1\""
+            },
+            "conditional_get": {
+              "status": 304,
+              "etag": "\"1\"",
+              "body": {}
+            },
+            "put_ok": {
+              "status": 200,
+              "etag": "\"2\"",
+              "body": {
+                "id": 1,
+                "title": "t2",
+                "body": "b2",
+                "version": 2
+              }
+            },
+            "db_after_put": [
+              {
+                "version": 2,
+                "title": "t2",
+                "body": "b2",
+                "updated_at": 1798724545
+              }
+            ],
+            "race": {
+              "ok": 1,
+              "conflicts": 11,
+              "total": 12
+            },
+            "db_after_race": {
+              "version": 3,
+              "title": "race",
+              "body": "race-00"
+            }
+          },
+          "stdout": "ORACLE_RESULT {\"ok\": true, \"checks\": {\"create\": {\"status\": 201, \"etag\": \"\\\"1\\\"\", \"body\": {\"id\": 1, \"title\": \"t1\", \"body\": \"b1\", \"version\": 1}}, \"get\": {\"status\": 200, \"etag\": \"\\\"1\\\"\"}, \"conditional_get\": {\"status\": 304, \"etag\": \"\\\"1\\\"\", \"body\": {}}, \"put_ok\": {\"status\": 200, \"etag\": \"\\\"2\\\"\", \"body\": {\"id\": 1, \"title\": \"t2\", \"body\": \"b2\", \"version\": 2}}, \"db_after_put\": [{\"version\": 2, \"title\": \"t2\", \"body\": \"b2\", \"updated_at\": 1798724545}], \"race\": {\"ok\": 1, \"conflicts\": 11, \"total\": 12}, \"db_after_race\": {\"version\": 3, \"title\": \"race\", \"body\": \"race-00\"}}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "k09_conditional_etag",
+        "temperature_applied": "claude-code-default"
+      }
+    }
+  ]
+}
