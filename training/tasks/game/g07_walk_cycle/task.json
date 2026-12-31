@@ -1,0 +1,11 @@
+{
+  "id": "g07_walk_cycle",
+  "domain": "game",
+  "title": "AnimationPlayer that switches idle and walk clips from movement input",
+  "difficulty": "core",
+  "requires": ["godot"],
+  "notes": "Verified on Godot 4.8-stable (headless): oracle presses move_right/move_left and asserts current_animation flips between idle and walk, the walk clip moves the Visual node, and releasing the input returns to idle.",
+  "timeout_s": 900,
+  "prompt": "Create a small Godot 4 project in this directory. project.godot must set run/main_scene to res://main.tscn and define move_left (A and Left arrow), move_right (D and Right arrow) and jump (Space). main.tscn must contain: a Node3D root named Level running script res://scripts/game.gd; a Node3D named Visual under Level (the animated rig proxy); a CharacterBody3D named Player under Level at (-3, 1, 0) with a CapsuleShape3D (radius 0.4, height 1.8) and script res://scripts/player.gd that walks at move_speed 5.0 using move_left/move_right and applies gravity; and an AnimationPlayer named Anim under Level. On ready, game.gd must build two looping Animation resources named `idle` and `walk` (registered in an AnimationLibrary so Anim.has_animation('idle') and Anim.has_animation('walk') are true), where `idle` bobs the Visual node along Y between 0 and 0.03 over 1.0 s and `walk` bobs it between 0 and 0.12 over 0.4 s, both looping linearly and starting at (0, 0, 0). The AnimationPlayer must start on `idle`; while move_left or move_right is held the current animation must be `walk`, and when both are released it must return to `idle` within a couple of frames. Pressing jump must not change the animation while walking. The project must run with `godot --headless --path . --quit-after 5` without script or parse errors.",
+  "oracle": ["{python}", "{taskdir}/oracle.py", "{workdir}"]
+}

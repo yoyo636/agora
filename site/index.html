@@ -886,7 +886,7 @@
       <div class="bench-block">
         <h3>n=3 配对种子：同样的通过率，约 1/6 的估算费用</h3>
         <p>同一模型（<code>sensenova-6.9-flash</code>）、同一预算，3 道题 × 种子 1/2/3 = 每臂 9 次配对运行（确定性交错执行；Claude Code 2.1.178 经本地兼容 shim）。两臂 oracle 通过都是 <strong>9/9</strong>（95% Wilson CI 70.1%–100%），干净交卷都是 9/9；差别在成本与耗时：Agora 平均 97.4s、9 次估算费用 ¥0.4947（每个通过任务 ¥0.0550），Claude Code 平均 197.7s、¥3.0681（每个通过任务 ¥0.3409）。逐题看 Claude Code 在 <code>g02</code> 更快（76.1s vs 84.0s），Agora 在 <code>b02</code> 明显更快（118.1s vs 423.7s）。</p>
-        <p class="bench-note">诚实说明：这是天花板样本（两臂全过），n=9 只把通过率下界钉在 70.1%；网关对 Claude Code 报告 cache_read=0，其费用按全价输入估算（Agora 的 242k 缓存读来自自己的 prompt cache 断点）。22 道题目前测了 3 道（k01 / b02 / g02），其余待跑。原始 JSON：<a class="text-link" href="https://github.com/yoyo636/agora/tree/main/benchmarks/results/2026-12-31-multiseed" target="_blank" rel="noopener">results/2026-12-31-multiseed</a>，方法与逐题表见 <a class="text-link" href="https://github.com/yoyo636/agora/blob/main/docs/BENCHMARKS.md" target="_blank" rel="noopener">docs/BENCHMARKS.md</a> §8。</p>
+        <p class="bench-note">诚实说明：这是天花板样本（两臂全过），n=9 只把通过率下界钉在 70.1%；网关对 Claude Code 报告 cache_read=0，其费用按全价输入估算（Agora 的 242k 缓存读来自自己的 prompt cache 断点）。23 道题目前测了 3 道（k01 / b02 / g02），其余待跑。原始 JSON：<a class="text-link" href="https://github.com/yoyo636/agora/tree/main/benchmarks/results/2026-12-31-multiseed" target="_blank" rel="noopener">results/2026-12-31-multiseed</a>，方法与逐题表见 <a class="text-link" href="https://github.com/yoyo636/agora/blob/main/docs/BENCHMARKS.md" target="_blank" rel="noopener">docs/BENCHMARKS.md</a> §8。</p>
       </div>
 
       <div class="bench-block" id="benchmarks">
