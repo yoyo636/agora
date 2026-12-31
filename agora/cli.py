@@ -691,7 +691,10 @@ def cmd_ui(args: argparse.Namespace) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
+    from . import __version__
+
     parser = argparse.ArgumentParser(prog="agora", description="Agora — an agent whose capabilities compound: self-forged tools, gilded lessons, a capital book.")
+    parser.add_argument("--version", action="version", version="agora %s" % __version__)
     parser.add_argument("--home", default="~/.agora", help="agent state directory")
     parser.add_argument("--name", default="agora", help="agent name")
     parser.add_argument("--llm", action="store_true", help="use a real model backend (kimi/ollama/WorkBuddy)")

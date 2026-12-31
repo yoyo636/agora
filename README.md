@@ -223,7 +223,7 @@ python3 demo/community_demo.py        # two agents sharing one capability market
 python3 demo/compounding_experiment.py # compounding controlled experiment (has a control group)
 python3 demo/acceptance.py            # A1-A10 + community sharing acceptance, writes ACCEPTANCE.md
 
-# Unit tests (315)
+# Unit tests (317)
 python3 -m unittest discover -s tests -v
 
 # CLI
