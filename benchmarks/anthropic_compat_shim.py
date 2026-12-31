@@ -66,9 +66,14 @@ def sanitize(body: Dict[str, Any], budget: int):
 
 def make_handler(upstream: str, default_budget: int, log_path: str):
     def log_line(entry: Dict[str, Any]) -> None:
-        with _LOG_LOCK:
-            with open(log_path, "a", encoding="utf-8") as fh:
-                fh.write(json.dumps(entry, ensure_ascii=False) + "\n")
+        # Best effort: a broken or unwritable log path must never take the proxy down
+        # mid-run (e.g. when a long harness session loses its file permission).
+        try:
+            with _LOG_LOCK:
+                with open(log_path, "a", encoding="utf-8") as fh:
+                    fh.write(json.dumps(entry, ensure_ascii=False) + "\n")
+        except Exception:
+            return
 
     class Handler(http.server.BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.0"
@@ -125,7 +130,10 @@ def make_handler(upstream: str, default_budget: int, log_path: str):
                 self.send_header("Content-Type", exc.headers.get("Content-Type", "application/json"))
                 self.send_header("Content-Length", str(len(err)))
                 self.end_headers()
-                self.wfile.write(err)
+                try:
+                    self.wfile.write(err)
+                except OSError:
+                    pass
                 return
             except Exception as exc:
                 meta.update(status=-1, error="%s: %s" % (type(exc).__name__, str(exc)[:200]), secs=round(time.time() - started, 2))
@@ -135,7 +143,10 @@ def make_handler(upstream: str, default_budget: int, log_path: str):
                 self.send_header("Content-Type", "application/json")
                 self.send_header("Content-Length", str(len(msg)))
                 self.end_headers()
-                self.wfile.write(msg)
+                try:
+                    self.wfile.write(msg)
+                except OSError:
+                    pass
                 return
             ctype = resp.headers.get("Content-Type", "application/json")
             meta["status"] = resp.status

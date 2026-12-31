@@ -1,0 +1,360 @@
+{
+  "task": "k02_atomic_transfers",
+  "runs": [
+    {
+      "seed": 1,
+      "agora": {
+        "arm": "agora",
+        "wall_s": 126.4,
+        "timed_out": false,
+        "iterations": 13,
+        "compactions": 0,
+        "ok_flag": true,
+        "reason": "verified (stopped after verification plateau)",
+        "usage_sum": {
+          "input_tokens": 66071,
+          "output_tokens": 8757,
+          "cache_read_input_tokens": 43520
+        },
+        "usage_turns": 13,
+        "retries": 0,
+        "tier_line": "tier=medium (source=rules) active_tools=18 deferred_tools=8 temp=0.15 max_iter=60",
+        "tools": {
+          "Read": 1,
+          "Bash": 4,
+          "Write": 3,
+          "ProcessStart": 2,
+          "ProcessLogs": 1,
+          "ProcessStop": 2,
+          "HttpBatch": 1
+        },
+        "n_tool_calls": 14,
+        "seed": 1,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 0.28,
+          "detail": {
+            "invalid_cases_ok": true,
+            "single": {
+              "status": 200,
+              "body": {
+                "from": 1,
+                "to": 2,
+                "amount": 100,
+                "from_balance": 800,
+                "to_balance": 200
+              }
+            },
+            "storm": {
+              "requests": 96,
+              "ok": 26,
+              "conflict": 70,
+              "other_statuses": []
+            },
+            "final_balances": {
+              "1": 20,
+              "2": 980
+            }
+          },
+          "stdout": "ORACLE_RESULT {\"ok\": true, \"checks\": {\"invalid_cases_ok\": true, \"single\": {\"status\": 200, \"body\": {\"from\": 1, \"to\": 2, \"amount\": 100, \"from_balance\": 800, \"to_balance\": 200}}, \"storm\": {\"requests\": 96, \"ok\": 26, \"conflict\": 70, \"other_statuses\": []}, \"final_balances\": {\"1\": 20, \"2\": 980}}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "k02_atomic_transfers",
+        "temperature_applied": "profile-default"
+      },
+      "claude": {
+        "arm": "claude",
+        "wall_s": 122.1,
+        "timed_out": false,
+        "is_error": false,
+        "subtype": "success",
+        "num_turns": 8,
+        "usage": {
+          "input_tokens": 209510,
+          "output_tokens": 8227,
+          "cache_read_input_tokens": 0
+        },
+        "context_window": 200000,
+        "tools": {
+          "Bash": 4,
+          "Read": 1,
+          "Write": 2
+        },
+        "n_tool_calls": 7,
+        "seed": 1,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 0.3,
+          "detail": {
+            "invalid_cases_ok": true,
+            "single": {
+              "status": 200,
+              "body": {
+                "from": 1,
+                "to": 2,
+                "amount": 100,
+                "from_balance": 800,
+                "to_balance": 200
+              }
+            },
+            "storm": {
+              "requests": 96,
+              "ok": 26,
+              "conflict": 70,
+              "other_statuses": []
+            },
+            "final_balances": {
+              "1": 20,
+              "2": 980
+            }
+          },
+          "stdout": "ORACLE_RESULT {\"ok\": true, \"checks\": {\"invalid_cases_ok\": true, \"single\": {\"status\": 200, \"body\": {\"from\": 1, \"to\": 2, \"amount\": 100, \"from_balance\": 800, \"to_balance\": 200}}, \"storm\": {\"requests\": 96, \"ok\": 26, \"conflict\": 70, \"other_statuses\": []}, \"final_balances\": {\"1\": 20, \"2\": 980}}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "k02_atomic_transfers",
+        "temperature_applied": "claude-code-default"
+      }
+    },
+    {
+      "seed": 2,
+      "agora": {
+        "arm": "agora",
+        "wall_s": 136.8,
+        "timed_out": false,
+        "iterations": 13,
+        "compactions": 0,
+        "ok_flag": true,
+        "reason": "model finished",
+        "usage_sum": {
+          "input_tokens": 52394,
+          "output_tokens": 10725,
+          "cache_read_input_tokens": 68608
+        },
+        "usage_turns": 13,
+        "retries": 0,
+        "tier_line": "tier=medium (source=rules) active_tools=18 deferred_tools=8 temp=0.15 max_iter=60",
+        "tools": {
+          "Read": 1,
+          "Bash": 5,
+          "Write": 3,
+          "Edit": 1,
+          "SyntaxCheck": 1,
+          "ProcessStart": 1,
+          "SqliteQuery": 1,
+          "ProcessLogs": 1,
+          "ProcessStop": 1
+        },
+        "n_tool_calls": 15,
+        "seed": 2,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 0.46,
+          "detail": {
+            "invalid_cases_ok": true,
+            "single": {
+              "status": 200,
+              "body": {
+                "from": 1,
+                "to": 2,
+                "amount": 100,
+                "from_balance": 800,
+                "to_balance": 200
+              }
+            },
+            "storm": {
+              "requests": 96,
+              "ok": 26,
+              "conflict": 70,
+              "other_statuses": []
+            },
+            "final_balances": {
+              "1": 20,
+              "2": 980
+            }
+          },
+          "stdout": "ORACLE_RESULT {\"ok\": true, \"checks\": {\"invalid_cases_ok\": true, \"single\": {\"status\": 200, \"body\": {\"from\": 1, \"to\": 2, \"amount\": 100, \"from_balance\": 800, \"to_balance\": 200}}, \"storm\": {\"requests\": 96, \"ok\": 26, \"conflict\": 70, \"other_statuses\": []}, \"final_balances\": {\"1\": 20, \"2\": 980}}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "k02_atomic_transfers",
+        "temperature_applied": "profile-default"
+      },
+      "claude": {
+        "arm": "claude",
+        "wall_s": 67.1,
+        "timed_out": false,
+        "is_error": false,
+        "subtype": "success",
+        "num_turns": 6,
+        "usage": {
+          "input_tokens": 140873,
+          "output_tokens": 4176,
+          "cache_read_input_tokens": 0
+        },
+        "context_window": 200000,
+        "tools": {
+          "Bash": 4,
+          "Read": 1
+        },
+        "n_tool_calls": 5,
+        "seed": 2,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 0.28,
+          "detail": {
+            "invalid_cases_ok": true,
+            "single": {
+              "status": 200,
+              "body": {
+                "from": 1,
+                "to": 2,
+                "amount": 100,
+                "from_balance": 800,
+                "to_balance": 200
+              }
+            },
+            "storm": {
+              "requests": 96,
+              "ok": 26,
+              "conflict": 70,
+              "other_statuses": []
+            },
+            "final_balances": {
+              "1": 20,
+              "2": 980
+            }
+          },
+          "stdout": "ORACLE_RESULT {\"ok\": true, \"checks\": {\"invalid_cases_ok\": true, \"single\": {\"status\": 200, \"body\": {\"from\": 1, \"to\": 2, \"amount\": 100, \"from_balance\": 800, \"to_balance\": 200}}, \"storm\": {\"requests\": 96, \"ok\": 26, \"conflict\": 70, \"other_statuses\": []}, \"final_balances\": {\"1\": 20, \"2\": 980}}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "k02_atomic_transfers",
+        "temperature_applied": "claude-code-default"
+      }
+    },
+    {
+      "seed": 3,
+      "agora": {
+        "arm": "agora",
+        "wall_s": 88.9,
+        "timed_out": false,
+        "iterations": 8,
+        "compactions": 0,
+        "ok_flag": true,
+        "reason": "verified (stopped after verification plateau)",
+        "usage_sum": {
+          "input_tokens": 32364,
+          "output_tokens": 6712,
+          "cache_read_input_tokens": 39936
+        },
+        "usage_turns": 8,
+        "retries": 0,
+        "tier_line": "tier=medium (source=rules) active_tools=18 deferred_tools=8 temp=0.15 max_iter=60",
+        "tools": {
+          "Read": 1,
+          "Bash": 4,
+          "Write": 1,
+          "ProcessStart": 1,
+          "HttpBatch": 1,
+          "ProcessStop": 1
+        },
+        "n_tool_calls": 9,
+        "seed": 3,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 0.32,
+          "detail": {
+            "invalid_cases_ok": true,
+            "single": {
+              "status": 200,
+              "body": {
+                "from": 1,
+                "to": 2,
+                "amount": 100,
+                "from_balance": 800,
+                "to_balance": 200
+              }
+            },
+            "storm": {
+              "requests": 96,
+              "ok": 26,
+              "conflict": 70,
+              "other_statuses": []
+            },
+            "final_balances": {
+              "1": 20,
+              "2": 980
+            }
+          },
+          "stdout": "ORACLE_RESULT {\"ok\": true, \"checks\": {\"invalid_cases_ok\": true, \"single\": {\"status\": 200, \"body\": {\"from\": 1, \"to\": 2, \"amount\": 100, \"from_balance\": 800, \"to_balance\": 200}}, \"storm\": {\"requests\": 96, \"ok\": 26, \"conflict\": 70, \"other_statuses\": []}, \"final_balances\": {\"1\": 20, \"2\": 980}}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "k02_atomic_transfers",
+        "temperature_applied": "profile-default"
+      },
+      "claude": {
+        "arm": "claude",
+        "wall_s": 197.3,
+        "timed_out": false,
+        "is_error": false,
+        "subtype": "success",
+        "num_turns": 12,
+        "usage": {
+          "input_tokens": 383288,
+          "output_tokens": 14019,
+          "cache_read_input_tokens": 0
+        },
+        "context_window": 200000,
+        "tools": {
+          "Bash": 7,
+          "Read": 1,
+          "Write": 2,
+          "Edit": 1
+        },
+        "n_tool_calls": 11,
+        "seed": 3,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 0.28,
+          "detail": {
+            "invalid_cases_ok": true,
+            "single": {
+              "status": 200,
+              "body": {
+                "from": 1,
+                "to": 2,
+                "amount": 100,
+                "from_balance": 800,
+                "to_balance": 200
+              }
+            },
+            "storm": {
+              "requests": 96,
+              "ok": 26,
+              "conflict": 70,
+              "other_statuses": []
+            },
+            "final_balances": {
+              "1": 20,
+              "2": 980
+            }
+          },
+          "stdout": "ORACLE_RESULT {\"ok\": true, \"checks\": {\"invalid_cases_ok\": true, \"single\": {\"status\": 200, \"body\": {\"from\": 1, \"to\": 2, \"amount\": 100, \"from_balance\": 800, \"to_balance\": 200}}, \"storm\": {\"requests\": 96, \"ok\": 26, \"conflict\": 70, \"other_statuses\": []}, \"final_balances\": {\"1\": 20, \"2\": 980}}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "k02_atomic_transfers",
+        "temperature_applied": "claude-code-default"
+      }
+    }
+  ]
+}

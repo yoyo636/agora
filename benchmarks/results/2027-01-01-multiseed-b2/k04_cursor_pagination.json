@@ -1,0 +1,490 @@
+{
+  "task": "k04_cursor_pagination",
+  "runs": [
+    {
+      "seed": 1,
+      "agora": {
+        "arm": "agora",
+        "wall_s": 99.1,
+        "timed_out": false,
+        "iterations": 13,
+        "compactions": 0,
+        "ok_flag": true,
+        "reason": "verified (stopped after verification plateau)",
+        "usage_sum": {
+          "input_tokens": 52725,
+          "output_tokens": 7280,
+          "cache_read_input_tokens": 52224
+        },
+        "usage_turns": 13,
+        "retries": 0,
+        "tier_line": "tier=medium (source=rules) active_tools=18 deferred_tools=8 temp=0.15 max_iter=60",
+        "tools": {
+          "Read": 1,
+          "Glob": 1,
+          "Bash": 3,
+          "ProcessStart": 3,
+          "HttpBatch": 2,
+          "Write": 1,
+          "ProcessStop": 2,
+          "SqliteQuery": 2
+        },
+        "n_tool_calls": 15,
+        "seed": 1,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 0.25,
+          "detail": {
+            "item_indexes": [
+              "ix_items_created_id"
+            ],
+            "index_columns": [
+              "created_at",
+              "id"
+            ],
+            "validation_ok": true,
+            "walk_page_sizes": [
+              7,
+              7,
+              7,
+              4
+            ],
+            "walk_count": 25,
+            "mid_walk_collected": [
+              25,
+              24,
+              23,
+              22,
+              21,
+              20,
+              19,
+              18,
+              17,
+              16,
+              15,
+              14,
+              13,
+              12,
+              11,
+              10,
+              9,
+              8,
+              7,
+              6,
+              5,
+              4,
+              3,
+              2,
+              1
+            ]
+          },
+          "stdout": "ORACLE_RESULT {\"ok\": true, \"checks\": {\"item_indexes\": [\"ix_items_created_id\"], \"index_columns\": [\"created_at\", \"id\"], \"validation_ok\": true, \"walk_page_sizes\": [7, 7, 7, 4], \"walk_count\": 25, \"mid_walk_collected\": [25, 24, 23, 22, 21, 20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1]}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "k04_cursor_pagination",
+        "temperature_applied": "profile-default"
+      },
+      "claude": {
+        "arm": "claude",
+        "wall_s": 126.9,
+        "timed_out": false,
+        "is_error": false,
+        "subtype": "success",
+        "num_turns": 10,
+        "usage": {
+          "input_tokens": 273780,
+          "output_tokens": 10028,
+          "cache_read_input_tokens": 0
+        },
+        "context_window": 200000,
+        "tools": {
+          "Bash": 6,
+          "Write": 2,
+          "Read": 1
+        },
+        "n_tool_calls": 9,
+        "seed": 1,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 0.19,
+          "detail": {
+            "item_indexes": [
+              "ix_items_created_id"
+            ],
+            "index_columns": [
+              "created_at",
+              "id"
+            ],
+            "validation_ok": true,
+            "walk_page_sizes": [
+              7,
+              7,
+              7,
+              4
+            ],
+            "walk_count": 25,
+            "mid_walk_collected": [
+              25,
+              24,
+              23,
+              22,
+              21,
+              20,
+              19,
+              18,
+              17,
+              16,
+              15,
+              14,
+              13,
+              12,
+              11,
+              10,
+              9,
+              8,
+              7,
+              6,
+              5,
+              4,
+              3,
+              2,
+              1
+            ]
+          },
+          "stdout": "ORACLE_RESULT {\"ok\": true, \"checks\": {\"item_indexes\": [\"ix_items_created_id\"], \"index_columns\": [\"created_at\", \"id\"], \"validation_ok\": true, \"walk_page_sizes\": [7, 7, 7, 4], \"walk_count\": 25, \"mid_walk_collected\": [25, 24, 23, 22, 21, 20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1]}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "k04_cursor_pagination",
+        "temperature_applied": "claude-code-default"
+      }
+    },
+    {
+      "seed": 2,
+      "agora": {
+        "arm": "agora",
+        "wall_s": 171.9,
+        "timed_out": false,
+        "iterations": 24,
+        "compactions": 0,
+        "ok_flag": true,
+        "reason": "verified (stopped after verification plateau)",
+        "usage_sum": {
+          "input_tokens": 88007,
+          "output_tokens": 9838,
+          "cache_read_input_tokens": 142848
+        },
+        "usage_turns": 24,
+        "retries": 0,
+        "tier_line": "tier=medium (source=rules) active_tools=18 deferred_tools=8 temp=0.15 max_iter=60",
+        "tools": {
+          "Read": 1,
+          "Glob": 1,
+          "Bash": 9,
+          "Write": 3,
+          "ProcessStart": 3,
+          "HttpBatch": 3,
+          "SqliteQuery": 4,
+          "SyntaxCheck": 1,
+          "ProcessStop": 3,
+          "Edit": 1
+        },
+        "n_tool_calls": 29,
+        "seed": 2,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 0.22,
+          "detail": {
+            "item_indexes": [
+              "ix_items_created_id"
+            ],
+            "index_columns": [
+              "created_at",
+              "id"
+            ],
+            "validation_ok": true,
+            "walk_page_sizes": [
+              7,
+              7,
+              7,
+              4
+            ],
+            "walk_count": 25,
+            "mid_walk_collected": [
+              25,
+              24,
+              23,
+              22,
+              21,
+              20,
+              19,
+              18,
+              17,
+              16,
+              15,
+              14,
+              13,
+              12,
+              11,
+              10,
+              9,
+              8,
+              7,
+              6,
+              5,
+              4,
+              3,
+              2,
+              1
+            ]
+          },
+          "stdout": "ORACLE_RESULT {\"ok\": true, \"checks\": {\"item_indexes\": [\"ix_items_created_id\"], \"index_columns\": [\"created_at\", \"id\"], \"validation_ok\": true, \"walk_page_sizes\": [7, 7, 7, 4], \"walk_count\": 25, \"mid_walk_collected\": [25, 24, 23, 22, 21, 20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1]}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "k04_cursor_pagination",
+        "temperature_applied": "profile-default"
+      },
+      "claude": {
+        "arm": "claude",
+        "wall_s": 87.1,
+        "timed_out": false,
+        "is_error": false,
+        "subtype": "success",
+        "num_turns": 8,
+        "usage": {
+          "input_tokens": 176078,
+          "output_tokens": 5855,
+          "cache_read_input_tokens": 0
+        },
+        "context_window": 200000,
+        "tools": {
+          "Bash": 4,
+          "Read": 1,
+          "Write": 1,
+          "Edit": 1
+        },
+        "n_tool_calls": 7,
+        "seed": 2,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 0.32,
+          "detail": {
+            "item_indexes": [
+              "ix_items_created_id"
+            ],
+            "index_columns": [
+              "created_at",
+              "id"
+            ],
+            "validation_ok": true,
+            "walk_page_sizes": [
+              7,
+              7,
+              7,
+              4
+            ],
+            "walk_count": 25,
+            "mid_walk_collected": [
+              25,
+              24,
+              23,
+              22,
+              21,
+              20,
+              19,
+              18,
+              17,
+              16,
+              15,
+              14,
+              13,
+              12,
+              11,
+              10,
+              9,
+              8,
+              7,
+              6,
+              5,
+              4,
+              3,
+              2,
+              1
+            ]
+          },
+          "stdout": "ORACLE_RESULT {\"ok\": true, \"checks\": {\"item_indexes\": [\"ix_items_created_id\"], \"index_columns\": [\"created_at\", \"id\"], \"validation_ok\": true, \"walk_page_sizes\": [7, 7, 7, 4], \"walk_count\": 25, \"mid_walk_collected\": [25, 24, 23, 22, 21, 20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1]}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "k04_cursor_pagination",
+        "temperature_applied": "claude-code-default"
+      }
+    },
+    {
+      "seed": 3,
+      "agora": {
+        "arm": "agora",
+        "wall_s": 103.8,
+        "timed_out": false,
+        "iterations": 12,
+        "compactions": 0,
+        "ok_flag": true,
+        "reason": "verified (stopped after verification plateau)",
+        "usage_sum": {
+          "input_tokens": 52098,
+          "output_tokens": 7293,
+          "cache_read_input_tokens": 46080
+        },
+        "usage_turns": 12,
+        "retries": 0,
+        "tier_line": "tier=medium (source=rules) active_tools=18 deferred_tools=8 temp=0.15 max_iter=60",
+        "tools": {
+          "Read": 1,
+          "Bash": 5,
+          "ProcessStart": 2,
+          "HttpBatch": 2,
+          "Write": 1,
+          "ProcessStop": 2,
+          "SqliteQuery": 3
+        },
+        "n_tool_calls": 16,
+        "seed": 3,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 0.23,
+          "detail": {
+            "item_indexes": [
+              "ix_items_created_id"
+            ],
+            "index_columns": [
+              "created_at",
+              "id"
+            ],
+            "validation_ok": true,
+            "walk_page_sizes": [
+              7,
+              7,
+              7,
+              4
+            ],
+            "walk_count": 25,
+            "mid_walk_collected": [
+              25,
+              24,
+              23,
+              22,
+              21,
+              20,
+              19,
+              18,
+              17,
+              16,
+              15,
+              14,
+              13,
+              12,
+              11,
+              10,
+              9,
+              8,
+              7,
+              6,
+              5,
+              4,
+              3,
+              2,
+              1
+            ]
+          },
+          "stdout": "ORACLE_RESULT {\"ok\": true, \"checks\": {\"item_indexes\": [\"ix_items_created_id\"], \"index_columns\": [\"created_at\", \"id\"], \"validation_ok\": true, \"walk_page_sizes\": [7, 7, 7, 4], \"walk_count\": 25, \"mid_walk_collected\": [25, 24, 23, 22, 21, 20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1]}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "k04_cursor_pagination",
+        "temperature_applied": "profile-default"
+      },
+      "claude": {
+        "arm": "claude",
+        "wall_s": 82.2,
+        "timed_out": false,
+        "is_error": false,
+        "subtype": "success",
+        "num_turns": 6,
+        "usage": {
+          "input_tokens": 145386,
+          "output_tokens": 5822,
+          "cache_read_input_tokens": 0
+        },
+        "context_window": 200000,
+        "tools": {
+          "Bash": 3,
+          "Read": 1,
+          "Write": 1
+        },
+        "n_tool_calls": 5,
+        "seed": 3,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 0.27,
+          "detail": {
+            "item_indexes": [
+              "ix_items_created_id"
+            ],
+            "index_columns": [
+              "created_at",
+              "id"
+            ],
+            "validation_ok": true,
+            "walk_page_sizes": [
+              7,
+              7,
+              7,
+              4
+            ],
+            "walk_count": 25,
+            "mid_walk_collected": [
+              25,
+              24,
+              23,
+              22,
+              21,
+              20,
+              19,
+              18,
+              17,
+              16,
+              15,
+              14,
+              13,
+              12,
+              11,
+              10,
+              9,
+              8,
+              7,
+              6,
+              5,
+              4,
+              3,
+              2,
+              1
+            ]
+          },
+          "stdout": "ORACLE_RESULT {\"ok\": true, \"checks\": {\"item_indexes\": [\"ix_items_created_id\"], \"index_columns\": [\"created_at\", \"id\"], \"validation_ok\": true, \"walk_page_sizes\": [7, 7, 7, 4], \"walk_count\": 25, \"mid_walk_collected\": [25, 24, 23, 22, 21, 20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1]}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "k04_cursor_pagination",
+        "temperature_applied": "claude-code-default"
+      }
+    }
+  ]
+}

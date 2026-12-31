@@ -59,6 +59,10 @@ For every paired task:
   conversation, reporting exact byte/char counts plus a `ceil(chars/4)` token estimate. No model is called.
 - `results/2027-01-01-prompt-footprint/` — the probe's output (`footprint.json`, `SUMMARY.md`): Agora ships
   ≈2,976 fixed tokens per turn vs Claude Code's ≈21,747 (7.3×); see `docs/BENCHMARKS.md` section 9.
+- `results/2027-01-01-multiseed-b2/` — second n=3 paired batch on `k02_atomic_transfers`,
+  `k04_cursor_pagination`, `g01_player_controller` × seeds 1,2,3 (18 runs, merged from per-seed part runs):
+  both arms 9/9, Agora ¥0.7677 vs Claude Code ¥2.3651 (3.1× lower), mean wall 105.5 s vs 136.4 s; see
+  `docs/BENCHMARKS.md` section 10.
 - `results/2026-12-31-multiseed/` — n=3 paired Agora vs Claude Code run on 3 tasks (`k01_idempotent_charges`,
   `b02_manifold_cup`, `g02_asset_pipeline`) × seeds 1,2,3 (18 runs); see `docs/BENCHMARKS.md` section 8.
   `ab_compare.py` now scrubs local machine paths (`/tmp/...`, `/var/folders/...`, `/Users/<name>`) as well as
