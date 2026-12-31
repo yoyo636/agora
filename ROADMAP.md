@@ -19,6 +19,7 @@ Goal: **beat or match Claude Code with the exact same model, thinking budget, co
 - [x] Three model profiles (`strong` / `medium` / `weak`) + `--model-tier auto` detection and optional `--probe-model` micro-probe (`agora model-tier` to inspect).
 - [x] Domain verification tools (`BlenderRun/Inspect/Render`, `GodotRun/Check`) count for `_verification_gap`, and kernel stops cleanly after a verification plateau instead of burning 60 rounds.
 - [ ] Repeat paired runs on `k01–k04`, `b01–b05`, `g01–g02` with **n ≥ 3 seeds** and report pass@1 mean, Wilson 95% confidence intervals, and cost per passing task. ([#6](https://github.com/yoyo636/agora/issues/6))
+- [x] Cost discipline: `--prices` / `--max-cost` token cost accounting and hard budget stop in the kernel, CLI and terminal UIs.
 - [x] Vision feedback loop: let models that support image inputs directly inspect rendered PNGs inside the kernel tool loop. ([#7](https://github.com/yoyo636/agora/issues/7)) — implemented (`ViewImage` + `--vision auto|on|off`, tier-aware: strong/medium on, weak off; pure-stdlib PNG downscale; Anthropic `image` / OpenAI `image_url` blocks); live vision-vs-`ImageStats` benchmark note still pending.
 - [x] Broaden `classify_model` heuristics for open-weight / MoE / gateway model IDs. ([#4](https://github.com/yoyo636/agora/issues/4)) — MoE `Nb-aMb` / `NxMb` parsing, token-boundary variant tags (fixes `gemini` read as `mini`), Kimi K2/K3, MiniMax M2, DeepSeek V3/V4, Gemini Pro, GPT-5 codex, o3/o4, Grok 4, GLM-4.5/4.6, QwQ, Qwen Coder.
 

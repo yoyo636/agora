@@ -34,11 +34,27 @@ class BridgeConfig:
     snapshot: bool = True
     auto_gild: bool = True
     resume: str = ""
+    prices: Optional[Dict[str, float]] = None
+    max_cost_cny: float = 0.0
 
 
 def _short_home(path: str) -> str:
     home = str(Path.home())
     return "~" + path[len(home):] if path.startswith(home) else path
+
+
+def _usage_line(kernel: Any) -> str:
+    from ..core.usage import format_usage
+
+    return format_usage(getattr(kernel, "usage_totals", None))
+
+
+def _cost_suffix(kernel: Any) -> str:
+    cost = getattr(kernel, "cost_cny", None)
+    if cost is None:
+        current = getattr(kernel, "_current_cost", None)
+        cost = current() if callable(current) else None
+    return ("  ·  est. ¥%.4f" % float(cost)) if cost is not None else ""
 
 
 def primary_arg(tool: str, args: Dict[str, Any]) -> str:
@@ -135,6 +151,8 @@ class AgoraBridge:
             parallel_reads=True,
             system=system,
             snapshot=self.cfg.snapshot,
+            prices=self.cfg.prices,
+            max_cost_cny=self.cfg.max_cost_cny,
         )
         old = getattr(self, "kernel", None)
         self.kernel = self._kernel_cls(agent=self.agent, config=config, client=self.client)
@@ -274,6 +292,8 @@ class AgoraBridge:
                 "session_id": result.session_id,
                 "elapsed": round(elapsed, 1),
                 "changes": {k: len(v) for k, v in (diff or {}).items()},
+                "usage": dict(result.usage_totals or {}),
+                "cost_cny": result.cost_cny,
             }
         )
 
@@ -500,6 +520,7 @@ class AgoraBridge:
             "- **Project**: `%s`\n"
             "- **Context**: %d messages, ~%.1f KB raw text, %d compactions\n"
             "- **Steps**: %d tool steps recorded in this kernel session\n"
+            "- **Usage**: %s%s\n"
             "- **Workspace delta**: %d modified / %d created / %d deleted (snapshot %s)\n"
             "- **Capital**: %d active skills, %d capital assets (total value %.2f)\n"
         ) % (
@@ -511,6 +532,8 @@ class AgoraBridge:
             msg_chars / 1024.0,
             self.kernel.compactions,
             len(self.kernel.steps),
+            _usage_line(self.kernel),
+            _cost_suffix(self.kernel),
             len(diff.get("modified", [])),
             len(diff.get("created", [])),
             len(diff.get("deleted", [])),

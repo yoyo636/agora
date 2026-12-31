@@ -299,6 +299,9 @@ class PlainUI:
         changes = ev.get("changes") or {}
         if isinstance(changes, dict) and any(changes.values()):
             stats += "  ·  " + "  ".join("%s:%s" % (str(k).capitalize(), v) for k, v in changes.items() if v)
+        cost = ev.get("cost_cny")
+        if cost is not None:
+            stats += "  ·  ¥%.4f" % float(cost)
         self._line_break()
         self.out.write(
             "  %s %s  %s\n"
@@ -537,7 +540,20 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--resume", default="", help="session id to resume on start")
     parser.add_argument("--no-snapshot", action="store_true", help="disable workspace snapshots")
     parser.add_argument("--no-color", action="store_true", help="disable ANSI colour")
+    parser.add_argument("--prices", default="", help="token prices in CNY per 1M tokens as input,cache_read,output")
+    parser.add_argument("--max-cost", type=float, default=0.0, help="stop before new tool work once estimated cost reaches this CNY amount")
     args = parser.parse_args(argv)
+
+    from ..core.usage import parse_prices
+
+    try:
+        prices = parse_prices(args.prices or "")
+    except ValueError as exc:
+        print("price error: %s" % exc, file=sys.stderr)
+        return 2
+    if args.max_cost > 0 and not prices:
+        print("--max-cost needs --prices input,cache_read,output", file=sys.stderr)
+        return 2
 
     model = args.model or os.environ.get("AGORA_LLM_MODEL", "")
     cfg = BridgeConfig(
@@ -549,6 +565,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         num_ctx=args.num_ctx,
         snapshot=not args.no_snapshot,
         resume=args.resume,
+        prices=prices,
+        max_cost_cny=args.max_cost,
     )
     try:
         bridge = AgoraBridge(config=cfg)

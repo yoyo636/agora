@@ -518,12 +518,13 @@ class ScriptedChatClient(ChatClient):
         if not self.script:
             return AssistantTurn(content="(no more scripted turns)")
         turn = self.script.pop(0)
+        usage = dict(turn.get("usage") or {})
         if "text" in turn:
-            return AssistantTurn(content=turn["text"], finish_reason="stop")
+            return AssistantTurn(content=turn["text"], finish_reason="stop", usage=usage)
         calls = []
         for i, (name, args) in enumerate(turn.get("tools", [])):
             calls.append(ToolCall(id="call_%d" % i, name=name, arguments=args, raw_arguments=json.dumps(args)))
-        return AssistantTurn(content=turn.get("text", ""), tool_calls=calls, finish_reason="tool_calls")
+        return AssistantTurn(content=turn.get("text", ""), tool_calls=calls, finish_reason="tool_calls", usage=usage)
 
 
 class AnthropicChatClient(ChatClient):

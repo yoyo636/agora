@@ -364,6 +364,17 @@ def cmd_code(args: argparse.Namespace) -> int:
     effective_iters = args.max_iterations if args.max_iterations is not None else (profile.max_iterations if profile else 60)
     vision_arg = getattr(args, "vision", "auto") or "auto"
     vision_cfg = {"auto": None, "on": True, "off": False}[vision_arg]
+    from .core.usage import format_usage, parse_prices
+
+    try:
+        prices = parse_prices(getattr(args, "prices", "") or "")
+    except ValueError as exc:
+        print("价格参数错误：%s" % exc)
+        return 2
+    max_cost = float(getattr(args, "max_cost", 0.0) or 0.0)
+    if max_cost > 0 and not prices:
+        print("--max-cost 需要同时提供 --prices input,cache_read,output（CNY / 1M tokens）才能估算费用。")
+        return 2
     config = KernelConfig(
         working_dir=cwd,
         model=model,
@@ -381,6 +392,8 @@ def cmd_code(args: argparse.Namespace) -> int:
         temperature_explicit=(user_temp is not None),
         probe_score=probe_score,
         vision=vision_cfg,
+        prices=prices,
+        max_cost_cny=max_cost,
     )
     kernel = Kernel(agent=agent, config=config, client=client, session_file=session_path, extra_tools=domain_tools(domain))
     if session_path is not None:
@@ -408,6 +421,9 @@ def cmd_code(args: argparse.Namespace) -> int:
     print("---")
     print("session=%s iterations=%s tool_calls=%s compactions=%s ok=%s reason=%s" % (
         result.session_id, result.iterations, result.tool_calls, result.compactions, result.ok, result.reason))
+    if any(result.usage_totals.values()):
+        cost_bit = ("  est_cost=¥%.4f" % result.cost_cny) if result.cost_cny is not None else ""
+        print("usage: %s%s" % (format_usage(result.usage_totals), cost_bit))
 
     if kernel.snapshot is not None:
         change = kernel.workspace_diff()
@@ -731,6 +747,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--model-tier", default="auto", choices=["auto", "strong", "medium", "weak", "off"], help="model optimization profile: auto-detect (default) or force strong/medium/weak, or off for legacy behaviour")
     p.add_argument("--probe-model", action="store_true", help="run a cached 2-question live micro-probe to refine auto model tier detection")
     p.add_argument("--vision", default="auto", choices=["auto", "on", "off"], help="image attachment via ViewImage: auto follows the model tier profile (strong/medium on, weak off), on/off forces it")
+    p.add_argument("--prices", default="", help="token prices in CNY per 1M tokens as input,cache_read,output; enables the end-of-run cost estimate")
+    p.add_argument("--max-cost", type=float, default=0.0, help="stop before new tool work once the estimated session cost reaches this CNY amount (requires --prices)")
     p.add_argument("--temperature", type=float, default=None, help="sampling temperature override (default comes from model tier profile, or 0.2 when off)")
     p.add_argument("--no-parallel", action="store_true")
     p.add_argument("--resume", default="", help="resume an existing session id or path to its sessions/<id>.jsonl file")

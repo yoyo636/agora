@@ -34,6 +34,8 @@ OPTIONS
   --num-ctx N        context window for local Ollama (native default: 16384)
   --resume SESSION   resume a saved session on start
   --no-snapshot      disable the workspace snapshot for this session
+  --prices A,B,C     CNY per 1M tokens (input,cache_read,output) to show session cost
+  --max-cost CNY     stop before new tool work once estimated cost reaches this
   --no-color         (plain mode) disable ANSI colour
   -h, --help         show this help and exit
 

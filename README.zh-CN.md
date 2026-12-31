@@ -163,6 +163,7 @@ python3 demo/code_benchmark.py --scripted   # 离线确定性版本
 
 - `--model-tier auto|strong|medium|weak|off`：CLI 默认 `auto`；传 `--model-tier off` 恢复未引入分档画像前的内核旧行为（不延迟挂载工具、温度 0.2、无平台期早停）。你显式传入的 `--temperature` 与 `--max-iterations` 始终优先于画像默认值。
 - `--probe-model`：可选的实测微探针（两道无需工具的小题：严格 JSON 格式 + 修复 `first([])` 空列表异常，探测时临时关闭 thinking budget）。得分 <50 降一档；结果缓存 24 小时于 `<home>/model_tiers.json`。
+- `--prices input,cache_read,output` / `--max-cost CNY`：费用纪律。`--prices` 按每 100 万 token 的 CNY 单价（输入、缓存读、输出）计；`agora code` 跨轮累计 token 用量，结束时打印 `usage: input=… cache_read=… output=… est_cost=¥…`（终端 UI 与 `/status` 同步显示）。`--max-cost` 是硬上限：在开始任何新工具工作前，估算费用达到该值即以 `reason=cost budget reached` 停止（需配合 `--prices`）。
 - `--vision auto|on|off`：`ViewImage` 的图片附件开关。`auto` 随档位画像（`strong`/`medium` 开、`weak` 关），`on`/`off` 强制开关。图片按 `--protocol` 分别编码为 Anthropic `image` 块或 OpenAI `image_url` data URL；关闭视觉时 `ViewImage` 返回错误，零成本的 `ImageStats` 仍是默认选择。
 
 ```bash

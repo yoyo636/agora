@@ -42,6 +42,7 @@ from .devtools import TEST_FILE_RE, DevTool, ToolContext, build_tools
 from .extratools import extra_tools as builtin_extra_tools
 from .modeltuning import VERIFY_TOOLS, ModelProfile, resolve_profile
 from .runtime import runtime_tools, workspace_brief
+from .usage import add_usage, empty_usage, estimate_cost
 from .util import append_jsonl, ensure_dir, new_id, now
 
 SYSTEM_PROMPT = """You are Agora's agent working inside a real software project.
@@ -223,6 +224,8 @@ class KernelResult:
     iterations: int = 0
     todos: List[Dict[str, Any]] = field(default_factory=list)
     usage: Dict[str, Any] = field(default_factory=dict)
+    usage_totals: Dict[str, int] = field(default_factory=dict)
+    cost_cny: Optional[float] = None
     compactions: int = 0
     reason: str = ""
     session_id: str = ""
@@ -236,6 +239,8 @@ class KernelResult:
             "iterations": self.iterations,
             "todos": self.todos,
             "usage": self.usage,
+            "usage_totals": self.usage_totals,
+            "cost_cny": self.cost_cny,
             "compactions": self.compactions,
             "reason": self.reason,
             "session_id": self.session_id,
@@ -263,6 +268,8 @@ class KernelConfig:
     temperature_explicit: bool = False
     probe_score: Optional[float] = None
     vision: Optional[bool] = None  # None = follow the profile default, True/False = force
+    prices: Optional[Dict[str, float]] = None  # CNY per 1M tokens: input, cache_read, output
+    max_cost_cny: float = 0.0  # stop before new tool work once estimated cost reaches this (0 = unlimited)
 
 
 class Kernel:
@@ -335,6 +342,7 @@ class Kernel:
         self.messages: List[Dict[str, Any]] = []
         self.steps: List[StepRecord] = []
         self.usage: Dict[str, Any] = {}
+        self.usage_totals: Dict[str, int] = empty_usage()
         self.compactions = 0
         self._seen_calls: Dict[Any, int] = {}
         self._failed_sigs: Dict[str, int] = {}
@@ -657,6 +665,10 @@ class Kernel:
                     self._compact(result)
                 turn = self._ask()
                 result.usage = turn.usage or result.usage
+                if turn.usage:
+                    add_usage(self.usage_totals, turn.usage)
+                result.usage_totals = dict(self.usage_totals)
+                result.cost_cny = self._current_cost()
 
                 if not turn.tool_calls:
                     nudge = self._nudge_for(turn.content, result)
@@ -674,6 +686,16 @@ class Kernel:
                         result.ok = bool(turn.content.strip())
                         result.reason = "model finished" if result.ok else "empty final answer"
                     self._add_message({"role": "assistant", "content": turn.content})
+                    break
+
+                if self._budget_exceeded():
+                    result.ok = False
+                    result.reason = "cost budget reached"
+                    result.text = (
+                        "Stopped before further tool work: estimated session cost ¥%.4f reached the --max-cost limit of ¥%.4f."
+                        % (result.cost_cny or 0.0, self.config.max_cost_cny)
+                    )
+                    self._add_message({"role": "assistant", "content": result.text})
                     break
 
                 seen_ids = set()
@@ -773,6 +795,8 @@ class Kernel:
 
         self._cleanup_processes()
         self._repair_tool_pairing()
+        result.usage_totals = dict(self.usage_totals)
+        result.cost_cny = self._current_cost()
         result.todos = list(self.ctx.todos)
         self._record_procedure_reuse(result)
         if self.agent is not None:
@@ -794,6 +818,15 @@ class Kernel:
                 {"ok": result.ok, "iterations": result.iterations, "tool_calls": result.tool_calls, "reason": result.reason},
             )
         return result
+
+    def _current_cost(self) -> Optional[float]:
+        return estimate_cost(self.usage_totals, self.config.prices)
+
+    def _budget_exceeded(self) -> bool:
+        if not self.config.max_cost_cny or self.config.max_cost_cny <= 0:
+            return False
+        cost = self._current_cost()
+        return cost is not None and cost >= self.config.max_cost_cny
 
     def _cleanup_processes(self) -> None:
         """Background processes belong to the session; never outlive it."""
