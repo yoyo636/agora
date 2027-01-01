@@ -79,6 +79,10 @@ For every paired task:
 - `results/2027-01-02-g13-ab-seeds456/` — `g13` doubled to 6 seeds/arm: Agora 6/6 all clean vs Claude
   6/6 oracle (4/6 clean — seeds 3 & 6 killed at the 900 s wall); combined over the three non-ceiling
   tasks 12/12 vs 11/12, Fisher p = 1.0 (see `docs/BENCHMARKS.md` section 16).
+- `compaction_recovery.py` + `results/2027-01-02-compaction-recovery/` — live compaction and
+  cross-session recovery on `k20_multi_api_project` (Agora arm only): `--context-tokens 32000`
+  compacted 1–2×/run, oracle 3/3 (+6.4% wall vs full context); kill at 45 s + `--resume`
+  completed the task 3/3 (+37% wall, recovered not restarted) (see `docs/BENCHMARKS.md` section 17).
 - `prompt_footprint.py` — zero-cost probe of the fixed per-turn `prompt footprint`: runs Agora and Claude Code
   once each against a local capture stub and splits the first request into system prompt, tool schemas and
   conversation, reporting exact byte/char counts plus a `ceil(chars/4)` token estimate. No model is called.

@@ -1,0 +1,182 @@
+[
+  {
+    "phase": "compaction",
+    "task": "k20_multi_api_project",
+    "seed": 1,
+    "arm": "agora",
+    "context_tokens": 32000,
+    "oracle_ok": true,
+    "clean_finish": true,
+    "compactions": 1,
+    "iterations": 9,
+    "wall_s": 98.3,
+    "timed_out": false,
+    "reason": "model finished",
+    "usage_sum": {
+      "input_tokens": 58997,
+      "output_tokens": 11052,
+      "cache_read_input_tokens": 16384
+    },
+    "est_cost_cny": 0.1048,
+    "tools": {
+      "Read": 3,
+      "Bash": 2,
+      "Write": 3,
+      "SyntaxCheck": 1,
+      "ProcessStart": 1,
+      "HttpBatch": 1,
+      "HttpRequest": 1
+    },
+    "workdir": "/var/folders/tx/mntnk4zj7g34kj41b_69gp0h0000gp/T/agora-arena-k20_multi_api_project-j3yrya97"
+  },
+  {
+    "phase": "compaction",
+    "task": "k20_multi_api_project",
+    "seed": 2,
+    "arm": "agora",
+    "context_tokens": 32000,
+    "oracle_ok": true,
+    "clean_finish": true,
+    "compactions": 1,
+    "iterations": 10,
+    "wall_s": 86.4,
+    "timed_out": false,
+    "reason": "verified (stopped after verification plateau)",
+    "usage_sum": {
+      "input_tokens": 45771,
+      "output_tokens": 9972,
+      "cache_read_input_tokens": 36864
+    },
+    "est_cost_cny": 0.0893,
+    "tools": {
+      "Read": 4,
+      "Bash": 2,
+      "Write": 2,
+      "SyntaxCheck": 1,
+      "ProcessStart": 1,
+      "HttpBatch": 1,
+      "HttpRequest": 1,
+      "ProcessStop": 1
+    },
+    "workdir": "/var/folders/tx/mntnk4zj7g34kj41b_69gp0h0000gp/T/agora-arena-k20_multi_api_project-24ggujun"
+  },
+  {
+    "phase": "compaction",
+    "task": "k20_multi_api_project",
+    "seed": 3,
+    "arm": "agora",
+    "context_tokens": 32000,
+    "oracle_ok": true,
+    "clean_finish": true,
+    "compactions": 2,
+    "iterations": 9,
+    "wall_s": 118.2,
+    "timed_out": false,
+    "reason": "model finished",
+    "usage_sum": {
+      "input_tokens": 49848,
+      "output_tokens": 11293,
+      "cache_read_input_tokens": 21504
+    },
+    "est_cost_cny": 0.0972,
+    "tools": {
+      "Read": 4,
+      "Bash": 1,
+      "Write": 2,
+      "SyntaxCheck": 1,
+      "ProcessStart": 1,
+      "ProcessLogs": 1,
+      "HttpBatch": 2,
+      "SqliteQuery": 1,
+      "HttpRequest": 1
+    },
+    "workdir": "/var/folders/tx/mntnk4zj7g34kj41b_69gp0h0000gp/T/agora-arena-k20_multi_api_project-igrdczo7"
+  },
+  {
+    "phase": "recovery",
+    "task": "k20_multi_api_project",
+    "seed": 1,
+    "arm": "agora",
+    "interrupted": true,
+    "interrupted_at_s": 45.0,
+    "resume_wall_s": 52.7,
+    "total_wall_s": 97.7,
+    "resume_timed_out": false,
+    "oracle_ok": true,
+    "clean_finish": true,
+    "compactions": 2,
+    "iterations": 8,
+    "reason": "verified (stopped after verification plateau)",
+    "usage_sum": {
+      "input_tokens": 61326,
+      "output_tokens": 10632,
+      "cache_read_input_tokens": 17920
+    },
+    "resume_usage": {
+      "input_tokens": 50604,
+      "output_tokens": 4905,
+      "cache_read_input_tokens": 17920
+    },
+    "est_cost_cny": 0.1056,
+    "session": "sess_e7f2317bb56d.jsonl",
+    "workdir": "/var/folders/tx/mntnk4zj7g34kj41b_69gp0h0000gp/T/agora-arena-k20_multi_api_project-48dwwt9o"
+  },
+  {
+    "phase": "recovery",
+    "task": "k20_multi_api_project",
+    "seed": 2,
+    "arm": "agora",
+    "interrupted": true,
+    "interrupted_at_s": 45.0,
+    "resume_wall_s": 94.2,
+    "total_wall_s": 139.2,
+    "resume_timed_out": false,
+    "oracle_ok": true,
+    "clean_finish": true,
+    "compactions": 2,
+    "iterations": 8,
+    "reason": "verified (stopped after verification plateau)",
+    "usage_sum": {
+      "input_tokens": 47237,
+      "output_tokens": 11656,
+      "cache_read_input_tokens": 25088
+    },
+    "resume_usage": {
+      "input_tokens": 42651,
+      "output_tokens": 11467,
+      "cache_read_input_tokens": 25088
+    },
+    "est_cost_cny": 0.0964,
+    "session": "sess_203f4e538d7e.jsonl",
+    "workdir": "/var/folders/tx/mntnk4zj7g34kj41b_69gp0h0000gp/T/agora-arena-k20_multi_api_project-hdbpmi66"
+  },
+  {
+    "phase": "recovery",
+    "task": "k20_multi_api_project",
+    "seed": 3,
+    "arm": "agora",
+    "interrupted": true,
+    "interrupted_at_s": 45.0,
+    "resume_wall_s": 109.3,
+    "total_wall_s": 154.3,
+    "resume_timed_out": false,
+    "oracle_ok": true,
+    "clean_finish": true,
+    "compactions": 2,
+    "iterations": 8,
+    "reason": "verified (stopped after verification plateau)",
+    "usage_sum": {
+      "input_tokens": 65778,
+      "output_tokens": 12949,
+      "cache_read_input_tokens": 8192
+    },
+    "resume_usage": {
+      "input_tokens": 61191,
+      "output_tokens": 12761,
+      "cache_read_input_tokens": 8192
+    },
+    "est_cost_cny": 0.1184,
+    "session": "sess_ce7b4f9a6f5d.jsonl",
+    "workdir": "/var/folders/tx/mntnk4zj7g34kj41b_69gp0h0000gp/T/agora-arena-k20_multi_api_project-5zvqx6fe"
+  }
+]
