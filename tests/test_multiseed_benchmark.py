@@ -8,9 +8,11 @@ multi-seed ``{"runs": [...]}`` layout.
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
@@ -283,3 +285,38 @@ class ThreeArmTest(unittest.TestCase):
         self.assertEqual(res["iterations"], 2)
         self.assertEqual(res["usage_sum"], {"input_tokens": 305, "output_tokens": 30, "cache_read_input_tokens": 30})
         self.assertEqual(res["reason"], "completed")
+
+
+class CappedProcessTest(unittest.TestCase):
+    """One hung arm must never wedge the batch past its deadline."""
+
+    def test_captures_normal_output(self):
+        proc, out, err, timed_out, secs = ab_compare._run_capped(
+            [sys.executable, "-c", "print('hi')"], ROOT, os.environ, 10,
+        )
+        self.assertFalse(timed_out)
+        self.assertEqual(proc.returncode, 0)
+        self.assertEqual(out.strip(), b"hi")
+
+    def test_hanging_child_is_killed_at_deadline(self):
+        t0 = time.time()
+        proc, out, err, timed_out, secs = ab_compare._run_capped(
+            [sys.executable, "-c", "import time; time.sleep(60)"], ROOT, os.environ, 1, grace_s=1,
+        )
+        self.assertTrue(timed_out)
+        self.assertLess(time.time() - t0, 6)
+        self.assertLess(secs, 6)
+
+    def test_grandchild_holding_pipes_cannot_block_past_grace(self):
+        code = (
+            "import subprocess, sys, time\n"
+            "subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(8)'], start_new_session=True)\n"
+            "print('started', flush=True)\n"
+            "time.sleep(60)\n"
+        )
+        t0 = time.time()
+        proc, out, err, timed_out, secs = ab_compare._run_capped(
+            [sys.executable, "-c", code], ROOT, os.environ, 1, grace_s=0.5,
+        )
+        self.assertTrue(timed_out)
+        self.assertLess(time.time() - t0, 5)

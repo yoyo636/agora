@@ -64,7 +64,7 @@ def sanitize(body: Dict[str, Any], budget: int):
     return changes
 
 
-def make_handler(upstream: str, default_budget: int, log_path: str):
+def make_handler(upstream: str, default_budget: int, log_path: str, stall_timeout: float = 180.0):
     def log_line(entry: Dict[str, Any]) -> None:
         # Best effort: a broken or unwritable log path must never take the proxy down
         # mid-run (e.g. when a long harness session loses its file permission).
@@ -119,9 +119,13 @@ def make_handler(upstream: str, default_budget: int, log_path: str):
             headers["Accept-Encoding"] = "identity"
             url = upstream.rstrip("/") + self.path
             req = urllib.request.Request(url, data=body_bytes if self.command == "POST" else None, headers=headers, method=self.command)
+            log_line(dict(meta, phase="start"))
             started = time.time()
             try:
-                resp = urllib.request.urlopen(req, timeout=900)
+                # stall_timeout bounds connect, headers and every mid-stream read: a
+                # gateway stream that goes silent must fail fast instead of hanging
+                # the client for the whole session.
+                resp = urllib.request.urlopen(req, timeout=stall_timeout)
             except urllib.error.HTTPError as exc:
                 err = exc.read()
                 meta.update(status=exc.code, error=err[:400].decode("utf-8", "replace"), secs=round(time.time() - started, 2))
@@ -187,8 +191,10 @@ def main() -> None:
     ap.add_argument("--upstream", default=os.environ.get("SHIM_UPSTREAM", "https://token.sensenova.cn"))
     ap.add_argument("--budget", type=int, default=int(os.environ.get("SHIM_BUDGET", "8000")))
     ap.add_argument("--log", default=os.environ.get("SHIM_LOG", "/tmp/agora-shim.jsonl"))
+    ap.add_argument("--stall-timeout", type=float, default=float(os.environ.get("SHIM_STALL_TIMEOUT", "180")),
+                    help="seconds without bytes from upstream before the request is failed")
     args = ap.parse_args()
-    srv = ThreadingServer(("127.0.0.1", args.port), make_handler(args.upstream, args.budget, args.log))
+    srv = ThreadingServer(("127.0.0.1", args.port), make_handler(args.upstream, args.budget, args.log, args.stall_timeout))
     print("shim listening on 127.0.0.1:%d -> %s" % (args.port, args.upstream), flush=True)
     srv.serve_forever()
 

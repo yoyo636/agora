@@ -517,3 +517,21 @@ Counts are active + deferred: the tier profiles move tools out of the schema and
 **Tests.** `tests/test_registry_cache.py` (10 tests) covers cache hits, list-copy semantics, add/remove invalidation, externally added version files, in-place edits, and the `/api/ps` preference (including non-Ollama endpoints); suite is now 424, all green.
 
 **Honest bottom line.** The fixed-prompt advantage was already the design's core economics; this pass makes the forging pipeline pay less overhead for the same guarantees (12.4× cheaper lookups, 1.20× faster cycles) without weakening isolation, and it documents the footprint per tier × domain so the advantage can be tracked instead of asserted.
+
+## 22. Extending the pass-rate sample: an aborted batch, host anomalies, hardened measurement (2027-01-02)
+
+The one number left short of significance in §20 was clean finish (24/24 vs 20/24, sign 4–0 → p = 0.125): reaching 6–0 would clear p < 0.05 with the same instrument. The next step was therefore `g13_game_loop` seeds 13–20 (eight more same-seed pairs), announced before running. The batch was attempted three times and **aborted every time; none of its runs enter the pool** — because what failed was the measurement apparatus, not either arm:
+
+1. **Host clock steps.** A probe ticking every 2 s in the background on this machine logged `time.time()` advancing 912.4 s while `time.monotonic()` advanced 2.0 s (idle-gap clock catch-up). One Claude arm measured `wall_s` 2002.5 s with `timed_out=False`: its 600 s API timeout and our 900 s deadline are monotonic, so both fired on time — only the wall-clock reading was inflated, and the arm was recording a genuine stall.
+2. **Upstream mid-stream stalls.** The shim's handler thread was sampled twice stuck in `SSLSocket_read` for 20+ minutes with a partial response already sent; the Claude arm behind it waited until Claude Code's own "API Error: The operation timed out" (~600 s), and one job never produced any result rows at all.
+
+A stall or clock step is a network/host fault, not a scaffold property; counting it for or against an arm would corrupt the paired test. So the seeds stay unmeasured, and the pre-registered 24-pair pool of §20 stands unchanged: **oracle pass 24/24 vs 23/24 (Fisher p = 1.0), clean finish 24/24 vs 20/24 (Fisher p = 0.109, sign 4–0 p = 0.125), wall faster in 23/24 pairs (p = 5.7e-06), cost cheaper in 21/24 (p = 1.5e-03)**. The pass-rate claim remains *supported, not proven*.
+
+**Hardening shipped out of the incident** (so a future re-run is not lost to the same faults):
+
+- `benchmarks/ab_compare.py::_run_capped` — one helper for all three arms: the child's output is drained on a daemon thread, the deadline and `wall_s` use `time.monotonic()`, and a missed deadline SIGKILLs the child's process group with a bounded grace before abandoning the reader. A hung gateway socket or an escaped grandchild can no longer wedge a batch, and a clock step can no longer inflate or shorten a measurement. `tests/test_multiseed_benchmark.py::CappedProcessTest` (3 tests) covers normal capture, a hanging child, and a closed-pipe grandchild.
+- `benchmarks/anthropic_compat_shim.py` — logs a `phase: "start"` line when a request reaches upstream, and `--stall-timeout` (default 180 s, 150 s used here) bounds connect, headers and every mid-stream read, so a silent stream fails and is logged instead of hanging the client. `tests/test_shim_stall.py` (1 test) drives a deliberately stalling upstream through the proxy.
+- Per-arm progress lines in the batch log (`arm X returned wall=… timed_out=…`) so a stuck arm is visible without sampling threads.
+- Suite **428 tests** (3 skipped), all green.
+
+**Next for this dimension:** the same seeds 13–20 run on a host whose clock does not step (or behind the new stall guard); the analysis is already scripted (`benchmarks/paired_sign_test.py`) and needs two more Agora-only clean pairs to cross p < 0.05 on the sign test.

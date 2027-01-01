@@ -53,6 +53,7 @@ import shutil
 import signal
 import subprocess
 import sys
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -133,6 +134,44 @@ def _kill_group(proc: subprocess.Popen) -> None:
         pass
 
 
+def _run_capped(argv, cwd, env, timeout_s, grace_s=15.0):
+    """Run a child capped at ``timeout_s`` without ever wedging the batch.
+
+    The drain runs on its own daemon thread: if the deadline passes, the
+    child's process group is SIGKILLed and the reader is abandoned after
+    ``grace_s``, so a hung gateway socket or a grandchild that outlives its
+    parent cannot block the caller past the deadline. Elapsed seconds and the
+    deadline both use the monotonic clock, so a host clock step (NTP catch-up
+    after suspend) can neither inflate ``wall_s`` nor move the deadline.
+    """
+    t0 = time.monotonic()
+    proc = subprocess.Popen(
+        argv, cwd=str(cwd), env=env,
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True,
+    )
+    captured = {"out": b"", "err": b""}
+
+    def drain():
+        try:
+            captured["out"], captured["err"] = proc.communicate()
+        except Exception as exc:
+            captured["err"] = ("%s: %s" % (type(exc).__name__, exc)).encode()
+
+    reader = threading.Thread(target=drain, name="ab-capture", daemon=True)
+    reader.start()
+    reader.join(timeout_s)
+    timed_out = reader.is_alive()
+    if timed_out:
+        _kill_group(proc)
+        try:
+            proc.kill()
+        except OSError:
+            pass
+        reader.join(grace_s)
+    secs = time.monotonic() - t0
+    return proc, captured["out"], captured["err"], timed_out, secs
+
+
 _AGORA_USAGE_RUNNER = r"""
 import json, sys
 sys.path.insert(0, sys.argv[1])
@@ -173,16 +212,7 @@ def run_agora(args, task, wd: Path, key: str, seed: int = 1) -> dict:
     ]
     if args.temperature is not None:
         argv += ["--temperature", str(args.temperature)]
-    t0 = time.time()
-    timed_out = False
-    proc = subprocess.Popen(argv, cwd=str(ROOT), env=os.environ, stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True)
-    try:
-        out, err = proc.communicate(timeout=task.timeout_s)
-    except subprocess.TimeoutExpired:
-        timed_out = True
-        _kill_group(proc)
-        out, err = proc.communicate(timeout=30)
-    secs = time.time() - t0
+    proc, out, err, timed_out, secs = _run_capped(argv, ROOT, os.environ, task.timeout_s)
     tools: dict = {}
     for jf in (home / "sessions").glob("*.jsonl"):
         for line in jf.read_text(encoding="utf-8").splitlines():
@@ -258,16 +288,7 @@ def run_claude(args, task, wd: Path, key: str, seed: int = 1) -> dict:
             "-p", task.prompt, "--output-format", "stream-json", "--verbose"]
     # Note: Claude Code does not expose a stable --temperature CLI flag on every version;
     # --temperature applies to Agora only and is recorded in the output metadata.
-    t0 = time.time()
-    timed_out = False
-    proc = subprocess.Popen(argv, cwd=str(wd), env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True)
-    try:
-        out, err = proc.communicate(timeout=task.timeout_s)
-    except subprocess.TimeoutExpired:
-        timed_out = True
-        _kill_group(proc)
-        out, err = proc.communicate(timeout=30)
-    secs = time.time() - t0
+    proc, out, err, timed_out, secs = _run_capped(argv, wd, env, task.timeout_s)
     tools: dict = {}
     result: dict = {}
     for line in out.decode("utf-8", "replace").splitlines():
@@ -316,16 +337,7 @@ def run_kimi(args, task, wd: Path, key: str, seed: int = 1) -> dict:
         "-p", task.prompt, "--model", args.kimi_model,
         "--output-format", "stream-json",
     ]
-    t0 = time.time()
-    timed_out = False
-    proc = subprocess.Popen(argv, cwd=str(wd), env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True)
-    try:
-        out, err = proc.communicate(timeout=task.timeout_s)
-    except subprocess.TimeoutExpired:
-        timed_out = True
-        _kill_group(proc)
-        out, err = proc.communicate(timeout=30)
-    secs = time.time() - t0
+    proc, out, err, timed_out, secs = _run_capped(argv, wd, env, task.timeout_s)
     tools: dict = {}
     usage_sum = {"input_tokens": 0, "output_tokens": 0, "cache_read_input_tokens": 0}
     steps = 0
@@ -402,6 +414,8 @@ def evaluate(args, tid: str, seed: int, key: str) -> dict:
             futs["kimi"] = ex.submit(run_kimi, args, task, workspaces["kimi"], key, seed)
         for arm, fut in futs.items():
             results[arm] = fut.result()
+            print("[%s seed=%d] arm %s returned wall=%.1fs timed_out=%s" % (
+                tid, seed, arm, results[arm]["wall_s"], results[arm]["timed_out"]), flush=True)
     run = {"seed": seed}
     for arm in arms:
         r = results[arm]

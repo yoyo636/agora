@@ -31,13 +31,17 @@ For every paired task:
 
 - `anthropic_compat_shim.py` — local HTTP/1.0 Anthropic Messages compatibility shim. No embedded keys.
   Listens on `127.0.0.1` only. Reads `x-think-budget` header (sent by `ab_compare.py` via
-  `ANTHROPIC_CUSTOM_HEADERS`) or falls back to `--budget`.
+  `ANTHROPIC_CUSTOM_HEADERS`) or falls back to `--budget`. Logs a `phase: "start"` line when a request
+  reaches upstream, and `--stall-timeout` (default 180 s) bounds connect, headers and every mid-stream
+  read, so an upstream that goes silent fails and is logged instead of hanging the Claude Code client.
 - `ab_compare.py` — runs each task on the selected arms simultaneously (separate workspaces), evaluates them with
   the hidden `training/` oracle afterwards, and writes one JSON per task. Arms: `agora`, `claude` (Claude Code)
   and `kimi` (Kimi Code CLI in prompt mode). Agora per-turn token usage is captured automatically via an in-process
   wrapper; Claude Code usage comes from its `result` event; Kimi Code usage is summed from `usage.record` events in
   the session `wire.jsonl` of its isolated `KIMI_CODE_HOME` (which also gets an isolated `HOME`, so the user's local
-  skills and `~/.agents/AGENTS.md` are not loaded).
+  skills and `~/.agents/AGENTS.md` are not loaded). Every arm runs under `_run_capped`: a monotonic deadline and
+  `wall_s` (immune to host clock steps), output drained on a daemon thread, and the process group SIGKILLed at the
+  deadline with a bounded grace, so one stuck arm cannot wedge the batch (see `docs/BENCHMARKS.md` §22).
 - `results/2026-12-30-baseline/` — baseline Agora (before model-tier profiles, plateau stop and extra tools)
   vs Claude Code `2.1.178`. Note: baseline collection script truncated Agora's `reason` string to its first
   word (`"model"` = `model finished`, `"iteration"` = iteration limit reached), and only recorded full Agora
