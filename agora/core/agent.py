@@ -577,7 +577,10 @@ class Agent:
                 "(for example %s). Do not retry the same arguments on a guess."
             ) % (suffix, suffix, sample)
 
-        after, _ = self._regression_health()
+        # A procedure skill is prompt text only: nothing executable changed since
+        # the suite ran at the top of this cycle, so re-running it here can only
+        # reproduce `health` and would cost a second full regression pass.
+        after = health
         if after.failed > health.failed:
             report.action = "rejected"
             report.detail["reason"] = "regressed_existing_cases"

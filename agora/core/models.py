@@ -429,7 +429,9 @@ def detect_ollama_model(base_url: str = "http://localhost:11434/v1") -> str:
 
     A model can appear in /v1/models and still fail to load (stale manifests,
     or two Ollama instances running with different model directories), so we
-    test-generate one token rather than trusting the listing.
+    test-generate one token rather than trusting the listing. Models already
+    resident in VRAM (GET /api/ps) are tried first: loading a cold model just
+    to send "hi" costs seconds of startup latency before the first real turn.
     """
     global _OLLAMA_MODEL_CACHE
     if _OLLAMA_MODEL_CACHE:
@@ -448,6 +450,10 @@ def detect_ollama_model(base_url: str = "http://localhost:11434/v1") -> str:
             if model_id.startswith(prefer) and model_id not in ordered:
                 ordered.append(model_id)
     ordered += [m for m in ids if m not in ordered]
+
+    resident = _resident_ollama_models(base_url)
+    if resident:
+        ordered.sort(key=lambda m: m not in resident)
 
     for model_id in ordered:
         try:
@@ -471,6 +477,24 @@ def detect_ollama_model(base_url: str = "http://localhost:11434/v1") -> str:
         except Exception:
             continue
     return ""
+
+
+def _resident_ollama_models(base_url: str) -> set:
+    """Names currently loaded in VRAM per Ollama's /api/ps; empty for non-Ollama servers."""
+    root = base_url.rstrip("/")
+    if root.endswith("/v1"):
+        root = root[:-3]
+    names = set()
+    try:
+        with urllib.request.urlopen(root + "/api/ps", timeout=1) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+    except Exception:
+        return names
+    for model in data.get("models") or []:
+        for key in ("name", "model"):
+            if model.get(key):
+                names.add(str(model[key]))
+    return names
 
 
 def resolve_backend(prefer: str = "", explicit: bool = False) -> Any:

@@ -378,32 +378,73 @@ class Tool:
 
 
 class ToolRegistry:
+    """Durable store of forged tools, one directory per tool.
+
+    Reads are cached against cheap stat fingerprints: ``capability_map`` runs
+    several times per task (and on every regression replay), and re-reading and
+    parsing every ``v*.json`` plus ``v*.py`` each time dominated a capitalization
+    cycle. A directory's own mtime catches versions added or removed by another
+    process; the (mtime, size) of each cached version file catches in-place
+    rewrites, which never touch the parent directory's mtime.
+    """
+
     def __init__(self, root: Path):
         self.root = Path(root)
         ensure_dir(self.root)
+        self._versions: Dict[str, tuple] = {}
+        self._names: Optional[tuple] = None
 
     def _dir(self, name: str) -> Path:
         return ensure_dir(self.root / name)
+
+    @staticmethod
+    def _mtime(path: Path) -> Optional[int]:
+        try:
+            return path.stat().st_mtime_ns
+        except OSError:
+            return None
+
+    @staticmethod
+    def _files_sig(files: List[Path]) -> tuple:
+        out = []
+        for path in files:
+            try:
+                stat = path.stat()
+            except OSError:
+                out.append(None)
+                continue
+            out.append((stat.st_mtime_ns, stat.st_size))
+        return tuple(out)
 
     def add(self, tool: Tool) -> Tool:
         tool.hash = tool.compute_hash()
         d = self._dir(tool.name)
         (d / ("v%d.py" % tool.version)).write_text(tool.source, encoding="utf-8")
         write_json(d / ("v%d.json" % tool.version), tool.as_dict())
+        self._versions.pop(tool.name, None)
+        self._names = None
         return tool
 
     def versions(self, name: str) -> List[Tool]:
         d = self.root / name
-        if not d.exists():
+        dir_mtime = self._mtime(d)
+        if dir_mtime is None:
+            self._versions.pop(name, None)
             return []
+        cached = self._versions.get(name)
+        if cached is not None and cached[0] == dir_mtime and self._files_sig(cached[2]) == cached[1]:
+            return list(cached[3])
         out = []
+        files: List[Path] = []
         for meta in sorted(d.glob("v*.json")):
             data = read_json(meta, {}) or {}
             src = d / (meta.stem + ".py")
             if src.exists():
                 data["source"] = src.read_text(encoding="utf-8")
                 out.append(Tool(**{k: v for k, v in data.items() if k in Tool.__dataclass_fields__}))
-        return out
+                files.extend((meta, src))
+        self._versions[name] = (dir_mtime, self._files_sig(files), files, out)
+        return list(out)
 
     def get(self, name: str, version: Optional[int] = None) -> Optional[Tool]:
         versions = self.versions(name)
@@ -417,7 +458,12 @@ class ToolRegistry:
         return None
 
     def names(self) -> List[str]:
-        return sorted(p.name for p in self.root.iterdir() if p.is_dir())
+        sig = self._mtime(self.root)
+        if self._names is not None and self._names[0] == sig:
+            return list(self._names[1])
+        names = sorted(p.name for p in self.root.iterdir() if p.is_dir())
+        self._names = (sig, names)
+        return list(names)
 
     def capability_map(self) -> Dict[str, List[str]]:
         out: Dict[str, List[str]] = {}
@@ -443,6 +489,8 @@ class ToolRegistry:
             src.unlink()
         if d.exists() and not any(d.iterdir()):
             d.rmdir()
+        self._versions.pop(name, None)
+        self._names = None
         return True
 
 

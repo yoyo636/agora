@@ -104,6 +104,11 @@ For every paired task:
 - `prompt_footprint.py` — zero-cost probe of the fixed per-turn `prompt footprint`: runs Agora and Claude Code
   once each against a local capture stub and splits the first request into system prompt, tool schemas and
   conversation, reporting exact byte/char counts plus a `ceil(chars/4)` token estimate. No model is called.
+- `harness_perf.py` + `results/harness-perf/` — offline harness-overhead benchmark behind the "light harness"
+  claim: fixed per-turn footprint for every tier x domain, `ToolRegistry` lookup latency (cold vs cached),
+  capitalization-cycle latency, CLI import time and Ollama autodetect (skipped when no local server). Run with
+  `PYTHONPATH=. python3 benchmarks/harness_perf.py`: registry lookups 2.173 ms -> 0.175 ms, 4-case cycle
+  304 ms -> 253 ms, `import agora.cli` 36-60 ms (see `docs/BENCHMARKS.md` section 21).
 - `results/2027-01-01-prompt-footprint/` — the probe's output (`footprint.json`, `SUMMARY.md`): Agora ships
   ≈2,976 fixed tokens per turn vs Claude Code's ≈21,747 (7.3×); see `docs/BENCHMARKS.md` section 9.
 - `results/2027-01-01-multiseed-b2/` — second n=3 paired batch on `k02_atomic_transfers`,

@@ -40,6 +40,10 @@ uv tool install "git+https://github.com/yoyo636/agora"   # 或 pipx install "git
 
 \* 配对当时 `b03` 因 Blender playbook 误导把位移烘进了顶点（oracle 未过）；修正 playbook 后 `b03` 单独复测 **88.4s / 9 轮通过**（见[基准报告](docs/BENCHMARKS.md)）。费用按该网关刊例价估算，Claude 侧该端点 `cache_read_input_tokens=0`，¥ 数值仅作同端点量级参考而非通用倍率。**每题 n=1，是方向性证据而非统计显著证明。**
 
+**多样本配对统计（2027-01-02，5 题 24 组同种子配对）：** 除上表外，仓库新增配对统计工具（`benchmarks/paired_sign_test.py`）并累积了 24 组同种子配对（`k20`、`b15`、`g13`×12、`b16`、`k22`），精确符号检验结果：Oracle 通过 24/24 vs 23/24（Fisher p=1.0），干净交卷 24/24 vs 20/24（p=0.109），**墙钟在 23/24 对更快（p=5.7e-06）**，**成本在 21/24 对更省（p=1.5e-03；总 ¥3.19 vs ¥14.48，4.54×）**——速度与成本已具备统计显著性，通过率优势仍是支持性证据而非证明（见 [§20](docs/BENCHMARKS.md)）。
+
+**Harness 开销（离线实测，`benchmarks/harness_perf.py`，见 [§21](docs/BENCHMARKS.md)）：** 每轮固定开销（系统提示词 + 工具 schema）默认 `medium` 档 3.1k token，三档 × 三域在 2.4–3.8k 之间；分档挂载为 strong 24/2、medium 17/9、weak 12/14（激活/延迟工具）。`import agora.cli` 约 36–60ms。2027-01-02 的专项优化让锻造流水线在同等保证下开销更低：`ToolRegistry` 查询 2.17ms → 0.18ms（12.4×）、4 例资本化周期 304ms → 253ms（1.20×），Ollama 自动探测优先选择已驻留内存的模型。
+
 如果 Agora 对你有用或有趣，欢迎点一颗 ⭐ 让更多开发者看到；也非常欢迎按 [Benchmark 模板](https://github.com/yoyo636/agora/issues/new?template=benchmark.yml) 提交复测结果（无论输赢）。
 
 一个会复利、能自己长出新能力、最终长成社区的 agent。
@@ -231,7 +235,7 @@ python3 demo/community_demo.py        # 两个 agent 共享一个能力市场
 python3 demo/compounding_experiment.py # 复利对照实验（有对照组）
 python3 demo/acceptance.py            # A1–A10 + 社区共享验收，生成 ACCEPTANCE.md
 
-# 单元测试（414 项）
+# 单元测试（424 项）
 python3 -m unittest discover -s tests -v
 
 # 命令行

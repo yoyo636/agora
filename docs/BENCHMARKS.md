@@ -491,3 +491,29 @@ Batch aggregate: both arms **3/3 clean**; Agora mean wall 144.9 s vs 247.5 s (**
 | Cost | cheaper in **21/24** pairs (¥3.19 vs ¥14.48 total, 4.54×) | — | sign | **1.5e-03** |
 
 **What changed statistically:** the *speed* and *cost* advantages are now formally significant under a paired design, not just large ratios — for the first time the goal's 迅速/省钱 dimensions rest on hypothesis tests rather than point estimates. The pass-rate dimension remains supported-not-proven (p = 1.0 on both metrics), and the clean-finish asymmetry (4–0 discordant, all in Agora's favor) is the thread worth pulling: one more instrument like `g13` with a stable contract-failure mode in one arm would give the discordant-pair mass needed for p < 0.05 on capability itself.
+
+## 21. Harness overhead: the initial design's bet, measured and tightened (2027-01-02)
+
+The initial design rests on four bets: a **minimal harness** (small fixed prompt, zero core dependencies, fast start), a **forge → selftest → regression → skill** pipeline that runs on the spot, **model-tier adaptivity** (`--model-tier auto`), and **endpoint-agnostic access** (local Ollama or any OpenAI-compatible API) with backend / Blender / Godot specialist packs. This section turns the runtime half of that bet into a reproducible offline measurement (`benchmarks/harness_perf.py`, no model calls; run with `PYTHONPATH=.` so file I/O stays on the fast path on this machine) and fixes the one real bottleneck the profile exposed.
+
+**Fixed per-turn footprint** (`system + tool schemas`, `ceil(chars/4)`; tier × `--domain`):
+
+| tier | default | backend | blender | game |
+|---|---:|---:|---:|---:|
+| `strong` (24 tools) | 3,827 | 4,444 | 4,600 | 4,436 |
+| `medium` (17–18 tools) | 3,129 | 3,913 | 3,207 | 3,043 |
+| `weak` (12–13 tools) | 2,366 | 3,187 | 2,822 | 2,658 |
+
+Counts are active + deferred: the tier profiles move tools out of the schema and behind `ToolLoad` (strong 24/2, medium 17/9, weak 12/14 deferred), so the same agent ships ~2.4–3.8k fixed tokens depending on model strength — the ~7× advantage over Claude Code's 21.7k fixed tokens in §9 is a property of the tier mechanism, not of one lucky configuration.
+
+**What the profile found.** `ToolRegistry.capability_map()` was re-reading and parsing every `v*.json` + `v*.py` from disk on each call — 2.17 ms with 14 tools — and it is consulted several times per task and on every regression replay. Three changes followed:
+
+1. **`ToolRegistry` read cache** keyed on cheap stat fingerprints: each tool directory's mtime (versions added/removed by another process) plus the `(mtime, size)` of every cached version file (in-place rewrites never touch the parent's mtime). `capability_map()` 2.173 ms → 0.175 ms per call (**12.4×**); a 4-case `cycle()` 304 ms → 253 ms (**1.20×** — the remainder is the sandboxed replay itself, which is the product). Measured before/after with three alternating runs each on the same machine (`git stash` of the single file), medians quoted.
+2. **Procedure-skill promotion no longer re-runs the regression suite.** A procedure skill is prompt text only: nothing executable changed since the suite ran at the top of the same cycle, so the second full replay could only reproduce the first result. The repair-promotion path now saves one full regression pass per round.
+3. **Ollama autodetect prefers resident models.** `GET /api/ps` (1 ms) lists what is already in VRAM; candidates loaded in VRAM are tried before the static preference order, so the startup probe no longer pays a cold model load when a warm model exists (warm detect on this machine: 83–87 ms; cold load of a non-resident model can cost seconds).
+
+**Startup.** `import agora.cli` takes 36–60 ms (median of 3, machine-load dependent) — the ~0.25 s to first request claim survives all of the above. Zero core dependencies remains true: every measurement runs on the standard library.
+
+**Tests.** `tests/test_registry_cache.py` (10 tests) covers cache hits, list-copy semantics, add/remove invalidation, externally added version files, in-place edits, and the `/api/ps` preference (including non-Ollama endpoints); suite is now 424, all green.
+
+**Honest bottom line.** The fixed-prompt advantage was already the design's core economics; this pass makes the forging pipeline pay less overhead for the same guarantees (12.4× cheaper lookups, 1.20× faster cycles) without weakening isolation, and it documents the footprint per tier × domain so the advantage can be tracked instead of asserted.

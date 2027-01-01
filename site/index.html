@@ -804,7 +804,7 @@
       </div>
 
       <dl class="facts" aria-label="项目数字">
-        <div><b>414</b><span>项单元测试全部通过</span></div>
+        <div><b>424</b><span>项单元测试全部通过</span></div>
         <div><b>10</b><span>个可授权工具</span></div>
         <div><b>6</b><span>个端到端演示</span></div>
         <div><b>0</b><span>核心第三方依赖</span></div>
@@ -1194,6 +1194,11 @@
 <p style="margin-top:14px;font-size:14.5px;line-height:1.85">
 <b>六题合计（优化后原版 vs Claude Code）：</b>Oracle 通过 <strong>5/6</strong> vs <strong>6/6</strong>；干净交卷 <strong>6/6</strong> vs <strong>6/6</strong>（优化前 Agora 为 5/6）；单题耗时求和 <strong>748.7s</strong> vs <strong>1616.4s</strong>（Agora 优化前 1321.1s）；总工具调用 <strong>79</strong> 次 vs <strong>76</strong> 次（Agora 优化前 236 次）。<br>
 <b>b03 失败的真相与后续修复：</b>该轮暴露出 <code>ToolLoad</code> 未注册进内核分发表（模型调用时报 unknown tool）与 Blender playbook 第 4 条“apply location”误导模型把物体原点归零两个真实 bug。两者修复后单独复测 b03：<strong>88.4s、9 轮干净收敛且 Oracle PASS</strong>（球心精确位于 [0,0,0.5]，ToolLoad 与 ImageStats 均正常执行）。原版配对数据保持原样未改，修复探针单独存放。
+</p>
+
+        <p style="margin-top:14px;font-size:14.5px;line-height:1.85">
+<b>多样本配对统计（2027-01-02，5 题 24 组同种子配对）：</b>Oracle 通过 24/24 vs 23/24（Fisher p=1.0）；干净交卷 24/24 vs 20/24（p=0.109）；<b>墙钟 23/24 对更快（符号检验 p=5.7e-06）</b>；<b>成本 21/24 对更省（符号检验 p=1.5e-03，总 ¥3.19 vs ¥14.48，4.54×）</b>——速度与成本已统计显著，通过率优势仍为支持性证据（详见 docs/BENCHMARKS.md §20）。<br>
+<b>Harness 开销（benchmarks/harness_perf.py 离线实测，§21）：</b>每轮固定开销默认 <code>medium</code> 档 3.1k token，三档 × 三域 2.4–3.8k；导入 <code>agora.cli</code> 36–60ms；ToolRegistry 查询 2.17ms → 0.18ms（12.4×）、4 例资本化周期 304ms → 253ms（1.20×），Ollama 自动探测优先已驻留模型。
 </p>
 
         <p class="bench-note"><strong>读表须知（限制条件）：</strong>① 每题只跑 1 次（n=1），非统计显著结论；该上游端点自身延迟波动很大（同一 Claude Code 任务两次分别为 87s 与 231s）。② Claude Code <code>2.1.178</code> 默认发送 <code>thinking.type=adaptive</code>，第三方兼容代理将其改写为 <code>enabled + 8000</code>；Claude 端 temperature 走端点默认，Agora 分档开启后用画像温度 0.15。③ Claude Code 在此端点的缓存命中为 0，输入 token 几乎全额计费；换用官方 Anthropic API 或启用 prompt 缓存后账单结构会不同。④ 详细方法与逐项分析见 <a class="text-link" href="https://github.com/yoyo636/agora/blob/main/docs/BENCHMARKS.md" target="_blank" rel="noopener">docs/BENCHMARKS.md</a>。</p>

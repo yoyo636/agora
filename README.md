@@ -40,6 +40,10 @@ Same model (`sensenova-6.9-flash`), thinking budget (`8000`), context (`200k`), 
 
 \* Pre-playbook-fix `b03` moved object origin into mesh vertices; after fixing the Blender playbook `b03` passed in 88.4s / 9 rounds ([details](docs/BENCHMARKS.md)). Cost uses list prices on a gateway where Claude's `cache_read_input_tokens` was 0 — treat ¥ as an order-of-magnitude comparison on this endpoint, not a universal ratio. **n=1 per task: directional evidence, not statistical proof.**
 
+**Multi-seed paired statistics (2027-01-02, 24 same-seed pairs over 5 non-ceiling tasks).** Beyond the n=1 table above, the repository carries a paired instrument (`benchmarks/paired_sign_test.py`) and 24 same-seed pairs (`k20`, `b15`, `g13` ×12, `b16`, `k22`) scored with exact sign tests: oracle pass 24/24 vs 23/24 (Fisher p = 1.0), clean finish 24/24 vs 20/24 (p = 0.109), **wall clock faster in 23/24 pairs (sign p = 5.7e-06)**, **cost cheaper in 21/24 pairs (sign p = 1.5e-03; ¥3.19 vs ¥14.48 total, 4.54×)** — speed and cost are statistically significant; pass-rate superiority remains supported, not proven ([§20](docs/BENCHMARKS.md)).
+
+**Harness overhead (offline, `benchmarks/harness_perf.py`, [§21](docs/BENCHMARKS.md)).** Fixed per-turn footprint (system + tool schemas) is 3.1k tokens at the default `medium` tier, and 2.4–3.8k across every tier × domain combination; the tier system mounts 24/2 (strong), 17/9 (medium), 12/14 (weak) tools active/deferred. `import agora.cli` takes 36–60 ms. The 2027-01-02 pass also made the forge pipeline pay less for the same guarantees: `ToolRegistry` lookups 2.17 ms → 0.18 ms (12.4×), a 4-case capitalization cycle 304 ms → 253 ms (1.20×), and Ollama autodetect prefers already-resident models.
+
 If Agora is useful or interesting to you, a ⭐ helps other developers find it — and honest benchmark reports are very welcome via the [Benchmark report template](https://github.com/yoyo636/agora/issues/new?template=benchmark.yml).
 
 An agent whose capabilities compound — and that grows into a community.
@@ -238,7 +242,7 @@ python3 demo/community_demo.py        # two agents sharing one capability market
 python3 demo/compounding_experiment.py # compounding controlled experiment (has a control group)
 python3 demo/acceptance.py            # A1-A10 + community sharing acceptance, writes ACCEPTANCE.md
 
-# Unit tests (414)
+# Unit tests (424)
 python3 -m unittest discover -s tests -v
 
 # CLI

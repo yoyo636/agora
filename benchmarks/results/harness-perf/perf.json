@@ -1,0 +1,135 @@
+{
+  "schema": "agora-harness-perf-v1",
+  "generated_at": "2027-01-02T03:31:42+0800",
+  "python": "3.13.12",
+  "footprint": [
+    {
+      "tier": "strong",
+      "domain": "default",
+      "tools": 24,
+      "deferred": 2,
+      "system_tokens": 988,
+      "schema_tokens": 2839,
+      "fixed_tokens": 3827
+    },
+    {
+      "tier": "strong",
+      "domain": "backend",
+      "tools": 24,
+      "deferred": 2,
+      "system_tokens": 1605,
+      "schema_tokens": 2839,
+      "fixed_tokens": 4444
+    },
+    {
+      "tier": "strong",
+      "domain": "blender",
+      "tools": 24,
+      "deferred": 2,
+      "system_tokens": 1761,
+      "schema_tokens": 2839,
+      "fixed_tokens": 4600
+    },
+    {
+      "tier": "strong",
+      "domain": "game",
+      "tools": 24,
+      "deferred": 2,
+      "system_tokens": 1597,
+      "schema_tokens": 2839,
+      "fixed_tokens": 4436
+    },
+    {
+      "tier": "medium",
+      "domain": "default",
+      "tools": 17,
+      "deferred": 9,
+      "system_tokens": 1034,
+      "schema_tokens": 2095,
+      "fixed_tokens": 3129
+    },
+    {
+      "tier": "medium",
+      "domain": "backend",
+      "tools": 18,
+      "deferred": 8,
+      "system_tokens": 1650,
+      "schema_tokens": 2263,
+      "fixed_tokens": 3913
+    },
+    {
+      "tier": "medium",
+      "domain": "blender",
+      "tools": 12,
+      "deferred": 14,
+      "system_tokens": 1807,
+      "schema_tokens": 1400,
+      "fixed_tokens": 3207
+    },
+    {
+      "tier": "medium",
+      "domain": "game",
+      "tools": 12,
+      "deferred": 14,
+      "system_tokens": 1643,
+      "schema_tokens": 1400,
+      "fixed_tokens": 3043
+    },
+    {
+      "tier": "weak",
+      "domain": "default",
+      "tools": 12,
+      "deferred": 14,
+      "system_tokens": 1013,
+      "schema_tokens": 1353,
+      "fixed_tokens": 2366
+    },
+    {
+      "tier": "weak",
+      "domain": "backend",
+      "tools": 13,
+      "deferred": 13,
+      "system_tokens": 1629,
+      "schema_tokens": 1558,
+      "fixed_tokens": 3187
+    },
+    {
+      "tier": "weak",
+      "domain": "blender",
+      "tools": 9,
+      "deferred": 17,
+      "system_tokens": 1785,
+      "schema_tokens": 1037,
+      "fixed_tokens": 2822
+    },
+    {
+      "tier": "weak",
+      "domain": "game",
+      "tools": 9,
+      "deferred": 17,
+      "system_tokens": 1621,
+      "schema_tokens": 1037,
+      "fixed_tokens": 2658
+    }
+  ],
+  "registry": {
+    "tools": 14,
+    "capability_map_warm_ms": 0.158,
+    "capability_map_cold_ms": 2.3,
+    "speedup": 14.6
+  },
+  "cycle": {
+    "cases": 4,
+    "cycle_ms": 313.1,
+    "rounds": 5
+  },
+  "startup": {
+    "import_cli_ms": 36.3,
+    "runs": 3
+  },
+  "ollama": {
+    "reachable": true,
+    "model": "qwen2.5:3b",
+    "detect_ms": 86.6
+  }
+}
