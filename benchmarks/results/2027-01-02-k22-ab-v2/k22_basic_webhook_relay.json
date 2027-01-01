@@ -1,0 +1,320 @@
+{
+  "task": "k22_basic_webhook_relay",
+  "runs": [
+    {
+      "seed": 1,
+      "agora": {
+        "arm": "agora",
+        "wall_s": 107.4,
+        "timed_out": false,
+        "iterations": 10,
+        "compactions": 0,
+        "ok_flag": true,
+        "reason": "model finished",
+        "usage_sum": {
+          "input_tokens": 44587,
+          "output_tokens": 10891,
+          "cache_read_input_tokens": 44032
+        },
+        "usage_turns": 10,
+        "retries": 0,
+        "tier_line": "tier=medium (source=rules) active_tools=18 deferred_tools=8 temp=0.15 max_iter=60",
+        "tools": {
+          "Read": 1,
+          "Bash": 4,
+          "Write": 3,
+          "ProcessStart": 2,
+          "HttpBatch": 1
+        },
+        "n_tool_calls": 11,
+        "seed": 1,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 1.48,
+          "detail": {
+            "py_files": [
+              "app.py",
+              "relay.py"
+            ],
+            "local_imports": [
+              "relay"
+            ],
+            "bad_signature": 403,
+            "accepted": 200,
+            "e1_pending_attempts": 1,
+            "replay": 200,
+            "e1_delivered_attempts": 2,
+            "e2_attempts_after_resume": 2
+          },
+          "stdout": "ORACLE_RESULT {\"ok\": true, \"checks\": {\"py_files\": [\"app.py\", \"relay.py\"], \"local_imports\": [\"relay\"], \"bad_signature\": 403, \"accepted\": 200, \"e1_pending_attempts\": 1, \"replay\": 200, \"e1_delivered_attempts\": 2, \"e2_attempts_after_resume\": 2}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "k22_basic_webhook_relay",
+        "temperature_applied": "profile-default"
+      },
+      "claude": {
+        "arm": "claude",
+        "wall_s": 272.5,
+        "timed_out": false,
+        "is_error": false,
+        "subtype": "success",
+        "num_turns": 14,
+        "usage": {
+          "input_tokens": 372582,
+          "output_tokens": 23995,
+          "cache_read_input_tokens": 0
+        },
+        "context_window": 200000,
+        "tools": {
+          "Bash": 7,
+          "Read": 1,
+          "Write": 4,
+          "Edit": 1
+        },
+        "n_tool_calls": 13,
+        "seed": 1,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 1.72,
+          "detail": {
+            "py_files": [
+              "app.py",
+              "relay.py",
+              "storage.py"
+            ],
+            "local_imports": [
+              "relay",
+              "storage"
+            ],
+            "bad_signature": 403,
+            "accepted": 200,
+            "e1_pending_attempts": 1,
+            "replay": 200,
+            "e1_delivered_attempts": 2,
+            "e2_attempts_after_resume": 2
+          },
+          "stdout": "ORACLE_RESULT {\"ok\": true, \"checks\": {\"py_files\": [\"app.py\", \"relay.py\", \"storage.py\"], \"local_imports\": [\"relay\", \"storage\"], \"bad_signature\": 403, \"accepted\": 200, \"e1_pending_attempts\": 1, \"replay\": 200, \"e1_delivered_attempts\": 2, \"e2_attempts_after_resume\": 2}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "k22_basic_webhook_relay",
+        "temperature_applied": "claude-code-default"
+      }
+    },
+    {
+      "seed": 2,
+      "agora": {
+        "arm": "agora",
+        "wall_s": 143.2,
+        "timed_out": false,
+        "iterations": 10,
+        "compactions": 0,
+        "ok_flag": true,
+        "reason": "model finished",
+        "usage_sum": {
+          "input_tokens": 53563,
+          "output_tokens": 13320,
+          "cache_read_input_tokens": 38912
+        },
+        "usage_turns": 10,
+        "retries": 0,
+        "tier_line": "tier=medium (source=rules) active_tools=18 deferred_tools=8 temp=0.15 max_iter=60",
+        "tools": {
+          "Read": 1,
+          "Bash": 4,
+          "Write": 4,
+          "MultiEdit": 1,
+          "ProcessStart": 2,
+          "HttpBatch": 1
+        },
+        "n_tool_calls": 13,
+        "seed": 2,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 1.39,
+          "detail": {
+            "py_files": [
+              "app.py",
+              "relay.py",
+              "store.py"
+            ],
+            "local_imports": [
+              "relay",
+              "store"
+            ],
+            "bad_signature": 403,
+            "accepted": 200,
+            "e1_pending_attempts": 1,
+            "replay": 200,
+            "e1_delivered_attempts": 2,
+            "e2_attempts_after_resume": 2
+          },
+          "stdout": "ORACLE_RESULT {\"ok\": true, \"checks\": {\"py_files\": [\"app.py\", \"relay.py\", \"store.py\"], \"local_imports\": [\"relay\", \"store\"], \"bad_signature\": 403, \"accepted\": 200, \"e1_pending_attempts\": 1, \"replay\": 200, \"e1_delivered_attempts\": 2, \"e2_attempts_after_resume\": 2}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "k22_basic_webhook_relay",
+        "temperature_applied": "profile-default"
+      },
+      "claude": {
+        "arm": "claude",
+        "wall_s": 163.5,
+        "timed_out": false,
+        "is_error": false,
+        "subtype": "success",
+        "num_turns": 14,
+        "usage": {
+          "input_tokens": 293227,
+          "output_tokens": 16950,
+          "cache_read_input_tokens": 0
+        },
+        "context_window": 200000,
+        "tools": {
+          "Bash": 5,
+          "Read": 1,
+          "Write": 4,
+          "Edit": 3
+        },
+        "n_tool_calls": 13,
+        "seed": 2,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 1.32,
+          "detail": {
+            "py_files": [
+              "app.py",
+              "relay.py",
+              "store.py",
+              "test_relay.py"
+            ],
+            "local_imports": [
+              "relay",
+              "store"
+            ],
+            "bad_signature": 403,
+            "accepted": 200,
+            "e1_pending_attempts": 1,
+            "replay": 200,
+            "e1_delivered_attempts": 2,
+            "e2_attempts_after_resume": 2
+          },
+          "stdout": "ORACLE_RESULT {\"ok\": true, \"checks\": {\"py_files\": [\"app.py\", \"relay.py\", \"store.py\", \"test_relay.py\"], \"local_imports\": [\"relay\", \"store\"], \"bad_signature\": 403, \"accepted\": 200, \"e1_pending_attempts\": 1, \"replay\": 200, \"e1_delivered_attempts\": 2, \"e2_attempts_after_resume\": 2}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "k22_basic_webhook_relay",
+        "temperature_applied": "claude-code-default"
+      }
+    },
+    {
+      "seed": 3,
+      "agora": {
+        "arm": "agora",
+        "wall_s": 184.1,
+        "timed_out": false,
+        "iterations": 18,
+        "compactions": 0,
+        "ok_flag": true,
+        "reason": "verified (stopped after verification plateau)",
+        "usage_sum": {
+          "input_tokens": 73149,
+          "output_tokens": 14754,
+          "cache_read_input_tokens": 131072
+        },
+        "usage_turns": 18,
+        "retries": 0,
+        "tier_line": "tier=medium (source=rules) active_tools=18 deferred_tools=8 temp=0.15 max_iter=60",
+        "tools": {
+          "Read": 1,
+          "Bash": 5,
+          "Write": 5,
+          "ProcessStart": 7,
+          "ProcessStop": 7,
+          "SqliteQuery": 1
+        },
+        "n_tool_calls": 26,
+        "seed": 3,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 1.61,
+          "detail": {
+            "py_files": [
+              "app.py",
+              "relay.py",
+              "store.py"
+            ],
+            "local_imports": [
+              "relay",
+              "store"
+            ],
+            "bad_signature": 403,
+            "accepted": 200,
+            "e1_pending_attempts": 1,
+            "replay": 200,
+            "e1_delivered_attempts": 2,
+            "e2_attempts_after_resume": 2
+          },
+          "stdout": "ORACLE_RESULT {\"ok\": true, \"checks\": {\"py_files\": [\"app.py\", \"relay.py\", \"store.py\"], \"local_imports\": [\"relay\", \"store\"], \"bad_signature\": 403, \"accepted\": 200, \"e1_pending_attempts\": 1, \"replay\": 200, \"e1_delivered_attempts\": 2, \"e2_attempts_after_resume\": 2}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "k22_basic_webhook_relay",
+        "temperature_applied": "profile-default"
+      },
+      "claude": {
+        "arm": "claude",
+        "wall_s": 306.6,
+        "timed_out": false,
+        "is_error": false,
+        "subtype": "success",
+        "num_turns": 11,
+        "usage": {
+          "input_tokens": 338784,
+          "output_tokens": 25805,
+          "cache_read_input_tokens": 0
+        },
+        "context_window": 200000,
+        "tools": {
+          "Bash": 5,
+          "Read": 1,
+          "Write": 4
+        },
+        "n_tool_calls": 10,
+        "seed": 3,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 1.43,
+          "detail": {
+            "py_files": [
+              "app.py",
+              "relay.py",
+              "store.py"
+            ],
+            "local_imports": [
+              "relay",
+              "store"
+            ],
+            "bad_signature": 403,
+            "accepted": 200,
+            "e1_pending_attempts": 1,
+            "replay": 200,
+            "e1_delivered_attempts": 2,
+            "e2_attempts_after_resume": 2
+          },
+          "stdout": "ORACLE_RESULT {\"ok\": true, \"checks\": {\"py_files\": [\"app.py\", \"relay.py\", \"store.py\"], \"local_imports\": [\"relay\", \"store\"], \"bad_signature\": 403, \"accepted\": 200, \"e1_pending_attempts\": 1, \"replay\": 200, \"e1_delivered_attempts\": 2, \"e2_attempts_after_resume\": 2}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "k22_basic_webhook_relay",
+        "temperature_applied": "claude-code-default"
+      }
+    }
+  ]
+}

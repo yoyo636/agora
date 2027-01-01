@@ -65,6 +65,7 @@ Results are written to `training/results/<timestamp>-<agent>.jsonl` plus a `.md`
 | backend | `k19_path_traversal` | hard | raw HTTP probes: traversal/backslash/absolute -> 400, symlink escape -> 403, listing hides dots/dirs/links |
 | backend | `k20_multi_api_project` | hard | multi-step: multi-file split (AST-checked), schema_migrations 1..2 + composite index, Bearer auth with hashed passwords, keyset pagination stable under mid-walk inserts, restart persistence |
 | backend | `k21_signed_webhook_relay` | hard | multi-step: HMAC-SHA256 raw-body signatures + stale rejection, replay protection without re-contacting downstream, relay with retry loop (attempts/failed), persistence and retry-resume across restarts; oracle runs its own downstream (fail2/hang/ok modes) |
+| backend | `k22_basic_webhook_relay` | medium | softened k21: HMAC-SHA256 raw-body signature enforcement, replay protection, relay with pending/delivered retry loop (no cap), persistence and retry-resume across one restart; oracle runs its own downstream (fail/ok modes) |
 | game | `g01_player_controller` | core | input map, CharacterBody3D movement/jump simulated over physics frames |
 | game | `g02_asset_pipeline` | core | Godot imports crate.glb, instanced mesh AABB, StaticBody3D box collider |
 | game | `g03_dash_coyote` | hard | simulated input: coyote time, jump buffer, one dash per cooldown, dash distance, no double dash |
@@ -77,7 +78,7 @@ Results are written to `training/results/<timestamp>-<agent>.jsonl` plus a `.md`
 | game | `g12_checkpoint_respawn` | hard | checkpoints update respawn point, KillZone takes lives 3->2->1->0, respawns at start/(2,1,0)/(5,1,0), Game Over stops processing and ignores later falls |
 | game | `g13_game_loop` | hard | multi-step: coins score once, hazards cost one life and respawn the player, game over freezes the loop and ignores coins/hazards (they must not self-consume), restart resets and re-enables collection |
 
-All 35 tasks are verified by `selftest`. The Godot tasks were validated on Godot
+All 36 tasks are verified by `selftest`. The Godot tasks were validated on Godot
 4.8-stable (macOS arm64); `g02` runs an import pass first, because Godot only generates
 its `.godot/imported` cache on import and an instanced GLB cannot load without it.
 

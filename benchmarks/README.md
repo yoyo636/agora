@@ -88,6 +88,11 @@ For every paired task:
   contradicting the brief's "fully applied" requirement; after the brief-dependent rewrite Agora went 3/3
   clean vs Claude 3/3, 1.57× faster (154.2 s vs 242.3 s) and ≈3.3× cheaper (¥0.181 vs ¥0.595 per pass);
   combined non-ceiling standing 12/12 vs 11/12 clean over 12 pairs (see `docs/BENCHMARKS.md` section 18).
+- `results/2027-01-02-k22-ab/` + `results/2027-01-02-k22-ab-v2/` — the softened-k21 backend task:
+  v1 split 2/3 vs 2/3 with both failures on an ambiguous attempts contract (spec bug, clarified);
+  v2 both arms 3/3 clean, Agora 1.71× faster (144.9 s vs 247.5 s) and ≈3.6× cheaper per pass
+  (¥0.116 vs ¥0.424); combined non-ceiling standing 15/15 vs 14/15 clean over 15 pairs
+  (see `docs/BENCHMARKS.md` section 19).
 - `prompt_footprint.py` — zero-cost probe of the fixed per-turn `prompt footprint`: runs Agora and Claude Code
   once each against a local capture stub and splits the first request into system prompt, tool schemas and
   conversation, reporting exact byte/char counts plus a `ceil(chars/4)` token estimate. No model is called.

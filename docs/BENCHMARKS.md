@@ -454,3 +454,23 @@ ROADMAP M2 shipped the compaction and `--resume` machinery but had never exercis
 Batch aggregate: both arms **3/3 clean**; Agora mean wall 154.2 s vs 242.3 s (**1.57× faster, faster in 3/3 pairs**), ¥0.181 vs ¥0.595 per passing task (**≈3.3× cheaper**).
 
 **Honest bottom line.** The b16 loss was real, diagnosed to a one-line domain-pack contradiction, and fixed with measured evidence: the same task went 1/3 → 3/3 under an identical protocol. Combined non-ceiling standing over four tasks × 3 seeds per arm (12 pairs): Agora **12/12 clean** vs Claude Code 12/12 oracle / 11/12 clean (only-Agora 1 pair split), Fisher p = 1.0 — pass-rate superiority remains *supported, not proven*; what changed is that the one task Agora was losing, it now wins cleanly, faster and ≈3.3× cheaper. `k21` needs a softened variant before it can sharpen the pool further.
+
+## 19. `k22`: a softened `k21`, and an A/B that caught a spec ambiguity (2027-01-02)
+
+§18 retired `k21_signed_webhook_relay` as beyond the model (2/2 probe failures). To keep a backend non-ceiling tool in the pool, `k22_basic_webhook_relay` softens it along the axes the probes failed on: no stale-ts rejection, no attempts cap / `failed` state, no mid-flight kill, no exact attempt counts. It keeps the real contracts — HMAC-SHA256 raw-body signature enforcement (403), replay protection without re-contacting downstream, pending/delivered relay with a background retry loop, persistence plus retry-resume across one restart, and the two-file split. Selftest: golden 2.7 s pass, seed fails. Agora probe: **pass in 134.3 s** — non-ceiling confirmed.
+
+**A/B v1 (3 seeds, §15 protocol):** both arms 2/3 — and the split was perfectly balanced (seed 1 only-Claude, seed 3 only-Agora). Both single failures shared an identical signature: the app reached `delivered` with `attempts=1` after a failed first call, i.e. it did not increment `attempts` on the successful retry. Drilling in showed this was **our spec bug, not an agent bug**: the prompt only tied "increments attempts" to failure marking, while the oracle/golden counted every attempt. Claude Code and Agora read the same ambiguity the same way — a fair measurement tool must not hinge on unspecified semantics. Raw v1 kept at `benchmarks/results/2027-01-02-k22-ab/` as documentation of the trap.
+
+**Spec clarified** ("every relay attempt, whether it succeeds or fails, increments attempts by exactly 1"), selftest re-verified, and A/B re-run:
+
+**A/B v2 (3 seeds, identical protocol):** raw results `benchmarks/results/2027-01-02-k22-ab-v2/`.
+
+| Seed | Agora | Claude Code |
+|---:|---|---|
+| 1 | PASS 107.4 s / 11 tools | PASS 272.5 s / 13 tools |
+| 3 | PASS 184.1 s / 26 tools | PASS 306.6 s / 10 tools |
+| 2 | PASS 143.2 s / 13 tools | PASS 163.5 s / 13 tools |
+
+Batch aggregate: both arms **3/3 clean**; Agora mean wall 144.9 s vs 247.5 s (**1.71× faster, faster in 3/3 pairs**), ¥0.1162 vs ¥0.4239 per passing task (**≈3.6× cheaper**).
+
+**Combined non-ceiling standing over five tasks × 3 seeds per arm (15 pairs):** Agora **15/15 clean** vs Claude Code 15/15 oracle / 14/15 clean, Fisher p = 1.0 — pass-rate superiority remains *supported, not proven*, and k22 shows why the search should continue: a balanced 2/3-vs-2/3 split task with a distinct per-pair failure pattern is exactly the kind of instrument that can eventually separate the arms if one scaffold reliably fails contracts the other handles.

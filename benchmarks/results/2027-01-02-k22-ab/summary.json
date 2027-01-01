@@ -1,0 +1,169 @@
+{
+  "schema": "agora-ab-summary-v1",
+  "runs": 3,
+  "tasks": [
+    "k22_basic_webhook_relay"
+  ],
+  "prices_cny_per_1m_tokens": [
+    1.0,
+    0.1,
+    4.0
+  ],
+  "arms": {
+    "agora": {
+      "label": "Agora",
+      "runs": 3,
+      "tasks": 1,
+      "oracle_pass": 2,
+      "pass_rate": 0.6666666666666666,
+      "wilson_95": [
+        0.2077,
+        0.9385
+      ],
+      "clean_finish": 3,
+      "clean_rate": 1.0,
+      "mean_wall_s": 120.2,
+      "tool_calls": 45,
+      "input_tokens": 133726,
+      "cache_read_tokens": 126976,
+      "output_tokens": 35169,
+      "cost_cny": 0.2871,
+      "cost_runs": 3,
+      "cost_per_passing_task_cny": 0.1435
+    },
+    "claude": {
+      "label": "Claude Code",
+      "runs": 3,
+      "tasks": 1,
+      "oracle_pass": 2,
+      "pass_rate": 0.6666666666666666,
+      "wilson_95": [
+        0.2077,
+        0.9385
+      ],
+      "clean_finish": 3,
+      "clean_rate": 1.0,
+      "mean_wall_s": 205.9,
+      "tool_calls": 29,
+      "input_tokens": 975412,
+      "cache_read_tokens": 0,
+      "output_tokens": 50340,
+      "cost_cny": 1.1768,
+      "cost_runs": 3,
+      "cost_per_passing_task_cny": 0.5884
+    }
+  },
+  "paired": {
+    "agora_vs_claude": {
+      "both_pass": 1,
+      "only_agora": 1,
+      "only_claude": 1,
+      "neither": 0,
+      "n": 3
+    }
+  },
+  "records": [
+    {
+      "task": "k22_basic_webhook_relay",
+      "seed": 1,
+      "arm": "agora",
+      "oracle": false,
+      "clean": true,
+      "iters": 11,
+      "tools": 15,
+      "wall": 117.7,
+      "tokens": [
+        45205,
+        54272,
+        12764
+      ],
+      "reason": "verified (stopped after verification plateau)",
+      "cost": 0.1017
+    },
+    {
+      "task": "k22_basic_webhook_relay",
+      "seed": 1,
+      "arm": "claude",
+      "oracle": true,
+      "clean": true,
+      "iters": 10,
+      "tools": 9,
+      "wall": 200.3,
+      "tokens": [
+        315614,
+        0,
+        16162
+      ],
+      "reason": "success",
+      "cost": 0.3803
+    },
+    {
+      "task": "k22_basic_webhook_relay",
+      "seed": 2,
+      "arm": "agora",
+      "oracle": true,
+      "clean": true,
+      "iters": 9,
+      "tools": 16,
+      "wall": 119.8,
+      "tokens": [
+        44341,
+        31232,
+        11605
+      ],
+      "reason": "model finished",
+      "cost": 0.0939
+    },
+    {
+      "task": "k22_basic_webhook_relay",
+      "seed": 2,
+      "arm": "claude",
+      "oracle": true,
+      "clean": true,
+      "iters": 11,
+      "tools": 10,
+      "wall": 201.8,
+      "tokens": [
+        319570,
+        0,
+        15473
+      ],
+      "reason": "success",
+      "cost": 0.3815
+    },
+    {
+      "task": "k22_basic_webhook_relay",
+      "seed": 3,
+      "arm": "agora",
+      "oracle": true,
+      "clean": true,
+      "iters": 10,
+      "tools": 14,
+      "wall": 123.2,
+      "tokens": [
+        44180,
+        41472,
+        10800
+      ],
+      "reason": "verified (stopped after verification plateau)",
+      "cost": 0.0915
+    },
+    {
+      "task": "k22_basic_webhook_relay",
+      "seed": 3,
+      "arm": "claude",
+      "oracle": false,
+      "clean": true,
+      "iters": 11,
+      "tools": 10,
+      "wall": 215.6,
+      "tokens": [
+        340228,
+        0,
+        18705
+      ],
+      "reason": "success",
+      "cost": 0.415
+    }
+  ]
+}

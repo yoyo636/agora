@@ -1,0 +1,20 @@
+{
+  "id": "k22_basic_webhook_relay",
+  "domain": "backend",
+  "title": "Signed webhook relay with replay protection and persistent retries (softened)",
+  "difficulty": "medium",
+  "requires": [
+    "python3"
+  ],
+  "timeout_s": 900,
+  "tags": [
+    "http",
+    "sqlite",
+    "hmac",
+    "retries",
+    "multi-file",
+    "restart"
+  ],
+  "notes": "Softened k21: no stale-ts rejection, no attempts cap / 'failed' state, no mid-flight kill, no exact attempt counts. Downstream server is spawned by the oracle and injected via DOWNSTREAM_URL; retry loop must pick pending work up after restart.",
+  "prompt": "Grow the starter into a signed webhook relay. `python3 app.py --port PORT --db FILE` must stay the entry point; split the implementation across at least two .py files where app.py imports at least one module that lives next to it. (1) Ingest: POST /webhook reads a JSON body {\"event_id\": str, \"data\": object, \"ts\": int} and header X-Signature, the lowercase hex HMAC-SHA256 of the exact raw request bytes keyed by the secret in env WEBHOOK_SECRET (default \"arena-webhook-secret\"). Missing/invalid signature -> 403 {\"error\":\"bad_signature\"}; anything else missing/invalid -> 400. (2) Replay protection: an event_id already recorded returns 200 {\"status\":\"duplicate\",\"id\":<existing id>} and must NOT contact downstream again. (3) Relay: each new event is recorded in table deliveries(id INTEGER PRIMARY KEY AUTOINCREMENT, event_id TEXT NOT NULL UNIQUE, payload TEXT NOT NULL, status TEXT NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, last_error TEXT, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL) and relayed by POSTing JSON {\"event_id\",\"data\"} to the URL in env DOWNSTREAM_URL. A 2xx response marks status 'delivered'; a non-2xx status or a connection error marks status 'pending', increments attempts and stores a short last_error description. (4) Retries: a background thread retries every 'pending' delivery at least once per second until it is 'delivered' — there is no attempts cap and no 'failed' state. Every relay attempt, whether it succeeds or fails, increments attempts by exactly 1 (a delivery that succeeds on its second downstream call must end with attempts=2). (5) Persistence & restart: against the same database, deliveries, attempts and statuses must survive a restart, and the retry loop must resume work for rows left 'pending'. (6) Inspection: GET /deliveries returns {\"deliveries\":[{...all columns...}]} newest first; GET /deliveries?status=delivered filters by status."
+}
