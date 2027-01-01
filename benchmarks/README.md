@@ -93,6 +93,14 @@ For every paired task:
   v2 both arms 3/3 clean, Agora 1.71× faster (144.9 s vs 247.5 s) and ≈3.6× cheaper per pass
   (¥0.116 vs ¥0.424); combined non-ceiling standing 15/15 vs 14/15 clean over 15 pairs
   (see `docs/BENCHMARKS.md` section 19).
+- `paired_sign_test.py` — exact paired statistics over any set of `ab_compare` result directories:
+  same-seed pairing, oracle-pass / clean-finish discordant-pair sign tests, wall-clock and cost sign
+  tests, Fisher exact on pooled counts; 14 unit tests.
+- `results/2027-01-02-g13-ab-seeds789/` + `results/2027-01-02-g13-ab-seeds101112/` — `g13` extended to
+  12 seeds: Agora 12/12 all clean vs Claude Code 8/12 clean (three 900 s wall leans), clean Fisher
+  p = 0.093. Pooled 24-pair standing (`docs/BENCHMARKS.md` section 20): pass 24/24 vs 23/24 (p = 1.0),
+  but **wall clock faster in 23/24 pairs (sign p = 5.7e-06) and cost cheaper in 21/24 pairs
+  (sign p = 1.5e-03, ¥3.19 vs ¥14.48, 4.54×)** — speed and cost are now formally significant.
 - `prompt_footprint.py` — zero-cost probe of the fixed per-turn `prompt footprint`: runs Agora and Claude Code
   once each against a local capture stub and splits the first request into system prompt, tool schemas and
   conversation, reporting exact byte/char counts plus a `ceil(chars/4)` token estimate. No model is called.

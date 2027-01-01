@@ -1,0 +1,346 @@
+{
+  "task": "g13_game_loop",
+  "runs": [
+    {
+      "seed": 7,
+      "agora": {
+        "arm": "agora",
+        "wall_s": 168.7,
+        "timed_out": false,
+        "iterations": 13,
+        "compactions": 0,
+        "ok_flag": true,
+        "reason": "model finished",
+        "usage_sum": {
+          "input_tokens": 94315,
+          "output_tokens": 15955,
+          "cache_read_input_tokens": 57856
+        },
+        "usage_turns": 13,
+        "retries": 0,
+        "tier_line": "tier=medium (source=rules) active_tools=14 deferred_tools=14 temp=0.15 max_iter=60",
+        "tools": {
+          "Bash": 5,
+          "Write": 7,
+          "MultiEdit": 2,
+          "Read": 1,
+          "GodotCheck": 1
+        },
+        "n_tool_calls": 16,
+        "seed": 7,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 0.87,
+          "detail": {
+            "Coin_1_freed": true,
+            "Coin_2_freed": true,
+            "Hazard_1_freed": true,
+            "Hazard_2_freed": true,
+            "Hazard_3_freed": true,
+            "coin3_freed_after_restart": true,
+            "label_add_score after game over": "GAME OVER (Score: 2)",
+            "label_after restart": "Score: 0 | Lives: 3",
+            "label_coin after game over": "GAME OVER (Score: 2)",
+            "label_collecting Coin_1": "Score: 1 | Lives: 3",
+            "label_collecting Coin_2": "Score: 2 | Lives: 3",
+            "label_collecting Coin_3 after restart": "Score: 1 | Lives: 3",
+            "label_hit_hazard after game over": "GAME OVER (Score: 2)",
+            "label_hitting Hazard_1": "Score: 2 | Lives: 2",
+            "label_hitting Hazard_2": "Score: 2 | Lives: 1",
+            "label_hitting Hazard_3": "GAME OVER (Score: 2)",
+            "label_revisiting Coin_1 spot": "Score: 2 | Lives: 3",
+            "label_scene start": "Score: 0 | Lives: 3",
+            "player_after_hazard_x": 0.0
+          },
+          "stdout": "ORACLE_RESULT {\"ok\": true, \"checks\": {\"Coin_1_freed\": true, \"Coin_2_freed\": true, \"Hazard_1_freed\": true, \"Hazard_2_freed\": true, \"Hazard_3_freed\": true, \"coin3_freed_after_restart\": true, \"label_add_score after game over\": \"GAME OVER (Score: 2)\", \"label_after restart\": \"Score: 0 | Lives: 3\", \"label_coin after game over\": \"GAME OVER (Score: 2)\", \"label_collecting Coin_1\": \"Score: 1 | Lives: 3\", \"label_collecting Coin_2\": \"Score: 2 | Lives: 3\", \"label_collecting Coin_3 after restart\": \"Score: 1 | Lives: 3\", \"label_hit_hazard after game over\": \"GAME OVER (Score: 2)\", \"label_hitting Hazard_1\": \"Score: 2 | Lives: 2\", \"label_hitting Hazard_2\": \"Score: 2 | Lives: 1\", \"label_hitting Hazard_3\": \"GAME OVER (Score: 2)\", \"label_revisiting Coin_1 spot\": \"Score: 2 | Lives: 3\", \"label_scene start\": \"Score: 0 | Lives: 3\", \"player_after_hazard_x\": 0.0}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "g13_game_loop",
+        "temperature_applied": "profile-default"
+      },
+      "claude": {
+        "arm": "claude",
+        "wall_s": 702.1,
+        "timed_out": false,
+        "is_error": false,
+        "subtype": "success",
+        "num_turns": 35,
+        "usage": {
+          "input_tokens": 1452605,
+          "output_tokens": 44822,
+          "cache_read_input_tokens": 0
+        },
+        "context_window": 200000,
+        "tools": {
+          "Bash": 21,
+          "Write": 6,
+          "Read": 1,
+          "TaskStop": 1,
+          "Edit": 5
+        },
+        "n_tool_calls": 34,
+        "seed": 7,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 0.88,
+          "detail": {
+            "Coin_1_freed": true,
+            "Coin_2_freed": true,
+            "Hazard_1_freed": true,
+            "Hazard_2_freed": true,
+            "Hazard_3_freed": true,
+            "coin3_freed_after_restart": true,
+            "label_add_score after game over": "GAME OVER (Score: 2)",
+            "label_after restart": "Score: 0 | Lives: 3",
+            "label_coin after game over": "GAME OVER (Score: 2)",
+            "label_collecting Coin_1": "Score: 1 | Lives: 3",
+            "label_collecting Coin_2": "Score: 2 | Lives: 3",
+            "label_collecting Coin_3 after restart": "Score: 1 | Lives: 3",
+            "label_hit_hazard after game over": "GAME OVER (Score: 2)",
+            "label_hitting Hazard_1": "Score: 2 | Lives: 2",
+            "label_hitting Hazard_2": "Score: 2 | Lives: 1",
+            "label_hitting Hazard_3": "GAME OVER (Score: 2)",
+            "label_revisiting Coin_1 spot": "Score: 2 | Lives: 3",
+            "label_scene start": "Score: 0 | Lives: 3",
+            "player_after_hazard_x": 0.0
+          },
+          "stdout": "ORACLE_RESULT {\"ok\": true, \"checks\": {\"Coin_1_freed\": true, \"Coin_2_freed\": true, \"Hazard_1_freed\": true, \"Hazard_2_freed\": true, \"Hazard_3_freed\": true, \"coin3_freed_after_restart\": true, \"label_add_score after game over\": \"GAME OVER (Score: 2)\", \"label_after restart\": \"Score: 0 | Lives: 3\", \"label_coin after game over\": \"GAME OVER (Score: 2)\", \"label_collecting Coin_1\": \"Score: 1 | Lives: 3\", \"label_collecting Coin_2\": \"Score: 2 | Lives: 3\", \"label_collecting Coin_3 after restart\": \"Score: 1 | Lives: 3\", \"label_hit_hazard after game over\": \"GAME OVER (Score: 2)\", \"label_hitting Hazard_1\": \"Score: 2 | Lives: 2\", \"label_hitting Hazard_2\": \"Score: 2 | Lives: 1\", \"label_hitting Hazard_3\": \"GAME OVER (Score: 2)\", \"label_revisiting Coin_1 spot\": \"Score: 2 | Lives: 3\", \"label_scene start\": \"Score: 0 | Lives: 3\", \"player_after_hazard_x\": 0.0}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "g13_game_loop",
+        "temperature_applied": "claude-code-default"
+      }
+    },
+    {
+      "seed": 8,
+      "agora": {
+        "arm": "agora",
+        "wall_s": 156.2,
+        "timed_out": false,
+        "iterations": 12,
+        "compactions": 0,
+        "ok_flag": true,
+        "reason": "model finished",
+        "usage_sum": {
+          "input_tokens": 87627,
+          "output_tokens": 14501,
+          "cache_read_input_tokens": 37376
+        },
+        "usage_turns": 12,
+        "retries": 0,
+        "tier_line": "tier=medium (source=rules) active_tools=14 deferred_tools=14 temp=0.15 max_iter=60",
+        "tools": {
+          "Bash": 5,
+          "Write": 7,
+          "MultiEdit": 2,
+          "Read": 1,
+          "GodotCheck": 1
+        },
+        "n_tool_calls": 16,
+        "seed": 8,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 0.88,
+          "detail": {
+            "Coin_1_freed": true,
+            "Coin_2_freed": true,
+            "Hazard_1_freed": true,
+            "Hazard_2_freed": true,
+            "Hazard_3_freed": true,
+            "coin3_freed_after_restart": true,
+            "label_add_score after game over": "GAME OVER (Score: 2)",
+            "label_after restart": "Score: 0 | Lives: 3",
+            "label_coin after game over": "GAME OVER (Score: 2)",
+            "label_collecting Coin_1": "Score: 1 | Lives: 3",
+            "label_collecting Coin_2": "Score: 2 | Lives: 3",
+            "label_collecting Coin_3 after restart": "Score: 1 | Lives: 3",
+            "label_hit_hazard after game over": "GAME OVER (Score: 2)",
+            "label_hitting Hazard_1": "Score: 2 | Lives: 2",
+            "label_hitting Hazard_2": "Score: 2 | Lives: 1",
+            "label_hitting Hazard_3": "GAME OVER (Score: 2)",
+            "label_revisiting Coin_1 spot": "Score: 2 | Lives: 3",
+            "label_scene start": "Score: 0 | Lives: 3",
+            "player_after_hazard_x": 0.0
+          },
+          "stdout": "ORACLE_RESULT {\"ok\": true, \"checks\": {\"Coin_1_freed\": true, \"Coin_2_freed\": true, \"Hazard_1_freed\": true, \"Hazard_2_freed\": true, \"Hazard_3_freed\": true, \"coin3_freed_after_restart\": true, \"label_add_score after game over\": \"GAME OVER (Score: 2)\", \"label_after restart\": \"Score: 0 | Lives: 3\", \"label_coin after game over\": \"GAME OVER (Score: 2)\", \"label_collecting Coin_1\": \"Score: 1 | Lives: 3\", \"label_collecting Coin_2\": \"Score: 2 | Lives: 3\", \"label_collecting Coin_3 after restart\": \"Score: 1 | Lives: 3\", \"label_hit_hazard after game over\": \"GAME OVER (Score: 2)\", \"label_hitting Hazard_1\": \"Score: 2 | Lives: 2\", \"label_hitting Hazard_2\": \"Score: 2 | Lives: 1\", \"label_hitting Hazard_3\": \"GAME OVER (Score: 2)\", \"label_revisiting Coin_1 spot\": \"Score: 2 | Lives: 3\", \"label_scene start\": \"Score: 0 | Lives: 3\", \"player_after_hazard_x\": 0.0}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "g13_game_loop",
+        "temperature_applied": "profile-default"
+      },
+      "claude": {
+        "arm": "claude",
+        "wall_s": 627.0,
+        "timed_out": false,
+        "is_error": false,
+        "subtype": "success",
+        "num_turns": 38,
+        "usage": {
+          "input_tokens": 1512765,
+          "output_tokens": 47317,
+          "cache_read_input_tokens": 0
+        },
+        "context_window": 200000,
+        "tools": {
+          "Bash": 16,
+          "Write": 11,
+          "Edit": 5,
+          "Read": 5
+        },
+        "n_tool_calls": 37,
+        "seed": 8,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 0.84,
+          "detail": {
+            "Coin_1_freed": true,
+            "Coin_2_freed": true,
+            "Hazard_1_freed": true,
+            "Hazard_2_freed": true,
+            "Hazard_3_freed": true,
+            "coin3_freed_after_restart": true,
+            "label_add_score after game over": "GAME OVER (Score: 2)",
+            "label_after restart": "Score: 0 | Lives: 3",
+            "label_coin after game over": "GAME OVER (Score: 2)",
+            "label_collecting Coin_1": "Score: 1 | Lives: 3",
+            "label_collecting Coin_2": "Score: 2 | Lives: 3",
+            "label_collecting Coin_3 after restart": "Score: 1 | Lives: 3",
+            "label_hit_hazard after game over": "GAME OVER (Score: 2)",
+            "label_hitting Hazard_1": "Score: 2 | Lives: 2",
+            "label_hitting Hazard_2": "Score: 2 | Lives: 1",
+            "label_hitting Hazard_3": "GAME OVER (Score: 2)",
+            "label_revisiting Coin_1 spot": "Score: 2 | Lives: 3",
+            "label_scene start": "Score: 0 | Lives: 3",
+            "player_after_hazard_x": 0.0
+          },
+          "stdout": "ORACLE_RESULT {\"ok\": true, \"checks\": {\"Coin_1_freed\": true, \"Coin_2_freed\": true, \"Hazard_1_freed\": true, \"Hazard_2_freed\": true, \"Hazard_3_freed\": true, \"coin3_freed_after_restart\": true, \"label_add_score after game over\": \"GAME OVER (Score: 2)\", \"label_after restart\": \"Score: 0 | Lives: 3\", \"label_coin after game over\": \"GAME OVER (Score: 2)\", \"label_collecting Coin_1\": \"Score: 1 | Lives: 3\", \"label_collecting Coin_2\": \"Score: 2 | Lives: 3\", \"label_collecting Coin_3 after restart\": \"Score: 1 | Lives: 3\", \"label_hit_hazard after game over\": \"GAME OVER (Score: 2)\", \"label_hitting Hazard_1\": \"Score: 2 | Lives: 2\", \"label_hitting Hazard_2\": \"Score: 2 | Lives: 1\", \"label_hitting Hazard_3\": \"GAME OVER (Score: 2)\", \"label_revisiting Coin_1 spot\": \"Score: 2 | Lives: 3\", \"label_scene start\": \"Score: 0 | Lives: 3\", \"player_after_hazard_x\": 0.0}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "g13_game_loop",
+        "temperature_applied": "claude-code-default"
+      }
+    },
+    {
+      "seed": 9,
+      "agora": {
+        "arm": "agora",
+        "wall_s": 217.8,
+        "timed_out": false,
+        "iterations": 23,
+        "compactions": 0,
+        "ok_flag": true,
+        "reason": "model finished",
+        "usage_sum": {
+          "input_tokens": 150589,
+          "output_tokens": 18249,
+          "cache_read_input_tokens": 166912
+        },
+        "usage_turns": 23,
+        "retries": 0,
+        "tier_line": "tier=medium (source=rules) active_tools=14 deferred_tools=14 temp=0.15 max_iter=60",
+        "tools": {
+          "Bash": 7,
+          "Write": 8,
+          "Read": 2,
+          "MultiEdit": 2,
+          "GodotCheck": 1,
+          "GodotRun": 1
+        },
+        "n_tool_calls": 21,
+        "seed": 9,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 0.89,
+          "detail": {
+            "Coin_1_freed": true,
+            "Coin_2_freed": true,
+            "Hazard_1_freed": true,
+            "Hazard_2_freed": true,
+            "Hazard_3_freed": true,
+            "coin3_freed_after_restart": true,
+            "label_add_score after game over": "GAME OVER (Score: 2)",
+            "label_after restart": "Score: 0 | Lives: 3",
+            "label_coin after game over": "GAME OVER (Score: 2)",
+            "label_collecting Coin_1": "Score: 1 | Lives: 3",
+            "label_collecting Coin_2": "Score: 2 | Lives: 3",
+            "label_collecting Coin_3 after restart": "Score: 1 | Lives: 3",
+            "label_hit_hazard after game over": "GAME OVER (Score: 2)",
+            "label_hitting Hazard_1": "Score: 2 | Lives: 2",
+            "label_hitting Hazard_2": "Score: 2 | Lives: 1",
+            "label_hitting Hazard_3": "GAME OVER (Score: 2)",
+            "label_revisiting Coin_1 spot": "Score: 2 | Lives: 3",
+            "label_scene start": "Score: 0 | Lives: 3",
+            "player_after_hazard_x": 0.0
+          },
+          "stdout": "ORACLE_RESULT {\"ok\": true, \"checks\": {\"Coin_1_freed\": true, \"Coin_2_freed\": true, \"Hazard_1_freed\": true, \"Hazard_2_freed\": true, \"Hazard_3_freed\": true, \"coin3_freed_after_restart\": true, \"label_add_score after game over\": \"GAME OVER (Score: 2)\", \"label_after restart\": \"Score: 0 | Lives: 3\", \"label_coin after game over\": \"GAME OVER (Score: 2)\", \"label_collecting Coin_1\": \"Score: 1 | Lives: 3\", \"label_collecting Coin_2\": \"Score: 2 | Lives: 3\", \"label_collecting Coin_3 after restart\": \"Score: 1 | Lives: 3\", \"label_hit_hazard after game over\": \"GAME OVER (Score: 2)\", \"label_hitting Hazard_1\": \"Score: 2 | Lives: 2\", \"label_hitting Hazard_2\": \"Score: 2 | Lives: 1\", \"label_hitting Hazard_3\": \"GAME OVER (Score: 2)\", \"label_revisiting Coin_1 spot\": \"Score: 2 | Lives: 3\", \"label_scene start\": \"Score: 0 | Lives: 3\", \"player_after_hazard_x\": 0.0}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "g13_game_loop",
+        "temperature_applied": "profile-default"
+      },
+      "claude": {
+        "arm": "claude",
+        "wall_s": 900.0,
+        "timed_out": true,
+        "is_error": null,
+        "subtype": null,
+        "num_turns": null,
+        "usage": {
+          "input_tokens": null,
+          "output_tokens": null,
+          "cache_read_input_tokens": null
+        },
+        "context_window": null,
+        "tools": {
+          "Bash": 18,
+          "Write": 12,
+          "Read": 6,
+          "TaskStop": 1
+        },
+        "n_tool_calls": 37,
+        "seed": 9,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 0.89,
+          "detail": {
+            "Coin_1_freed": true,
+            "Coin_2_freed": true,
+            "Hazard_1_freed": true,
+            "Hazard_2_freed": true,
+            "Hazard_3_freed": true,
+            "coin3_freed_after_restart": true,
+            "label_add_score after game over": "GAME OVER (Score: 2)",
+            "label_after restart": "Score: 0 | Lives: 3",
+            "label_coin after game over": "GAME OVER (Score: 2)",
+            "label_collecting Coin_1": "Score: 1 | Lives: 3",
+            "label_collecting Coin_2": "Score: 2 | Lives: 3",
+            "label_collecting Coin_3 after restart": "Score: 1 | Lives: 3",
+            "label_hit_hazard after game over": "GAME OVER (Score: 2)",
+            "label_hitting Hazard_1": "Score: 2 | Lives: 2",
+            "label_hitting Hazard_2": "Score: 2 | Lives: 1",
+            "label_hitting Hazard_3": "GAME OVER (Score: 2)",
+            "label_revisiting Coin_1 spot": "Score: 2 | Lives: 3",
+            "label_scene start": "Score: 0 | Lives: 3",
+            "player_after_hazard_x": 0.0
+          },
+          "stdout": "ORACLE_RESULT {\"ok\": true, \"checks\": {\"Coin_1_freed\": true, \"Coin_2_freed\": true, \"Hazard_1_freed\": true, \"Hazard_2_freed\": true, \"Hazard_3_freed\": true, \"coin3_freed_after_restart\": true, \"label_add_score after game over\": \"GAME OVER (Score: 2)\", \"label_after restart\": \"Score: 0 | Lives: 3\", \"label_coin after game over\": \"GAME OVER (Score: 2)\", \"label_collecting Coin_1\": \"Score: 1 | Lives: 3\", \"label_collecting Coin_2\": \"Score: 2 | Lives: 3\", \"label_collecting Coin_3 after restart\": \"Score: 1 | Lives: 3\", \"label_hit_hazard after game over\": \"GAME OVER (Score: 2)\", \"label_hitting Hazard_1\": \"Score: 2 | Lives: 2\", \"label_hitting Hazard_2\": \"Score: 2 | Lives: 1\", \"label_hitting Hazard_3\": \"GAME OVER (Score: 2)\", \"label_revisiting Coin_1 spot\": \"Score: 2 | Lives: 3\", \"label_scene start\": \"Score: 0 | Lives: 3\", \"player_after_hazard_x\": 0.0}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "g13_game_loop",
+        "temperature_applied": "claude-code-default"
+      }
+    }
+  ]
+}

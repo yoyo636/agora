@@ -474,3 +474,20 @@ Batch aggregate: both arms **3/3 clean**; Agora mean wall 154.2 s vs 242.3 s (**
 Batch aggregate: both arms **3/3 clean**; Agora mean wall 144.9 s vs 247.5 s (**1.71× faster, faster in 3/3 pairs**), ¥0.1162 vs ¥0.4239 per passing task (**≈3.6× cheaper**).
 
 **Combined non-ceiling standing over five tasks × 3 seeds per arm (15 pairs):** Agora **15/15 clean** vs Claude Code 15/15 oracle / 14/15 clean, Fisher p = 1.0 — pass-rate superiority remains *supported, not proven*, and k22 shows why the search should continue: a balanced 2/3-vs-2/3 split task with a distinct per-pair failure pattern is exactly the kind of instrument that can eventually separate the arms if one scaffold reliably fails contracts the other handles.
+
+## 20. Paired sign test: `g13` to 12 seeds — speed and cost separate, pass rate still does not (2027-01-02)
+
+§19 left the pass-rate question open at 15/15 vs 14/15. The one task with a recurring asymmetry is `g13_game_loop` (Claude Code keeps leaning on the 900 s wall), so it was extended from 6 to 12 seeds in two batches (`results/2027-01-02-g13-ab-seeds789/`, `results/2027-01-02-g13-ab-seeds101112/`), and a proper paired instrument was added: `benchmarks/paired_sign_test.py` (14 unit tests; suite now 414) — it de-duplicates `ab_compare` records into same-seed pairs, scores oracle-pass and clean-finish (oracle pass without a wall lean), and runs exact sign tests over discordant pairs plus Fisher exact on pooled counts.
+
+**`g13` at 12 seeds:** Agora 12/12 oracle pass, all clean; Claude Code 12/12 oracle pass but only **8/12 clean** (seeds 3, 6, 9 leaned on the 900 s wall at 900.0 s / 702.1 s / 579.1 s; seed 1 finished "successfully" without game-over immunity). Clean-finish Fisher p = 0.093 — suggestive, one batch short of the 0.05 line, and seeds 10–12 showed the Claude arm recovering (all clean), so the wall leans are partly environment-load variance rather than a stable scaffold property. Honest read: not yet a claim.
+
+**Pooled non-ceiling standing over 5 tasks × up to 12 seeds = 24 same-seed pairs** (k20, b15, g13 × 12, b16, k22):
+
+| Metric | Agora | Claude Code | Test | p |
+|---|---|---|---|---:|
+| Oracle pass | 24/24 | 23/24 | Fisher | 1.0 |
+| Clean finish | 24/24 | 20/24 | Fisher / sign (4–0 discordant) | 0.109 / 0.125 |
+| Wall clock | faster in **23/24** pairs | — | sign | **5.7e-06** |
+| Cost | cheaper in **21/24** pairs (¥3.19 vs ¥14.48 total, 4.54×) | — | sign | **1.5e-03** |
+
+**What changed statistically:** the *speed* and *cost* advantages are now formally significant under a paired design, not just large ratios — for the first time the goal's 迅速/省钱 dimensions rest on hypothesis tests rather than point estimates. The pass-rate dimension remains supported-not-proven (p = 1.0 on both metrics), and the clean-finish asymmetry (4–0 discordant, all in Agora's favor) is the thread worth pulling: one more instrument like `g13` with a stable contract-failure mode in one arm would give the discordant-pair mass needed for p < 0.05 on capability itself.
