@@ -1,0 +1,21 @@
+{
+  "id": "b15_asset_kit",
+  "domain": "blender",
+  "title": "Multi-asset kit scene with three materials and a selective GLB export",
+  "difficulty": "hard",
+  "notes": "Multi-step (20-60 min horizon): compose four objects with applied transforms, wire three distinct Principled materials to exact colours, keep the ground material-free, save the full scene and export only the kit assets. Oracle re-runs build.py, opens the .blend, then re-imports the .glb in a factory-fresh scene.",
+  "requires": [
+    "blender"
+  ],
+  "timeout_s": 600,
+  "prompt": "Write build.py so that `blender --background --factory-startup --python build.py` composes a small asset kit and exports it. Scene contents: exactly four mesh objects named Ground, Crate_01, Barrel_01 and Barrel_02 — no cameras, lights or other objects. Every object must have its transforms fully applied (location 0 0 0, rotation 0 0 0, scale 1 1 1, world offset baked into the mesh). Ground is a 20 m x 20 m plane lying in Z = 0. Crate_01 is a 1.2 m cube (1.2 x 1.2 x 1.2) with its base on Z = 0, centred at X = -2, Y = 0. Barrel_01 and Barrel_02 are cylinders with radius 0.5 m, 32 sides and depth 1.2 m, bases on Z = 0, centred at (2, 0.6) and (2, -0.6) respectively. Materials: exactly three materials named Crate_Wood, Barrel_Blue and Barrel_Rust, each with a Principled BSDF whose Base Color is (0.52, 0.32, 0.12), (0.10, 0.35, 0.65) and (0.55, 0.15, 0.08) respectively (tolerance 0.02 per channel); assign Crate_Wood to Crate_01, Barrel_Blue to Barrel_01, Barrel_Rust to Barrel_02, and leave Ground with no material. Save the full scene to out/kit.blend, then export out/kit.glb containing exactly Crate_01, Barrel_01 and Barrel_02 (Ground must not appear in the GLB). Re-importing the GLB must give the same three objects with the same world dimensions, positions and materials.",
+  "oracle": [
+    "{blender}",
+    "--background",
+    "--factory-startup",
+    "--python",
+    "{taskdir}/oracle.py",
+    "--",
+    "{workdir}"
+  ]
+}
