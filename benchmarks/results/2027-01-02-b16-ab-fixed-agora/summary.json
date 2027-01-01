@@ -1,0 +1,89 @@
+{
+  "schema": "agora-ab-summary-v1",
+  "runs": 3,
+  "tasks": [
+    "b16_stack_with_bore"
+  ],
+  "prices_cny_per_1m_tokens": [
+    1.0,
+    0.1,
+    4.0
+  ],
+  "arms": {
+    "agora": {
+      "label": "Agora",
+      "runs": 3,
+      "tasks": 1,
+      "oracle_pass": 3,
+      "pass_rate": 1.0,
+      "wilson_95": [
+        0.4385,
+        1.0
+      ],
+      "clean_finish": 3,
+      "clean_rate": 1.0,
+      "mean_wall_s": 138.5,
+      "tool_calls": 46,
+      "input_tokens": 230824,
+      "cache_read_tokens": 253952,
+      "output_tokens": 32575,
+      "cost_cny": 0.3865,
+      "cost_runs": 3,
+      "cost_per_passing_task_cny": 0.1288
+    }
+  },
+  "paired": {},
+  "records": [
+    {
+      "task": "b16_stack_with_bore",
+      "seed": 1,
+      "arm": "agora",
+      "oracle": true,
+      "clean": true,
+      "iters": 9,
+      "tools": 10,
+      "wall": 65.7,
+      "tokens": [
+        43436,
+        22016,
+        4902
+      ],
+      "reason": "model finished",
+      "cost": 0.0652
+    },
+    {
+      "task": "b16_stack_with_bore",
+      "seed": 2,
+      "arm": "agora",
+      "oracle": true,
+      "clean": true,
+      "iters": 15,
+      "tools": 15,
+      "wall": 129.8,
+      "tokens": [
+        74120,
+        77312,
+        10274
+      ],
+      "reason": "model finished",
+      "cost": 0.1229
+    },
+    {
+      "task": "b16_stack_with_bore",
+      "seed": 3,
+      "arm": "agora",
+      "oracle": true,
+      "clean": true,
+      "iters": 22,
+      "tools": 21,
+      "wall": 220.1,
+      "tokens": [
+        113268,
+        154624,
+        17399
+      ],
+      "reason": "model finished",
+      "cost": 0.1983
+    }
+  ]
+}

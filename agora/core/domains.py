@@ -66,11 +66,15 @@ _register(
 3. Prefer the data API (`bpy.data.*`, `bmesh`, `mesh.from_pydata`) over GUI-only `bpy.ops`.
    When an operator needs a selection / active object / mode, set them explicitly or wrap the
    call in `bpy.context.temp_override(...)`; never assume the default context.
-4. Name objects deliberately, link them into the scene collection, and keep clean transforms:
-   scale (1, 1, 1) (apply scale only) and rotation 0, with `obj.location` set to the exact world
-   position given in the brief. NEVER apply location (that bakes offsets into mesh vertices and
-   zeroes `obj.location`, which inspectors check); move vertices via `obj.location` instead.
-   Bounding boxes are measured in world space.
+4. Name objects deliberately and link them into the scene collection. Follow the brief's
+   transform convention exactly, and re-check it before exporting:
+   - "fully applied" / "identity" transforms (the usual case for exact dims/centres) means
+     `bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)` on every object,
+     so `matrix_world` is identity and the mesh vertices carry the world coordinates.
+   - Only keep `obj.location` unapplied when the brief explicitly places objects by position
+     (e.g. "the gem must sit at (0, 0, 0.5)") and says nothing about applying transforms.
+   After saving, re-open the artefact and print each object's `matrix_world` and `dimensions` to
+   confirm the convention you shipped matches the brief; bounding boxes are measured in world space.
 5. Mesh hygiene before export: `mesh.validate()`, normals recalculated outward, closed solids
    with zero non-manifold edges, no loose vertices, and respect any triangle budget.
 6. Materials are node materials: a Principled BSDF with explicit Base Color / Metallic /

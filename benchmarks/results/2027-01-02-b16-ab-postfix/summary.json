@@ -1,0 +1,169 @@
+{
+  "schema": "agora-ab-summary-v1",
+  "runs": 3,
+  "tasks": [
+    "b16_stack_with_bore"
+  ],
+  "prices_cny_per_1m_tokens": [
+    1.0,
+    0.1,
+    4.0
+  ],
+  "arms": {
+    "agora": {
+      "label": "Agora",
+      "runs": 3,
+      "tasks": 1,
+      "oracle_pass": 3,
+      "pass_rate": 1.0,
+      "wilson_95": [
+        0.4385,
+        1.0
+      ],
+      "clean_finish": 3,
+      "clean_rate": 1.0,
+      "mean_wall_s": 154.2,
+      "tool_calls": 57,
+      "input_tokens": 353404,
+      "cache_read_tokens": 392192,
+      "output_tokens": 37680,
+      "cost_cny": 0.5433,
+      "cost_runs": 3,
+      "cost_per_passing_task_cny": 0.1811
+    },
+    "claude": {
+      "label": "Claude Code",
+      "runs": 3,
+      "tasks": 1,
+      "oracle_pass": 3,
+      "pass_rate": 1.0,
+      "wilson_95": [
+        0.4385,
+        1.0
+      ],
+      "clean_finish": 3,
+      "clean_rate": 1.0,
+      "mean_wall_s": 242.3,
+      "tool_calls": 58,
+      "input_tokens": 1541395,
+      "cache_read_tokens": 0,
+      "output_tokens": 60741,
+      "cost_cny": 1.7844,
+      "cost_runs": 3,
+      "cost_per_passing_task_cny": 0.5948
+    }
+  },
+  "paired": {
+    "agora_vs_claude": {
+      "both_pass": 3,
+      "only_agora": 0,
+      "only_claude": 0,
+      "neither": 0,
+      "n": 3
+    }
+  },
+  "records": [
+    {
+      "task": "b16_stack_with_bore",
+      "seed": 1,
+      "arm": "agora",
+      "oracle": true,
+      "clean": true,
+      "iters": 15,
+      "tools": 15,
+      "wall": 143.2,
+      "tokens": [
+        87307,
+        70144,
+        13825
+      ],
+      "reason": "verified (stopped after verification plateau)",
+      "cost": 0.1496
+    },
+    {
+      "task": "b16_stack_with_bore",
+      "seed": 1,
+      "arm": "claude",
+      "oracle": true,
+      "clean": true,
+      "iters": 14,
+      "tools": 13,
+      "wall": 153.7,
+      "tokens": [
+        292436,
+        0,
+        14308
+      ],
+      "reason": "success",
+      "cost": 0.3497
+    },
+    {
+      "task": "b16_stack_with_bore",
+      "seed": 2,
+      "arm": "agora",
+      "oracle": true,
+      "clean": true,
+      "iters": 25,
+      "tools": 24,
+      "wall": 170.2,
+      "tokens": [
+        160799,
+        194048,
+        11736
+      ],
+      "reason": "model finished",
+      "cost": 0.2271
+    },
+    {
+      "task": "b16_stack_with_bore",
+      "seed": 2,
+      "arm": "claude",
+      "oracle": true,
+      "clean": true,
+      "iters": 17,
+      "tools": 16,
+      "wall": 224.3,
+      "tokens": [
+        562806,
+        0,
+        17564
+      ],
+      "reason": "success",
+      "cost": 0.6331
+    },
+    {
+      "task": "b16_stack_with_bore",
+      "seed": 3,
+      "arm": "agora",
+      "oracle": true,
+      "clean": true,
+      "iters": 18,
+      "tools": 18,
+      "wall": 149.3,
+      "tokens": [
+        105298,
+        128000,
+        12119
+      ],
+      "reason": "model finished",
+      "cost": 0.1666
+    },
+    {
+      "task": "b16_stack_with_bore",
+      "seed": 3,
+      "arm": "claude",
+      "oracle": true,
+      "clean": true,
+      "iters": 30,
+      "tools": 29,
+      "wall": 349.0,
+      "tokens": [
+        686153,
+        0,
+        28869
+      ],
+      "reason": "success",
+      "cost": 0.8016
+    }
+  ]
+}

@@ -83,6 +83,11 @@ For every paired task:
   cross-session recovery on `k20_multi_api_project` (Agora arm only): `--context-tokens 32000`
   compacted 1–2×/run, oracle 3/3 (+6.4% wall vs full context); kill at 45 s + `--resume`
   completed the task 3/3 (+37% wall, recovered not restarted) (see `docs/BENCHMARKS.md` section 17).
+- `results/2027-01-02-b16-ab/` + `results/2027-01-02-b16-ab-postfix/` — the first paired loss and its fix:
+  initial b16 A/B Agora 1/3 vs Claude 3/3, root-caused to a Blender playbook rule ("NEVER apply location")
+  contradicting the brief's "fully applied" requirement; after the brief-dependent rewrite Agora went 3/3
+  clean vs Claude 3/3, 1.57× faster (154.2 s vs 242.3 s) and ≈3.3× cheaper (¥0.181 vs ¥0.595 per pass);
+  combined non-ceiling standing 12/12 vs 11/12 clean over 12 pairs (see `docs/BENCHMARKS.md` section 18).
 - `prompt_footprint.py` — zero-cost probe of the fixed per-turn `prompt footprint`: runs Agora and Claude Code
   once each against a local capture stub and splits the first request into system prompt, tool schemas and
   conversation, reporting exact byte/char counts plus a `ceil(chars/4)` token estimate. No model is called.

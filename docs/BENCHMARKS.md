@@ -426,3 +426,31 @@ ROADMAP M2 shipped the compaction and `--resume` machinery but had never exercis
 **Phase B — cross-session recovery.** Same task, each run killed at 45 s (about half of a normal wall), then resumed from `sessions/<id>.jsonl` with `--resume`: **3/3 oracle pass** (resume walls 52.7 / 94.2 / 109.3 s; total 97.7 / 139.2 / 154.3 s — +37% over an uninterrupted run; cost ¥0.0964–0.1184, +26% vs baseline). The task is recovered, not restarted from scratch.
 
 **Honest bottom line.** Both mechanisms now have live evidence on a hard task: mid-task compaction preserves correctness at single-digit-percent wall overhead, and killing the agent mid-task loses the run, not the work. Single task, three seeds, Agora arm only, and Phase B's fixed 45 s kill means the interruption point varies by run — these are mechanism-verification numbers, not performance claims.
+
+## 18. `b16` paired A/B: a lost task, its root cause, and the fix (2027-01-02)
+
+§14–§16 left one honest gap: the harder variants authored for M2 (`k21`, `b16`) had never been probed or paired. Two probes settled `k21_signed_webhook_relay` first: **2/2 Agora probe failures** (all six webhook contracts returned 200; retry counter wrong; second attempt ran 1699.7 s) — the task is beyond `sensenova-6.9-flash` in the Agora arm, so it is retired from the pass-rate pool until a softened variant exists. `b16_stack_with_bore` probed 1/2 pre-pairing (one 49.7 s pass, then transform-not-applied failures), which made it the new non-ceiling measurement tool.
+
+**Initial paired A/B (3 seeds, identical protocol to §15):** raw results `benchmarks/results/2027-01-02-b16-ab/`.
+
+| Seed | Agora | Claude Code |
+|---:|---|---|
+| 1 | FAIL 385.8 s / 22 tools | PASS 357.2 s / 23 tools |
+| 3 | FAIL 61.0 s / 6 tools | PASS 153.0 s / 12 tools |
+| 2 | FAIL 174.3 s / 20 tools | PASS 192.9 s / 12 tools |
+
+**Agora 1/3 vs Claude 3/3 — the first paired loss on record.** Root cause was not the model and not the new Windows platform layer: Agora's own Blender domain playbook said *"NEVER apply location … which inspectors check"* (added 2026-12-30), while the `b16` brief demands "all transforms fully applied" and its oracle rejects any non-identity `matrix_world`. Four of five Blender oracles (`b11`, `b12`, `b15`, `b16`) expect applied transforms; only `b14` wants live locations. The agent was following a wrong domain rule against a right brief; Claude Code, which has no such pack, obeyed the brief. The pre-fix old-vs-new control (same probes on a `c330338` worktree vs `7ca8591`: 2/3 vs 0/3, identical transform-not-applied failure signature) confirmed the platform layer is behavior-neutral on macOS — the same playbook bug loses runs on both versions.
+
+**Fix.** Playbook rule 4 rewritten to be brief-dependent (identity via `transform_apply` when the brief says "fully applied"; live locations only when the brief explicitly places objects), plus a post-save `matrix_world` re-check instruction. Regression guard added to `tests/test_domains.py` (playbook must not take sides absolutely). Suite at 400, all green.
+
+**Post-fix paired A/B (3 seeds, identical protocol):** raw results `benchmarks/results/2027-01-02-b16-ab-postfix/` (verification-only agora arm first: `2027-01-02-b16-ab-fixed-agora/`, 3/3).
+
+| Seed | Agora | Claude Code |
+|---:|---|---|
+| 1 | PASS 143.2 s / 15 tools / ¥0.150 | PASS 153.7 s / 13 tools / ¥0.350 |
+| 3 | PASS 149.3 s / 18 tools / ¥0.166 | PASS 349.0 s / 29 tools / ¥0.698 |
+| 2 | PASS 170.2 s / 24 tools / ¥0.227 | PASS 224.3 s / 16 tools / ¥0.737 |
+
+Batch aggregate: both arms **3/3 clean**; Agora mean wall 154.2 s vs 242.3 s (**1.57× faster, faster in 3/3 pairs**), ¥0.181 vs ¥0.595 per passing task (**≈3.3× cheaper**).
+
+**Honest bottom line.** The b16 loss was real, diagnosed to a one-line domain-pack contradiction, and fixed with measured evidence: the same task went 1/3 → 3/3 under an identical protocol. Combined non-ceiling standing over four tasks × 3 seeds per arm (12 pairs): Agora **12/12 clean** vs Claude Code 12/12 oracle / 11/12 clean (only-Agora 1 pair split), Fisher p = 1.0 — pass-rate superiority remains *supported, not proven*; what changed is that the one task Agora was losing, it now wins cleanly, faster and ≈3.3× cheaper. `k21` needs a softened variant before it can sharpen the pool further.

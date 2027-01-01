@@ -130,6 +130,18 @@ class DomainPackTest(unittest.TestCase):
         finally:
             shutil.rmtree(root, ignore_errors=True)
 
+    def test_blender_playbook_is_brief_dependent_on_transforms(self):
+        """b16-style oracles demand identity transforms; b14-style demand live location.
+
+        The playbook must not take sides absolutely: it names both conventions and
+        defers to the brief (regression guard for the 2027-01 b16 A/B loss).
+        """
+        playbook = DOMAINS["blender"].playbook
+        self.assertNotIn("NEVER apply location", playbook)
+        self.assertIn("transform_apply", playbook)
+        self.assertIn("Only keep `obj.location` unapplied", playbook)
+        self.assertIn("matrix_world", playbook)
+
 
 if __name__ == "__main__":
     unittest.main()

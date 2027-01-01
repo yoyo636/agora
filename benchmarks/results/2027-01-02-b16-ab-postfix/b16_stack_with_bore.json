@@ -1,0 +1,1477 @@
+{
+  "task": "b16_stack_with_bore",
+  "runs": [
+    {
+      "seed": 1,
+      "agora": {
+        "arm": "agora",
+        "wall_s": 143.2,
+        "timed_out": false,
+        "iterations": 15,
+        "compactions": 0,
+        "ok_flag": true,
+        "reason": "verified (stopped after verification plateau)",
+        "usage_sum": {
+          "input_tokens": 87307,
+          "output_tokens": 13825,
+          "cache_read_input_tokens": 70144
+        },
+        "usage_turns": 15,
+        "retries": 0,
+        "tier_line": "tier=medium (source=rules) active_tools=15 deferred_tools=14 temp=0.15 max_iter=60",
+        "tools": {
+          "Read": 3,
+          "Write": 3,
+          "BlenderRun": 5,
+          "MultiEdit": 1,
+          "Edit": 3
+        },
+        "n_tool_calls": 15,
+        "seed": 1,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 2.42,
+          "detail": {
+            "build_rc": 0,
+            "blend_objects": [
+              "Base",
+              "Mid",
+              "Top"
+            ],
+            "blend_Base_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "blend_Base_dims": [
+              2.0,
+              2.0,
+              0.5
+            ],
+            "blend_Base_centre": [
+              0.0,
+              0.0,
+              0.25
+            ],
+            "blend_Base_material": [
+              "Mat_Base",
+              [
+                0.15000000596046448,
+                0.15000000596046448,
+                0.15000000596046448
+              ]
+            ],
+            "blend_Mid_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "blend_Mid_dims": [
+              1.5,
+              1.5,
+              0.5
+            ],
+            "blend_Mid_centre": [
+              0.0,
+              0.0,
+              0.75
+            ],
+            "blend_Mid_material": [
+              "Mat_Mid",
+              [
+                0.800000011920929,
+                0.20000000298023224,
+                0.10000000149011612
+              ]
+            ],
+            "blend_Top_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "blend_Top_dims": [
+              1.0,
+              1.0,
+              0.5
+            ],
+            "blend_Top_centre": [
+              0.0,
+              0.0,
+              1.25
+            ],
+            "blend_Top_material": [
+              "Mat_Top",
+              [
+                0.10000000149011612,
+                0.4000000059604645,
+                0.8500000238418579
+              ]
+            ],
+            "blend_bore_inside_0.12_0.0": 0,
+            "blend_bore_inside_-0.12_0.0": 0,
+            "blend_bore_inside_0.0_0.12": 0,
+            "blend_bore_inside_0.0_-0.12": 0,
+            "blend_bore_outside_0.45_0.0": 2,
+            "blend_bore_outside_-0.45_0.0": 2,
+            "blend_bore_outside_0.0_0.45": 2,
+            "blend_bore_outside_0.0_-0.45": 2,
+            "glb_objects": [
+              "Base",
+              "Mid",
+              "Top"
+            ],
+            "glb_Base_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "glb_Base_dims": [
+              2.0,
+              2.0,
+              0.5
+            ],
+            "glb_Base_centre": [
+              0.0,
+              0.0,
+              0.25
+            ],
+            "glb_Base_material": [
+              "Mat_Base",
+              [
+                0.15000000596046448,
+                0.15000000596046448,
+                0.15000000596046448
+              ]
+            ],
+            "glb_Mid_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "glb_Mid_dims": [
+              1.5,
+              1.5,
+              0.5
+            ],
+            "glb_Mid_centre": [
+              0.0,
+              0.0,
+              0.75
+            ],
+            "glb_Mid_material": [
+              "Mat_Mid",
+              [
+                0.800000011920929,
+                0.20000000298023224,
+                0.10000000149011612
+              ]
+            ],
+            "glb_Top_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "glb_Top_dims": [
+              1.0,
+              1.0,
+              0.5
+            ],
+            "glb_Top_centre": [
+              0.0,
+              0.0,
+              1.25
+            ],
+            "glb_Top_material": [
+              "Mat_Top",
+              [
+                0.10000000149011612,
+                0.4000000059604645,
+                0.8500000238418579
+              ]
+            ],
+            "glb_bore_inside_0.12_0.0": 0,
+            "glb_bore_inside_-0.12_0.0": 0,
+            "glb_bore_inside_0.0_0.12": 0,
+            "glb_bore_inside_0.0_-0.12": 0,
+            "glb_bore_outside_0.45_0.0": 2,
+            "glb_bore_outside_-0.45_0.0": 2,
+            "glb_bore_outside_0.0_0.45": 2,
+            "glb_bore_outside_0.0_-0.45": 2
+          },
+          "stdout": "00:01.788  blend            | Read blend: \"<tmp>\"\n22:35:09 | INFO: Data are loaded, start creating Blender stuff\n22:35:09 | INFO: Blender create Mesh node Base_mesh\n22:35:09 | INFO: Blender create Mesh node Mid_mesh\n22:35:09 | INFO: Blender create Mesh node Top_mesh\n22:35:09 | INFO: glTF import finished in 0.00s\nBlender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:49:19)\nORACLE_RESULT {\"ok\": true, \"checks\": {\"build_rc\": 0, \"blend_objects\": [\"Base\", \"Mid\", \"Top\"], \"blend_Base_transform\": [[0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"blend_Base_dims\": [2.0, 2.0, 0.5], \"blend_Base_centre\": [0.0, 0.0, 0.25], \"blend_Base_material\": [\"Mat_Base\", [0.15000000596046448, 0.15000000596046448, 0.15000000596046448]], \"blend_Mid_transform\": [[0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"blend_Mid_dims\": [1.5, 1.5, 0.5], \"blend_Mid_centre\": [0.0, 0.0, 0.75], \"blend_Mid_material\": [\"Mat_Mid\", [0.800000011920929, 0.20000000298023224, 0.10000000149011612]], \"blend_Top_transform\": [[0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"blend_Top_dims\": [1.0, 1.0, 0.5], \"blend_Top_centre\": [0.0, 0.0, 1.25], \"blend_Top_material\": [\"Mat_Top\", [0.10000000149011612, 0.4000000059604645, 0.8500000238418579]], \"blend_bore_inside_0.12_0.0\": 0, \"blend_bore_inside_-0.12_0.0\": 0, \"blend_bore_inside_0.0_0.12\": 0, \"blend_bore_inside_0.0_-0.12\": 0, \"blend_bore_outside_0.45_0.0\": 2, \"blend_bore_outside_-0.45_0.0\": 2, \"blend_bore_outside_0.0_0.45\": 2, \"blend_bore_outside_0.0_-0.45\": 2, \"glb_objects\": [\"Base\", \"Mid\", \"Top\"], \"glb_Base_transform\": [[0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"glb_Base_dims\": [2.0, 2.0, 0.5], \"glb_Base_centre\": [0.0, 0.0, 0.25], \"glb_Base_material\": [\"Mat_Base\", [0.15000000596046448, 0.15000000596046448, 0.15000000596046448]], \"glb_Mid_transform\": [[0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"glb_Mid_dims\": [1.5, 1.5, 0.5], \"glb_Mid_centre\": [0.0, 0.0, 0.75], \"glb_Mid_material\": [\"Mat_Mid\", [0.800000011920929, 0.20000000298023224, 0.10000000149011612]], \"glb_Top_transform\": [[0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"glb_Top_dims\": [1.0, 1.0, 0.5], \"glb_Top_centre\": [0.0, 0.0, 1.25], \"glb_Top_material\": [\"Mat_Top\", [0.10000000149011612, 0.4000000059604645, 0.8500000238418579]], \"glb_bore_inside_0.12_0.0\": 0, \"glb_bore_inside_-0.12_0.0\": 0, \"glb_bore_inside_0.0_0.12\": 0, \"glb_bore_inside_0.0_-0.12\": 0, \"glb_bore_outside_0.45_0.0\": 2, \"glb_bore_outside_-0.45_0.0\": 2, \"glb_bore_outside_0.0_0.45\": 2, \"glb_bore_outside_0.0_-0.45\": 2}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "b16_stack_with_bore",
+        "temperature_applied": "profile-default"
+      },
+      "claude": {
+        "arm": "claude",
+        "wall_s": 153.7,
+        "timed_out": false,
+        "is_error": false,
+        "subtype": "success",
+        "num_turns": 14,
+        "usage": {
+          "input_tokens": 292436,
+          "output_tokens": 14308,
+          "cache_read_input_tokens": 0
+        },
+        "context_window": 200000,
+        "tools": {
+          "Bash": 7,
+          "Write": 4,
+          "Read": 1,
+          "Edit": 1
+        },
+        "n_tool_calls": 13,
+        "seed": 1,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 2.29,
+          "detail": {
+            "build_rc": 0,
+            "blend_objects": [
+              "Base",
+              "Mid",
+              "Top"
+            ],
+            "blend_Base_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "blend_Base_dims": [
+              2.0,
+              2.0,
+              0.5
+            ],
+            "blend_Base_centre": [
+              0.0,
+              0.0,
+              0.25
+            ],
+            "blend_Base_material": [
+              "Mat_Base",
+              [
+                0.15000000596046448,
+                0.15000000596046448,
+                0.15000000596046448
+              ]
+            ],
+            "blend_Mid_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "blend_Mid_dims": [
+              1.5,
+              1.5,
+              0.5
+            ],
+            "blend_Mid_centre": [
+              0.0,
+              0.0,
+              0.75
+            ],
+            "blend_Mid_material": [
+              "Mat_Mid",
+              [
+                0.800000011920929,
+                0.20000000298023224,
+                0.10000000149011612
+              ]
+            ],
+            "blend_Top_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "blend_Top_dims": [
+              1.0,
+              1.0,
+              0.5
+            ],
+            "blend_Top_centre": [
+              0.0,
+              0.0,
+              1.25
+            ],
+            "blend_Top_material": [
+              "Mat_Top",
+              [
+                0.10000000149011612,
+                0.4000000059604645,
+                0.8500000238418579
+              ]
+            ],
+            "blend_bore_inside_0.12_0.0": 0,
+            "blend_bore_inside_-0.12_0.0": 0,
+            "blend_bore_inside_0.0_0.12": 0,
+            "blend_bore_inside_0.0_-0.12": 0,
+            "blend_bore_outside_0.45_0.0": 2,
+            "blend_bore_outside_-0.45_0.0": 2,
+            "blend_bore_outside_0.0_0.45": 2,
+            "blend_bore_outside_0.0_-0.45": 2,
+            "glb_objects": [
+              "Base",
+              "Mid",
+              "Top"
+            ],
+            "glb_Base_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "glb_Base_dims": [
+              2.0,
+              2.0,
+              0.5
+            ],
+            "glb_Base_centre": [
+              0.0,
+              0.0,
+              0.25
+            ],
+            "glb_Base_material": [
+              "Mat_Base",
+              [
+                0.15000000596046448,
+                0.15000000596046448,
+                0.15000000596046448
+              ]
+            ],
+            "glb_Mid_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "glb_Mid_dims": [
+              1.5,
+              1.5,
+              0.5
+            ],
+            "glb_Mid_centre": [
+              0.0,
+              0.0,
+              0.75
+            ],
+            "glb_Mid_material": [
+              "Mat_Mid",
+              [
+                0.800000011920929,
+                0.20000000298023224,
+                0.10000000149011612
+              ]
+            ],
+            "glb_Top_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "glb_Top_dims": [
+              1.0,
+              1.0,
+              0.5
+            ],
+            "glb_Top_centre": [
+              0.0,
+              0.0,
+              1.25
+            ],
+            "glb_Top_material": [
+              "Mat_Top",
+              [
+                0.10000000149011612,
+                0.4000000059604645,
+                0.8500000238418579
+              ]
+            ],
+            "glb_bore_inside_0.12_0.0": 0,
+            "glb_bore_inside_-0.12_0.0": 0,
+            "glb_bore_inside_0.0_0.12": 0,
+            "glb_bore_inside_0.0_-0.12": 0,
+            "glb_bore_outside_0.45_0.0": 2,
+            "glb_bore_outside_-0.45_0.0": 2,
+            "glb_bore_outside_0.0_0.45": 2,
+            "glb_bore_outside_0.0_-0.45": 2
+          },
+          "stdout": "00:01.707  blend            | Read blend: \"<tmp>\"\n22:35:12 | INFO: Data are loaded, start creating Blender stuff\n22:35:12 | INFO: Blender create Mesh node Base\n22:35:12 | INFO: Blender create Mesh node Mid\n22:35:12 | INFO: Blender create Mesh node Top\n22:35:12 | INFO: glTF import finished in 0.00s\nBlender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:49:19)\nORACLE_RESULT {\"ok\": true, \"checks\": {\"build_rc\": 0, \"blend_objects\": [\"Base\", \"Mid\", \"Top\"], \"blend_Base_transform\": [[0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"blend_Base_dims\": [2.0, 2.0, 0.5], \"blend_Base_centre\": [0.0, 0.0, 0.25], \"blend_Base_material\": [\"Mat_Base\", [0.15000000596046448, 0.15000000596046448, 0.15000000596046448]], \"blend_Mid_transform\": [[0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"blend_Mid_dims\": [1.5, 1.5, 0.5], \"blend_Mid_centre\": [0.0, 0.0, 0.75], \"blend_Mid_material\": [\"Mat_Mid\", [0.800000011920929, 0.20000000298023224, 0.10000000149011612]], \"blend_Top_transform\": [[0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"blend_Top_dims\": [1.0, 1.0, 0.5], \"blend_Top_centre\": [0.0, 0.0, 1.25], \"blend_Top_material\": [\"Mat_Top\", [0.10000000149011612, 0.4000000059604645, 0.8500000238418579]], \"blend_bore_inside_0.12_0.0\": 0, \"blend_bore_inside_-0.12_0.0\": 0, \"blend_bore_inside_0.0_0.12\": 0, \"blend_bore_inside_0.0_-0.12\": 0, \"blend_bore_outside_0.45_0.0\": 2, \"blend_bore_outside_-0.45_0.0\": 2, \"blend_bore_outside_0.0_0.45\": 2, \"blend_bore_outside_0.0_-0.45\": 2, \"glb_objects\": [\"Base\", \"Mid\", \"Top\"], \"glb_Base_transform\": [[0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"glb_Base_dims\": [2.0, 2.0, 0.5], \"glb_Base_centre\": [0.0, 0.0, 0.25], \"glb_Base_material\": [\"Mat_Base\", [0.15000000596046448, 0.15000000596046448, 0.15000000596046448]], \"glb_Mid_transform\": [[0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"glb_Mid_dims\": [1.5, 1.5, 0.5], \"glb_Mid_centre\": [0.0, 0.0, 0.75], \"glb_Mid_material\": [\"Mat_Mid\", [0.800000011920929, 0.20000000298023224, 0.10000000149011612]], \"glb_Top_transform\": [[0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"glb_Top_dims\": [1.0, 1.0, 0.5], \"glb_Top_centre\": [0.0, 0.0, 1.25], \"glb_Top_material\": [\"Mat_Top\", [0.10000000149011612, 0.4000000059604645, 0.8500000238418579]], \"glb_bore_inside_0.12_0.0\": 0, \"glb_bore_inside_-0.12_0.0\": 0, \"glb_bore_inside_0.0_0.12\": 0, \"glb_bore_inside_0.0_-0.12\": 0, \"glb_bore_outside_0.45_0.0\": 2, \"glb_bore_outside_-0.45_0.0\": 2, \"glb_bore_outside_0.0_0.45\": 2, \"glb_bore_outside_0.0_-0.45\": 2}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "b16_stack_with_bore",
+        "temperature_applied": "claude-code-default"
+      }
+    },
+    {
+      "seed": 2,
+      "agora": {
+        "arm": "agora",
+        "wall_s": 170.2,
+        "timed_out": false,
+        "iterations": 25,
+        "compactions": 0,
+        "ok_flag": true,
+        "reason": "model finished",
+        "usage_sum": {
+          "input_tokens": 160799,
+          "output_tokens": 11736,
+          "cache_read_input_tokens": 194048
+        },
+        "usage_turns": 25,
+        "retries": 0,
+        "tier_line": "tier=medium (source=rules) active_tools=15 deferred_tools=14 temp=0.15 max_iter=60",
+        "tools": {
+          "Read": 5,
+          "Write": 3,
+          "BlenderRun": 6,
+          "Edit": 2,
+          "MultiEdit": 5,
+          "Bash": 1,
+          "BlenderInspect": 2
+        },
+        "n_tool_calls": 24,
+        "seed": 2,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 2.3,
+          "detail": {
+            "build_rc": 0,
+            "blend_objects": [
+              "Base",
+              "Mid",
+              "Top"
+            ],
+            "blend_Base_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "blend_Base_dims": [
+              2.0,
+              2.0,
+              0.5
+            ],
+            "blend_Base_centre": [
+              0.0,
+              0.0,
+              0.25
+            ],
+            "blend_Base_material": [
+              "Mat_Base",
+              [
+                0.15000000596046448,
+                0.15000000596046448,
+                0.15000000596046448
+              ]
+            ],
+            "blend_Mid_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "blend_Mid_dims": [
+              1.5,
+              1.5,
+              0.5
+            ],
+            "blend_Mid_centre": [
+              0.0,
+              0.0,
+              0.75
+            ],
+            "blend_Mid_material": [
+              "Mat_Mid",
+              [
+                0.800000011920929,
+                0.20000000298023224,
+                0.10000000149011612
+              ]
+            ],
+            "blend_Top_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "blend_Top_dims": [
+              1.0,
+              1.0,
+              0.5
+            ],
+            "blend_Top_centre": [
+              0.0,
+              0.0,
+              1.25
+            ],
+            "blend_Top_material": [
+              "Mat_Top",
+              [
+                0.10000000149011612,
+                0.4000000059604645,
+                0.8500000238418579
+              ]
+            ],
+            "blend_bore_inside_0.12_0.0": 0,
+            "blend_bore_inside_-0.12_0.0": 0,
+            "blend_bore_inside_0.0_0.12": 0,
+            "blend_bore_inside_0.0_-0.12": 0,
+            "blend_bore_outside_0.45_0.0": 2,
+            "blend_bore_outside_-0.45_0.0": 2,
+            "blend_bore_outside_0.0_0.45": 2,
+            "blend_bore_outside_0.0_-0.45": 2,
+            "glb_objects": [
+              "Base",
+              "Mid",
+              "Top"
+            ],
+            "glb_Base_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "glb_Base_dims": [
+              2.0,
+              2.0,
+              0.5
+            ],
+            "glb_Base_centre": [
+              0.0,
+              0.0,
+              0.25
+            ],
+            "glb_Base_material": [
+              "Mat_Base",
+              [
+                0.15000000596046448,
+                0.15000000596046448,
+                0.15000000596046448
+              ]
+            ],
+            "glb_Mid_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "glb_Mid_dims": [
+              1.5,
+              1.5,
+              0.5
+            ],
+            "glb_Mid_centre": [
+              0.0,
+              0.0,
+              0.75
+            ],
+            "glb_Mid_material": [
+              "Mat_Mid",
+              [
+                0.800000011920929,
+                0.20000000298023224,
+                0.10000000149011612
+              ]
+            ],
+            "glb_Top_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "glb_Top_dims": [
+              1.0,
+              1.0,
+              0.5
+            ],
+            "glb_Top_centre": [
+              0.0,
+              0.0,
+              1.25
+            ],
+            "glb_Top_material": [
+              "Mat_Top",
+              [
+                0.10000000149011612,
+                0.4000000059604645,
+                0.8500000238418579
+              ]
+            ],
+            "glb_bore_inside_0.12_0.0": 0,
+            "glb_bore_inside_-0.12_0.0": 0,
+            "glb_bore_inside_0.0_0.12": 0,
+            "glb_bore_inside_0.0_-0.12": 0,
+            "glb_bore_outside_0.45_0.0": 2,
+            "glb_bore_outside_-0.45_0.0": 2,
+            "glb_bore_outside_0.0_0.45": 2,
+            "glb_bore_outside_0.0_-0.45": 2
+          },
+          "stdout": "00:01.730  blend            | Read blend: \"<tmp>\"\n22:44:53 | INFO: Data are loaded, start creating Blender stuff\n22:44:53 | INFO: Blender create Mesh node Base_mesh\n22:44:53 | INFO: Blender create Mesh node Mid_mesh\n22:44:53 | INFO: Blender create Mesh node Top_mesh\n22:44:53 | INFO: glTF import finished in 0.00s\nBlender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:49:19)\nORACLE_RESULT {\"ok\": true, \"checks\": {\"build_rc\": 0, \"blend_objects\": [\"Base\", \"Mid\", \"Top\"], \"blend_Base_transform\": [[0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"blend_Base_dims\": [2.0, 2.0, 0.5], \"blend_Base_centre\": [0.0, 0.0, 0.25], \"blend_Base_material\": [\"Mat_Base\", [0.15000000596046448, 0.15000000596046448, 0.15000000596046448]], \"blend_Mid_transform\": [[0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"blend_Mid_dims\": [1.5, 1.5, 0.5], \"blend_Mid_centre\": [0.0, 0.0, 0.75], \"blend_Mid_material\": [\"Mat_Mid\", [0.800000011920929, 0.20000000298023224, 0.10000000149011612]], \"blend_Top_transform\": [[0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"blend_Top_dims\": [1.0, 1.0, 0.5], \"blend_Top_centre\": [0.0, 0.0, 1.25], \"blend_Top_material\": [\"Mat_Top\", [0.10000000149011612, 0.4000000059604645, 0.8500000238418579]], \"blend_bore_inside_0.12_0.0\": 0, \"blend_bore_inside_-0.12_0.0\": 0, \"blend_bore_inside_0.0_0.12\": 0, \"blend_bore_inside_0.0_-0.12\": 0, \"blend_bore_outside_0.45_0.0\": 2, \"blend_bore_outside_-0.45_0.0\": 2, \"blend_bore_outside_0.0_0.45\": 2, \"blend_bore_outside_0.0_-0.45\": 2, \"glb_objects\": [\"Base\", \"Mid\", \"Top\"], \"glb_Base_transform\": [[0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"glb_Base_dims\": [2.0, 2.0, 0.5], \"glb_Base_centre\": [0.0, 0.0, 0.25], \"glb_Base_material\": [\"Mat_Base\", [0.15000000596046448, 0.15000000596046448, 0.15000000596046448]], \"glb_Mid_transform\": [[0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"glb_Mid_dims\": [1.5, 1.5, 0.5], \"glb_Mid_centre\": [0.0, 0.0, 0.75], \"glb_Mid_material\": [\"Mat_Mid\", [0.800000011920929, 0.20000000298023224, 0.10000000149011612]], \"glb_Top_transform\": [[0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"glb_Top_dims\": [1.0, 1.0, 0.5], \"glb_Top_centre\": [0.0, 0.0, 1.25], \"glb_Top_material\": [\"Mat_Top\", [0.10000000149011612, 0.4000000059604645, 0.8500000238418579]], \"glb_bore_inside_0.12_0.0\": 0, \"glb_bore_inside_-0.12_0.0\": 0, \"glb_bore_inside_0.0_0.12\": 0, \"glb_bore_inside_0.0_-0.12\": 0, \"glb_bore_outside_0.45_0.0\": 2, \"glb_bore_outside_-0.45_0.0\": 2, \"glb_bore_outside_0.0_0.45\": 2, \"glb_bore_outside_0.0_-0.45\": 2}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "b16_stack_with_bore",
+        "temperature_applied": "profile-default"
+      },
+      "claude": {
+        "arm": "claude",
+        "wall_s": 224.3,
+        "timed_out": false,
+        "is_error": false,
+        "subtype": "success",
+        "num_turns": 17,
+        "usage": {
+          "input_tokens": 562806,
+          "output_tokens": 17564,
+          "cache_read_input_tokens": 0
+        },
+        "context_window": 200000,
+        "tools": {
+          "Bash": 6,
+          "Write": 5,
+          "Read": 1,
+          "Edit": 4
+        },
+        "n_tool_calls": 16,
+        "seed": 2,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 2.29,
+          "detail": {
+            "build_rc": 0,
+            "blend_objects": [
+              "Base",
+              "Mid",
+              "Top"
+            ],
+            "blend_Base_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "blend_Base_dims": [
+              2.0,
+              2.0,
+              0.5
+            ],
+            "blend_Base_centre": [
+              0.0,
+              0.0,
+              0.25
+            ],
+            "blend_Base_material": [
+              "Mat_Base",
+              [
+                0.15000000596046448,
+                0.15000000596046448,
+                0.15000000596046448
+              ]
+            ],
+            "blend_Mid_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "blend_Mid_dims": [
+              1.5,
+              1.5,
+              0.5
+            ],
+            "blend_Mid_centre": [
+              0.0,
+              0.0,
+              0.75
+            ],
+            "blend_Mid_material": [
+              "Mat_Mid",
+              [
+                0.800000011920929,
+                0.20000000298023224,
+                0.10000000149011612
+              ]
+            ],
+            "blend_Top_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "blend_Top_dims": [
+              1.0,
+              1.0,
+              0.5
+            ],
+            "blend_Top_centre": [
+              0.0,
+              0.0,
+              1.25
+            ],
+            "blend_Top_material": [
+              "Mat_Top",
+              [
+                0.10000000149011612,
+                0.4000000059604645,
+                0.8500000238418579
+              ]
+            ],
+            "blend_bore_inside_0.12_0.0": 0,
+            "blend_bore_inside_-0.12_0.0": 0,
+            "blend_bore_inside_0.0_0.12": 0,
+            "blend_bore_inside_0.0_-0.12": 0,
+            "blend_bore_outside_0.45_0.0": 2,
+            "blend_bore_outside_-0.45_0.0": 2,
+            "blend_bore_outside_0.0_0.45": 2,
+            "blend_bore_outside_0.0_-0.45": 2,
+            "glb_objects": [
+              "Base",
+              "Mid",
+              "Top"
+            ],
+            "glb_Base_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "glb_Base_dims": [
+              2.0,
+              2.0,
+              0.5
+            ],
+            "glb_Base_centre": [
+              0.0,
+              0.0,
+              0.25
+            ],
+            "glb_Base_material": [
+              "Mat_Base",
+              [
+                0.15000000596046448,
+                0.15000000596046448,
+                0.15000000596046448
+              ]
+            ],
+            "glb_Mid_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "glb_Mid_dims": [
+              1.5,
+              1.5,
+              0.5
+            ],
+            "glb_Mid_centre": [
+              0.0,
+              0.0,
+              0.75
+            ],
+            "glb_Mid_material": [
+              "Mat_Mid",
+              [
+                0.800000011920929,
+                0.20000000298023224,
+                0.10000000149011612
+              ]
+            ],
+            "glb_Top_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "glb_Top_dims": [
+              1.0,
+              1.0,
+              0.5
+            ],
+            "glb_Top_centre": [
+              0.0,
+              0.0,
+              1.25
+            ],
+            "glb_Top_material": [
+              "Mat_Top",
+              [
+                0.10000000149011612,
+                0.4000000059604645,
+                0.8500000238418579
+              ]
+            ],
+            "glb_bore_inside_0.12_0.0": 0,
+            "glb_bore_inside_-0.12_0.0": 0,
+            "glb_bore_inside_0.0_0.12": 0,
+            "glb_bore_inside_0.0_-0.12": 0,
+            "glb_bore_outside_0.45_0.0": 2,
+            "glb_bore_outside_-0.45_0.0": 2,
+            "glb_bore_outside_0.0_0.45": 2,
+            "glb_bore_outside_0.0_-0.45": 2
+          },
+          "stdout": "00:01.715  blend            | Read blend: \"<tmp>\"\n22:44:55 | INFO: Data are loaded, start creating Blender stuff\n22:44:55 | INFO: Blender create Mesh node Base\n22:44:55 | INFO: Blender create Mesh node Mid\n22:44:55 | INFO: Blender create Mesh node Top\n22:44:55 | INFO: glTF import finished in 0.00s\nBlender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:49:19)\nORACLE_RESULT {\"ok\": true, \"checks\": {\"build_rc\": 0, \"blend_objects\": [\"Base\", \"Mid\", \"Top\"], \"blend_Base_transform\": [[0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"blend_Base_dims\": [2.0, 2.0, 0.5], \"blend_Base_centre\": [0.0, 0.0, 0.25], \"blend_Base_material\": [\"Mat_Base\", [0.15000000596046448, 0.15000000596046448, 0.15000000596046448]], \"blend_Mid_transform\": [[0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"blend_Mid_dims\": [1.5, 1.5, 0.5], \"blend_Mid_centre\": [0.0, 0.0, 0.75], \"blend_Mid_material\": [\"Mat_Mid\", [0.800000011920929, 0.20000000298023224, 0.10000000149011612]], \"blend_Top_transform\": [[0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"blend_Top_dims\": [1.0, 1.0, 0.5], \"blend_Top_centre\": [0.0, 0.0, 1.25], \"blend_Top_material\": [\"Mat_Top\", [0.10000000149011612, 0.4000000059604645, 0.8500000238418579]], \"blend_bore_inside_0.12_0.0\": 0, \"blend_bore_inside_-0.12_0.0\": 0, \"blend_bore_inside_0.0_0.12\": 0, \"blend_bore_inside_0.0_-0.12\": 0, \"blend_bore_outside_0.45_0.0\": 2, \"blend_bore_outside_-0.45_0.0\": 2, \"blend_bore_outside_0.0_0.45\": 2, \"blend_bore_outside_0.0_-0.45\": 2, \"glb_objects\": [\"Base\", \"Mid\", \"Top\"], \"glb_Base_transform\": [[0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"glb_Base_dims\": [2.0, 2.0, 0.5], \"glb_Base_centre\": [0.0, 0.0, 0.25], \"glb_Base_material\": [\"Mat_Base\", [0.15000000596046448, 0.15000000596046448, 0.15000000596046448]], \"glb_Mid_transform\": [[0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"glb_Mid_dims\": [1.5, 1.5, 0.5], \"glb_Mid_centre\": [0.0, 0.0, 0.75], \"glb_Mid_material\": [\"Mat_Mid\", [0.800000011920929, 0.20000000298023224, 0.10000000149011612]], \"glb_Top_transform\": [[0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"glb_Top_dims\": [1.0, 1.0, 0.5], \"glb_Top_centre\": [0.0, 0.0, 1.25], \"glb_Top_material\": [\"Mat_Top\", [0.10000000149011612, 0.4000000059604645, 0.8500000238418579]], \"glb_bore_inside_0.12_0.0\": 0, \"glb_bore_inside_-0.12_0.0\": 0, \"glb_bore_inside_0.0_0.12\": 0, \"glb_bore_inside_0.0_-0.12\": 0, \"glb_bore_outside_0.45_0.0\": 2, \"glb_bore_outside_-0.45_0.0\": 2, \"glb_bore_outside_0.0_0.45\": 2, \"glb_bore_outside_0.0_-0.45\": 2}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "b16_stack_with_bore",
+        "temperature_applied": "claude-code-default"
+      }
+    },
+    {
+      "seed": 3,
+      "agora": {
+        "arm": "agora",
+        "wall_s": 149.3,
+        "timed_out": false,
+        "iterations": 18,
+        "compactions": 0,
+        "ok_flag": true,
+        "reason": "model finished",
+        "usage_sum": {
+          "input_tokens": 105298,
+          "output_tokens": 12119,
+          "cache_read_input_tokens": 128000
+        },
+        "usage_turns": 18,
+        "retries": 0,
+        "tier_line": "tier=medium (source=rules) active_tools=15 deferred_tools=14 temp=0.15 max_iter=60",
+        "tools": {
+          "Read": 3,
+          "Bash": 4,
+          "Write": 2,
+          "BlenderRun": 4,
+          "MultiEdit": 1,
+          "Edit": 2,
+          "BlenderRender": 1,
+          "ViewImage": 1
+        },
+        "n_tool_calls": 18,
+        "seed": 3,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 3.11,
+          "detail": {
+            "build_rc": 0,
+            "blend_objects": [
+              "Base",
+              "Mid",
+              "Top"
+            ],
+            "blend_Base_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "blend_Base_dims": [
+              2.0,
+              2.0,
+              0.5
+            ],
+            "blend_Base_centre": [
+              0.0,
+              0.0,
+              0.25
+            ],
+            "blend_Base_material": [
+              "Mat_Base",
+              [
+                0.15000000596046448,
+                0.15000000596046448,
+                0.15000000596046448
+              ]
+            ],
+            "blend_Mid_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "blend_Mid_dims": [
+              1.5,
+              1.5,
+              0.5
+            ],
+            "blend_Mid_centre": [
+              0.0,
+              0.0,
+              0.75
+            ],
+            "blend_Mid_material": [
+              "Mat_Mid",
+              [
+                0.800000011920929,
+                0.20000000298023224,
+                0.10000000149011612
+              ]
+            ],
+            "blend_Top_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "blend_Top_dims": [
+              1.0,
+              1.0,
+              0.5
+            ],
+            "blend_Top_centre": [
+              0.0,
+              0.0,
+              1.25
+            ],
+            "blend_Top_material": [
+              "Mat_Top",
+              [
+                0.10000000149011612,
+                0.4000000059604645,
+                0.8500000238418579
+              ]
+            ],
+            "blend_bore_inside_0.12_0.0": 0,
+            "blend_bore_inside_-0.12_0.0": 0,
+            "blend_bore_inside_0.0_0.12": 0,
+            "blend_bore_inside_0.0_-0.12": 0,
+            "blend_bore_outside_0.45_0.0": 2,
+            "blend_bore_outside_-0.45_0.0": 2,
+            "blend_bore_outside_0.0_0.45": 2,
+            "blend_bore_outside_0.0_-0.45": 2,
+            "glb_objects": [
+              "Base",
+              "Mid",
+              "Top"
+            ],
+            "glb_Base_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "glb_Base_dims": [
+              2.0,
+              2.0,
+              0.5
+            ],
+            "glb_Base_centre": [
+              0.0,
+              0.0,
+              0.25
+            ],
+            "glb_Base_material": [
+              "Mat_Base",
+              [
+                0.15000000596046448,
+                0.15000000596046448,
+                0.15000000596046448
+              ]
+            ],
+            "glb_Mid_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "glb_Mid_dims": [
+              1.5,
+              1.5,
+              0.5
+            ],
+            "glb_Mid_centre": [
+              0.0,
+              0.0,
+              0.75
+            ],
+            "glb_Mid_material": [
+              "Mat_Mid",
+              [
+                0.800000011920929,
+                0.20000000298023224,
+                0.10000000149011612
+              ]
+            ],
+            "glb_Top_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "glb_Top_dims": [
+              1.0,
+              1.0,
+              0.5
+            ],
+            "glb_Top_centre": [
+              0.0,
+              0.0,
+              1.25
+            ],
+            "glb_Top_material": [
+              "Mat_Top",
+              [
+                0.10000000149011612,
+                0.4000000059604645,
+                0.8500000238418579
+              ]
+            ],
+            "glb_bore_inside_0.12_0.0": 0,
+            "glb_bore_inside_-0.12_0.0": 0,
+            "glb_bore_inside_0.0_0.12": 0,
+            "glb_bore_inside_0.0_-0.12": 0,
+            "glb_bore_outside_0.45_0.0": 2,
+            "glb_bore_outside_-0.45_0.0": 2,
+            "glb_bore_outside_0.0_0.45": 2,
+            "glb_bore_outside_0.0_-0.45": 2
+          },
+          "stdout": "00:02.116  blend            | Read blend: \"<tmp>\"\n22:41:04 | INFO: Data are loaded, start creating Blender stuff\n22:41:04 | INFO: Blender create Mesh node Base\n22:41:04 | INFO: Blender create Mesh node Mid\n22:41:04 | INFO: Blender create Mesh node Top\n22:41:04 | INFO: glTF import finished in 0.00s\nBlender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:49:19)\nORACLE_RESULT {\"ok\": true, \"checks\": {\"build_rc\": 0, \"blend_objects\": [\"Base\", \"Mid\", \"Top\"], \"blend_Base_transform\": [[0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"blend_Base_dims\": [2.0, 2.0, 0.5], \"blend_Base_centre\": [0.0, 0.0, 0.25], \"blend_Base_material\": [\"Mat_Base\", [0.15000000596046448, 0.15000000596046448, 0.15000000596046448]], \"blend_Mid_transform\": [[0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"blend_Mid_dims\": [1.5, 1.5, 0.5], \"blend_Mid_centre\": [0.0, 0.0, 0.75], \"blend_Mid_material\": [\"Mat_Mid\", [0.800000011920929, 0.20000000298023224, 0.10000000149011612]], \"blend_Top_transform\": [[0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"blend_Top_dims\": [1.0, 1.0, 0.5], \"blend_Top_centre\": [0.0, 0.0, 1.25], \"blend_Top_material\": [\"Mat_Top\", [0.10000000149011612, 0.4000000059604645, 0.8500000238418579]], \"blend_bore_inside_0.12_0.0\": 0, \"blend_bore_inside_-0.12_0.0\": 0, \"blend_bore_inside_0.0_0.12\": 0, \"blend_bore_inside_0.0_-0.12\": 0, \"blend_bore_outside_0.45_0.0\": 2, \"blend_bore_outside_-0.45_0.0\": 2, \"blend_bore_outside_0.0_0.45\": 2, \"blend_bore_outside_0.0_-0.45\": 2, \"glb_objects\": [\"Base\", \"Mid\", \"Top\"], \"glb_Base_transform\": [[0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"glb_Base_dims\": [2.0, 2.0, 0.5], \"glb_Base_centre\": [0.0, 0.0, 0.25], \"glb_Base_material\": [\"Mat_Base\", [0.15000000596046448, 0.15000000596046448, 0.15000000596046448]], \"glb_Mid_transform\": [[0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"glb_Mid_dims\": [1.5, 1.5, 0.5], \"glb_Mid_centre\": [0.0, 0.0, 0.75], \"glb_Mid_material\": [\"Mat_Mid\", [0.800000011920929, 0.20000000298023224, 0.10000000149011612]], \"glb_Top_transform\": [[0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"glb_Top_dims\": [1.0, 1.0, 0.5], \"glb_Top_centre\": [0.0, 0.0, 1.25], \"glb_Top_material\": [\"Mat_Top\", [0.10000000149011612, 0.4000000059604645, 0.8500000238418579]], \"glb_bore_inside_0.12_0.0\": 0, \"glb_bore_inside_-0.12_0.0\": 0, \"glb_bore_inside_0.0_0.12\": 0, \"glb_bore_inside_0.0_-0.12\": 0, \"glb_bore_outside_0.45_0.0\": 2, \"glb_bore_outside_-0.45_0.0\": 2, \"glb_bore_outside_0.0_0.45\": 2, \"glb_bore_outside_0.0_-0.45\": 2}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "b16_stack_with_bore",
+        "temperature_applied": "profile-default"
+      },
+      "claude": {
+        "arm": "claude",
+        "wall_s": 349.0,
+        "timed_out": false,
+        "is_error": false,
+        "subtype": "success",
+        "num_turns": 30,
+        "usage": {
+          "input_tokens": 686153,
+          "output_tokens": 28869,
+          "cache_read_input_tokens": 0
+        },
+        "context_window": 200000,
+        "tools": {
+          "Bash": 11,
+          "Read": 1,
+          "Write": 3,
+          "Edit": 14
+        },
+        "n_tool_calls": 29,
+        "seed": 3,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 2.29,
+          "detail": {
+            "build_rc": 0,
+            "blend_objects": [
+              "Base",
+              "Mid",
+              "Top"
+            ],
+            "blend_Base_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "blend_Base_dims": [
+              2.0,
+              2.0,
+              0.5
+            ],
+            "blend_Base_centre": [
+              0.0,
+              0.0,
+              0.25
+            ],
+            "blend_Base_material": [
+              "Mat_Base",
+              [
+                0.15000000596046448,
+                0.15000000596046448,
+                0.15000000596046448
+              ]
+            ],
+            "blend_Mid_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "blend_Mid_dims": [
+              1.5,
+              1.5,
+              0.5
+            ],
+            "blend_Mid_centre": [
+              0.0,
+              0.0,
+              0.75
+            ],
+            "blend_Mid_material": [
+              "Mat_Mid",
+              [
+                0.800000011920929,
+                0.20000000298023224,
+                0.10000000149011612
+              ]
+            ],
+            "blend_Top_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "blend_Top_dims": [
+              1.0,
+              1.0,
+              0.5
+            ],
+            "blend_Top_centre": [
+              0.0,
+              0.0,
+              1.25
+            ],
+            "blend_Top_material": [
+              "Mat_Top",
+              [
+                0.10000000149011612,
+                0.4000000059604645,
+                0.8500000238418579
+              ]
+            ],
+            "blend_bore_inside_0.12_0.0": 0,
+            "blend_bore_inside_-0.12_0.0": 0,
+            "blend_bore_inside_0.0_0.12": 0,
+            "blend_bore_inside_0.0_-0.12": 0,
+            "blend_bore_outside_0.45_0.0": 2,
+            "blend_bore_outside_-0.45_0.0": 2,
+            "blend_bore_outside_0.0_0.45": 2,
+            "blend_bore_outside_0.0_-0.45": 2,
+            "glb_objects": [
+              "Base",
+              "Mid",
+              "Top"
+            ],
+            "glb_Base_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "glb_Base_dims": [
+              2.0,
+              2.0,
+              0.5
+            ],
+            "glb_Base_centre": [
+              0.0,
+              0.0,
+              0.25
+            ],
+            "glb_Base_material": [
+              "Mat_Base",
+              [
+                0.15000000596046448,
+                0.15000000596046448,
+                0.15000000596046448
+              ]
+            ],
+            "glb_Mid_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "glb_Mid_dims": [
+              1.5,
+              1.5,
+              0.5
+            ],
+            "glb_Mid_centre": [
+              0.0,
+              0.0,
+              0.75
+            ],
+            "glb_Mid_material": [
+              "Mat_Mid",
+              [
+                0.800000011920929,
+                0.20000000298023224,
+                0.10000000149011612
+              ]
+            ],
+            "glb_Top_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "glb_Top_dims": [
+              1.0,
+              1.0,
+              0.5
+            ],
+            "glb_Top_centre": [
+              0.0,
+              0.0,
+              1.25
+            ],
+            "glb_Top_material": [
+              "Mat_Top",
+              [
+                0.10000000149011612,
+                0.4000000059604645,
+                0.8500000238418579
+              ]
+            ],
+            "glb_bore_inside_0.12_0.0": 0,
+            "glb_bore_inside_-0.12_0.0": 0,
+            "glb_bore_inside_0.0_0.12": 0,
+            "glb_bore_inside_0.0_-0.12": 0,
+            "glb_bore_outside_0.45_0.0": 2,
+            "glb_bore_outside_-0.45_0.0": 2,
+            "glb_bore_outside_0.0_0.45": 2,
+            "glb_bore_outside_0.0_-0.45": 2
+          },
+          "stdout": "00:01.699  blend            | Read blend: \"<tmp>\"\n22:41:06 | INFO: Data are loaded, start creating Blender stuff\n22:41:06 | INFO: Blender create Mesh node Base\n22:41:06 | INFO: Blender create Mesh node Mid\n22:41:06 | INFO: Blender create Mesh node Top\n22:41:06 | INFO: glTF import finished in 0.00s\nBlender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:49:19)\nORACLE_RESULT {\"ok\": true, \"checks\": {\"build_rc\": 0, \"blend_objects\": [\"Base\", \"Mid\", \"Top\"], \"blend_Base_transform\": [[0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"blend_Base_dims\": [2.0, 2.0, 0.5], \"blend_Base_centre\": [0.0, 0.0, 0.25], \"blend_Base_material\": [\"Mat_Base\", [0.15000000596046448, 0.15000000596046448, 0.15000000596046448]], \"blend_Mid_transform\": [[0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"blend_Mid_dims\": [1.5, 1.5, 0.5], \"blend_Mid_centre\": [0.0, 0.0, 0.75], \"blend_Mid_material\": [\"Mat_Mid\", [0.800000011920929, 0.20000000298023224, 0.10000000149011612]], \"blend_Top_transform\": [[0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"blend_Top_dims\": [1.0, 1.0, 0.5], \"blend_Top_centre\": [0.0, 0.0, 1.25], \"blend_Top_material\": [\"Mat_Top\", [0.10000000149011612, 0.4000000059604645, 0.8500000238418579]], \"blend_bore_inside_0.12_0.0\": 0, \"blend_bore_inside_-0.12_0.0\": 0, \"blend_bore_inside_0.0_0.12\": 0, \"blend_bore_inside_0.0_-0.12\": 0, \"blend_bore_outside_0.45_0.0\": 2, \"blend_bore_outside_-0.45_0.0\": 2, \"blend_bore_outside_0.0_0.45\": 2, \"blend_bore_outside_0.0_-0.45\": 2, \"glb_objects\": [\"Base\", \"Mid\", \"Top\"], \"glb_Base_transform\": [[0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"glb_Base_dims\": [2.0, 2.0, 0.5], \"glb_Base_centre\": [0.0, 0.0, 0.25], \"glb_Base_material\": [\"Mat_Base\", [0.15000000596046448, 0.15000000596046448, 0.15000000596046448]], \"glb_Mid_transform\": [[0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"glb_Mid_dims\": [1.5, 1.5, 0.5], \"glb_Mid_centre\": [0.0, 0.0, 0.75], \"glb_Mid_material\": [\"Mat_Mid\", [0.800000011920929, 0.20000000298023224, 0.10000000149011612]], \"glb_Top_transform\": [[0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"glb_Top_dims\": [1.0, 1.0, 0.5], \"glb_Top_centre\": [0.0, 0.0, 1.25], \"glb_Top_material\": [\"Mat_Top\", [0.10000000149011612, 0.4000000059604645, 0.8500000238418579]], \"glb_bore_inside_0.12_0.0\": 0, \"glb_bore_inside_-0.12_0.0\": 0, \"glb_bore_inside_0.0_0.12\": 0, \"glb_bore_inside_0.0_-0.12\": 0, \"glb_bore_outside_0.45_0.0\": 2, \"glb_bore_outside_-0.45_0.0\": 2, \"glb_bore_outside_0.0_0.45\": 2, \"glb_bore_outside_0.0_-0.45\": 2}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "b16_stack_with_bore",
+        "temperature_applied": "claude-code-default"
+      }
+    }
+  ]
+}

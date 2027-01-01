@@ -1,0 +1,40 @@
+{
+  "schema": "agora-ab-multiseed-v1",
+  "generated_at": "2027-01-01T22:44:55+0800",
+  "tasks": [
+    "b16_stack_with_bore"
+  ],
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "arms": [
+    "agora",
+    "claude"
+  ],
+  "model": "sensenova-6.9-flash",
+  "base_url": "https://token.sensenova.cn",
+  "protocol": "anthropic",
+  "claude_base_url": "http://127.0.0.1:18999",
+  "think_budget": 8000,
+  "context_tokens": 200000,
+  "max_out": 16384,
+  "max_iterations": 60,
+  "model_tier": "auto",
+  "temperature": null,
+  "effort": "medium",
+  "order_seed": 0,
+  "prices_cny_per_1m_tokens": {
+    "input": 1.0,
+    "cache_read": 0.1,
+    "output": 4.0
+  },
+  "residual_asymmetries": [
+    "Claude Code does not expose a portable --temperature flag; it runs at endpoint default while Agora uses its model-tier profile temperature (or --temperature when given).",
+    "Agora's system prompt and tool schemas are smaller than Claude Code's by design; that is the harness difference under test.",
+    "Token accounting differs: Agora sums per-turn input_tokens/cache_read_input_tokens/output_tokens from an in-process wrapper; Claude Code numbers come from its stream-json result event. On third-party gateways Claude Code's cache_read_input_tokens is often 0.",
+    "On non-Anthropic endpoints Claude Code traffic goes through benchmarks/anthropic_compat_shim.py (thinking.type=adaptive -> enabled + budget_tokens); the shim's own forwarding overhead is not counted in token usage.",
+    "Kimi Code CLI runs in prompt mode (-p --output-format stream-json) with an isolated KIMI_CODE_HOME/HOME, its own system prompt and tool set, and its own default thinking effort; token usage is summed from usage.record events in its session wire.jsonl (inputOther -> input_tokens, inputCacheRead -> cache_read, output -> output_tokens)."
+  ]
+}
