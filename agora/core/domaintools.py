@@ -38,17 +38,34 @@ BLENDER_CANDIDATES = [
     "/Applications/Blender.app/Contents/MacOS/Blender",
     "blender",
 ]
+# Windows installs Blender under a versioned folder, e.g.
+# C:\Program Files\Blender Foundation\Blender 4.2\blender.exe
+BLENDER_WINDOWS_ROOT = r"C:\Program Files\Blender Foundation"
+BLENDER_WINDOWS_FALLBACK = r"C:\Program Files\Blender Foundation\Blender\blender.exe"
 GODOT_CANDIDATES = [
     "/opt/homebrew/bin/godot",
     "/usr/local/bin/godot",
     "/Applications/Godot.app/Contents/MacOS/Godot",
     "godot",
 ]
+GODOT_WINDOWS_FALLBACK = r"C:\Program Files\Godot\Godot.exe"
+
+
+def _windows_versioned_binaries(root: str, exe_name: str) -> List[str]:
+    """Versioned install folders, newest first (Windows only)."""
+    if os.name != "nt":
+        return []
+    try:
+        hits = sorted(Path(root).glob("*/%s" % exe_name), key=lambda p: p.stat().st_mtime, reverse=True)
+    except OSError:
+        return []
+    return [str(p) for p in hits]
 
 
 def find_blender() -> Optional[str]:
     override = os.environ.get("AGORA_BLENDER_BIN")
-    for candidate in ([override] if override else []) + BLENDER_CANDIDATES:
+    extra = _windows_versioned_binaries(BLENDER_WINDOWS_ROOT, "blender.exe")
+    for candidate in ([override] if override else []) + BLENDER_CANDIDATES + extra + [BLENDER_WINDOWS_FALLBACK]:
         if os.path.isabs(candidate):
             if Path(candidate).exists():
                 return candidate
@@ -61,7 +78,8 @@ def find_blender() -> Optional[str]:
 
 def find_godot() -> Optional[str]:
     override = os.environ.get("AGORA_GODOT_BIN")
-    for candidate in ([override] if override else []) + GODOT_CANDIDATES:
+    extra = _windows_versioned_binaries(r"C:\Program Files", "godot.exe")
+    for candidate in ([override] if override else []) + GODOT_CANDIDATES + extra + [GODOT_WINDOWS_FALLBACK]:
         if os.path.isabs(candidate):
             if Path(candidate).exists():
                 return candidate

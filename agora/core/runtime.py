@@ -26,7 +26,6 @@ import json
 import os
 import re
 import shutil
-import signal
 import sqlite3
 import subprocess
 import tempfile
@@ -39,6 +38,13 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 from .devtools import DevTool, ToolContext, is_destructive_command
+from .proc import (
+    PYTHON_CMD,
+    _spawn_kwargs,
+    kill_tree,
+    popen_shell,
+    terminate_tree,
+)
 
 PROCESS_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,39}$")
 MAX_HTTP_BODY = 6000
@@ -62,7 +68,7 @@ def run_argv(argv: List[str], cwd: Path, timeout: float, env: Optional[Dict[str,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
-            start_new_session=True,
+            **_spawn_kwargs(),
         )
     except OSError as exc:
         return {
@@ -83,10 +89,7 @@ def run_argv(argv: List[str], cwd: Path, timeout: float, env: Optional[Dict[str,
             "timed_out": False,
         }
     except subprocess.TimeoutExpired:
-        try:
-            os.killpg(proc.pid, signal.SIGKILL)
-        except ProcessLookupError:
-            pass
+        kill_tree(proc)
         stdout, stderr = proc.communicate()
         return {
             "returncode": 124,
@@ -134,14 +137,13 @@ class ProcessTable:
         merged = dict(os.environ)
         if env:
             merged.update({str(k): str(v) for k, v in env.items()})
-        proc = subprocess.Popen(
+        proc = popen_shell(
             command,
-            shell=True,
             cwd=str(cwd),
             stdout=handle,
             stderr=subprocess.STDOUT,
             stdin=subprocess.DEVNULL,
-            start_new_session=True,
+            **_spawn_kwargs(),
             env=merged,
         )
         handle.close()
@@ -166,17 +168,11 @@ class ProcessTable:
         if item is None:
             return False
         if item.alive():
-            try:
-                os.killpg(item.proc.pid, signal.SIGTERM)
-            except (ProcessLookupError, PermissionError):
-                pass
+            terminate_tree(item.proc)
             try:
                 item.proc.wait(timeout=timeout)
             except subprocess.TimeoutExpired:
-                try:
-                    os.killpg(item.proc.pid, signal.SIGKILL)
-                except (ProcessLookupError, PermissionError):
-                    pass
+                kill_tree(item.proc)
                 try:
                     item.proc.wait(timeout=2.0)
                 except subprocess.TimeoutExpired:
@@ -442,15 +438,16 @@ def detect_checks(working_dir: Path) -> List[str]:
     root = Path(working_dir)
     checks: List[str] = []
     py_files = list(root.glob("*.py"))
+    unittest_cmd = "%s -m unittest" % PYTHON_CMD
     if (root / "pyproject.toml").exists() or (root / "pytest.ini").exists() or (root / "tox.ini").exists() or (root / "setup.py").exists() or (root / "setup.cfg").exists():
         test_dir = (root / "tests").is_dir()
         root_tests = [p.name for p in py_files if p.name.startswith("test_")]
         if test_dir:
-            checks.append("python3 -m unittest discover -s tests -v")
+            checks.append(unittest_cmd + " discover -s tests -v")
         elif root_tests:
-            checks.append("python3 -m unittest discover -v")
+            checks.append(unittest_cmd + " discover -v")
     elif py_files and any(p.name.startswith("test_") or p.name.endswith("_test.py") for p in py_files):
-        checks.append("python3 -m unittest discover -v")
+        checks.append(unittest_cmd + " discover -v")
     if (root / "package.json").exists():
         try:
             pkg = json.loads((root / "package.json").read_text(encoding="utf-8"))

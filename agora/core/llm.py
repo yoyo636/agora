@@ -10,8 +10,9 @@ from __future__ import annotations
 
 import json
 import re
-import subprocess
 from typing import Any, Dict, List, Optional
+
+from .proc import run_shell
 
 PATH_RE = re.compile(r"([~\w./\-]+\.[A-Za-z0-9]{1,8})")
 QUOTED_RE = re.compile(r"[“\"'《「](.+?)[”\"'》」]")
@@ -243,12 +244,9 @@ class ShellBackend:
 
     def plan(self, task: str, available: Dict[str, List[str]], context: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         request = {"task": task, "available": available, "context": context or {}}
-        proc = subprocess.run(
+        proc = run_shell(
             self.command,
-            shell=True,
-            input=json.dumps(request, ensure_ascii=False),
-            capture_output=True,
-            text=True,
+            input_text=json.dumps(request, ensure_ascii=False),
             timeout=self.timeout,
         )
         if proc.returncode != 0:
@@ -279,12 +277,9 @@ class ShellCoder:
 
     def __call__(self, capability: str, description: str) -> str:
         request = {"capability": capability, "description": description}
-        proc = subprocess.run(
+        proc = run_shell(
             self.command,
-            shell=True,
-            input=json.dumps(request, ensure_ascii=False),
-            capture_output=True,
-            text=True,
+            input_text=json.dumps(request, ensure_ascii=False),
             timeout=self.timeout,
         )
         if proc.returncode != 0:

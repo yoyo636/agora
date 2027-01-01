@@ -206,6 +206,14 @@ agora ui --plain        # line mode, no extra dependencies
 agora status
 ```
 
+**Platforms**: macOS/Linux and Windows are both supported. On Windows the
+Bash tool prefers Git Bash (shipped with Git for Windows) and falls back to
+cmd.exe; the system prompt tells the model which shell it gets and Python is
+invoked as `python`. The full-screen TUI uses Textual (best in Windows
+Terminal); `agora ui --plain` works everywhere. Key-file permissions
+(`~/.agora`) rely on POSIX bits on macOS/Linux — on Windows treat the home
+folder as user-private (no ACL hardening yet).
+
 Homebrew users: the formula lives in [`Formula/agora.rb`](Formula/agora.rb) and is published from the tap repository [`yoyo636/homebrew-agora`](https://github.com/yoyo636/homebrew-agora) (pinned to the v0.2.1 release sdist with its sha256; it installs the core CLI, while the optional TUI extra stays a pip/uv concern):
 
 ```sh
@@ -230,7 +238,7 @@ python3 demo/community_demo.py        # two agents sharing one capability market
 python3 demo/compounding_experiment.py # compounding controlled experiment (has a control group)
 python3 demo/acceptance.py            # A1-A10 + community sharing acceptance, writes ACCEPTANCE.md
 
-# Unit tests (376)
+# Unit tests (399)
 python3 -m unittest discover -s tests -v
 
 # CLI

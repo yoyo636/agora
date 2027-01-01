@@ -20,6 +20,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from .help import COMMANDS, GLOSSARY, help_markdown
+from ..core.proc import PYTHON_CMD, run_shell
 
 
 @dataclass
@@ -599,10 +600,10 @@ class AgoraBridge:
         return "\n".join(lines)
 
     def run_touchstone(self, command: str = "") -> str:
-        cmd = command.strip() or "python3 -m unittest discover -v"
+        cmd = command.strip() or "%s -m unittest discover -v" % PYTHON_CMD
         t0 = time.time()
         try:
-            proc = subprocess.run(cmd, shell=True, cwd=str(self.kernel.config.working_dir), capture_output=True, text=True, timeout=180)
+            proc = run_shell(cmd, cwd=str(self.kernel.config.working_dir), timeout=180)
             out = ((proc.stdout or "") + ("\n" + proc.stderr if proc.stderr else "")).strip()
         except subprocess.TimeoutExpired:
             return "Touchstone timed out after 180s for `%s`." % cmd

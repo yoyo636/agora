@@ -26,6 +26,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional
 
+from . import proc as proc_mod
+
 MAX_READ_LINES = 2000
 MAX_OUTPUT = 30000
 
@@ -290,6 +292,13 @@ DESTRUCTIVE_PATTERNS = [
     r"\bsudo\b",
     r"\bchmod\s+-R\s+777\b",
     r">\s*/dev/sd[a-z]",
+    # Windows equivalents (cmd.exe / PowerShell)
+    r"\brd\s+/s",
+    r"\bdel\s+/[sq]",
+    r"Remove-Item\s+[^;|&]*(?:-Recurse\b|-Force\b|-r\b)",
+    r"\bformat\s+[a-zA-Z]:",
+    r"\bdiskpart\b",
+    r"\bbcdedit\b",
 ]
 
 
@@ -338,12 +347,9 @@ def tool_bash(args: Dict[str, Any], ctx: ToolContext) -> str:
         return_code, stdout, stderr = boxed.returncode, boxed.stdout, boxed.stderr
     else:
         try:
-            proc = subprocess.run(
+            proc = proc_mod.run_shell(
                 command,
-                shell=True,
                 cwd=str(ctx.working_dir),
-                capture_output=True,
-                text=True,
                 timeout=timeout,
             )
         except subprocess.TimeoutExpired:

@@ -96,8 +96,9 @@ class Sandbox:
             target.write_text(content, encoding="utf-8")
 
         env = {
-            "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
+            "PATH": os.environ.get("PATH", "/usr/bin:/bin" if os.name != "nt" else r"C:\Windows\System32"),
             "HOME": str(ws),
+            "USERPROFILE": str(ws),
             "LANG": "C.UTF-8",
             "PYTHONHASHSEED": "0",
             "PYTHONDONTWRITEBYTECODE": "1",

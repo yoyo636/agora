@@ -20,9 +20,10 @@ import json
 import os
 import re
 import shutil
-import subprocess
 import urllib.request
 from typing import Any, Dict, List, Optional
+
+from .proc import text_run
 
 
 def _extract_json(text: str) -> Dict[str, Any]:
@@ -96,7 +97,7 @@ class KimiCLIClient:
         cmd = [self.command, "--plan", "-p", prompt]
         if model_flag := (os.environ.get("AGORA_KIMI_MODEL") or ""):
             cmd = [self.command, "-m", model_flag, "--plan", "-p", prompt]
-        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=self.timeout)
+        proc = text_run(cmd, capture_output=True, text=True, timeout=self.timeout)
         if proc.returncode != 0:
             raise RuntimeError("kimi CLI failed: %s" % (proc.stderr or proc.stdout or "")[-300:])
         out = (proc.stdout or "").strip()

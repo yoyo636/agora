@@ -41,6 +41,7 @@ from .checkpoint import WorkspaceSnapshot
 from .devtools import TEST_FILE_RE, DevTool, ToolContext, build_tools
 from .extratools import extra_tools as builtin_extra_tools
 from .modeltuning import DOMAIN_EVIDENCE_TOOLS, VERIFY_TOOLS, ModelProfile, resolve_profile
+from .proc import PYTHON_CMD, shell_note
 from .runtime import runtime_tools, workspace_brief
 from .usage import add_usage, empty_usage, estimate_cost
 from .util import append_jsonl, ensure_dir, new_id, now
@@ -86,7 +87,26 @@ When the task is done, answer plainly: what changed, what you verified, and
 what you deliberately left alone. No cheerleading, no summary of your own
 process, no offers to help further."""
 
-DESTRUCTIVE_KEYWORDS = ("rm -", "git push", "reset --hard", "mkfs", "dd if=", "sudo ", "chmod -R 777")
+# The prompt's example command and the shell paragraph follow the host: on
+# Windows the Bash tool runs Git Bash or cmd.exe and Python is `python`.
+SYSTEM_PROMPT = SYSTEM_PROMPT.replace(
+    'for example "python3 -m unittest', 'for example "%s -m unittest' % PYTHON_CMD
+) + "\n\n" + shell_note()
+
+DESTRUCTIVE_KEYWORDS = (
+    "rm -",
+    "git push",
+    "reset --hard",
+    "mkfs",
+    "dd if=",
+    "sudo ",
+    "chmod -R 777",
+    "rd /s",
+    "del /s",
+    "Remove-Item -Recurse",
+    "format c:",
+    "diskpart",
+)
 MAX_TOOL_RESULT = 12000
 MAX_NUDGES = 5
 MAX_CALLS_PER_TURN = 8

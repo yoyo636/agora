@@ -16,6 +16,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+from .proc import run_shell
 from .util import append_jsonl, ensure_dir, now
 
 
@@ -120,13 +121,7 @@ class CommandChannel(Channel):
 
     def poll(self) -> List[Message]:
         try:
-            proc = subprocess.run(
-                self.fetch_cmd,
-                shell=True,
-                capture_output=True,
-                text=True,
-                timeout=self.timeout,
-            )
+            proc = run_shell(self.fetch_cmd, timeout=self.timeout)
         except subprocess.TimeoutExpired:
             return []
         out: List[Message] = []
@@ -154,12 +149,9 @@ class CommandChannel(Channel):
             return False
         payload = {"to": to or "human", "text": text, "ts": now(), "channel": self.name}
         try:
-            proc = subprocess.run(
+            proc = run_shell(
                 self.send_cmd,
-                shell=True,
-                input=json.dumps(payload, ensure_ascii=False),
-                capture_output=True,
-                text=True,
+                input_text=json.dumps(payload, ensure_ascii=False),
                 timeout=self.timeout,
             )
         except subprocess.TimeoutExpired:

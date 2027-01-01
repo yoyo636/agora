@@ -22,6 +22,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import List, Optional, Union
 
+from .proc import text_run
+
 DEFAULT_IMAGE = "python:3.12-slim"
 RUNTIMES = ("docker", "podman")
 WORKDIR = "/work"
@@ -79,7 +81,7 @@ class ContainerSandbox:
     def preflight(self, timeout: float = 20.0) -> str:
         """Confirm the daemon answers; raise SandboxUnavailable otherwise."""
         try:
-            proc = subprocess.run(
+            proc = text_run(
                 [self.binary, "info", "--format", "{{.ServerVersion}}"],
                 capture_output=True,
                 text=True,
@@ -139,7 +141,7 @@ class ContainerSandbox:
         name = self._container_name()
         argv = self.build_command(command, name)
         try:
-            proc = subprocess.run(
+            proc = text_run(
                 argv,
                 cwd=cwd or str(self.workspace),
                 capture_output=True,
@@ -153,7 +155,7 @@ class ContainerSandbox:
 
     def _remove(self, name: str) -> None:
         try:
-            subprocess.run([self.binary, "rm", "-f", name], capture_output=True, text=True, timeout=15)
+            text_run([self.binary, "rm", "-f", name], capture_output=True, text=True, timeout=15)
         except (OSError, subprocess.SubprocessError):
             pass
 

@@ -207,6 +207,8 @@ agora ui --plain        # 纯行模式，零额外依赖
 agora status
 ```
 
+**平台支持**：macOS/Linux 与 Windows 均可运行。Windows 下 Bash 工具优先使用 Git Bash（装了 Git for Windows 就有），没有时退回 cmd.exe；系统提示词会告知模型当前 shell 类型，Python 以 `python` 调用。全屏 TUI 基于 Textual（建议在 Windows Terminal 中使用）；`agora ui --plain` 全平台可用。密钥文件权限（`~/.agora`）在 macOS/Linux 上依赖 POSIX 位——Windows 上请把用户主目录当作用户私有（暂无 ACL 加固）。
+
 macOS / Linux 用 Homebrew 也可以（formula 见 [`Formula/agora.rb`](Formula/agora.rb)，已发布到 tap 仓库 [`yoyo636/homebrew-agora`](https://github.com/yoyo636/homebrew-agora)，固定到 v0.2.1 的 sdist 与其 sha256）：
 
 ```bash
@@ -229,7 +231,7 @@ python3 demo/community_demo.py        # 两个 agent 共享一个能力市场
 python3 demo/compounding_experiment.py # 复利对照实验（有对照组）
 python3 demo/acceptance.py            # A1–A10 + 社区共享验收，生成 ACCEPTANCE.md
 
-# 单元测试（376 项）
+# 单元测试（399 项）
 python3 -m unittest discover -s tests -v
 
 # 命令行

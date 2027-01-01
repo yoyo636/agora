@@ -331,7 +331,7 @@ def infer_domain(working_dir: Any) -> str:
 
 
 _TASK_CLASS_PATTERNS = (
-    ("backend", "http-service", r"python3\s+app\.py\s+--port|app\.py.*--port"),
+    ("backend", "http-service", r"python3?\s+app\.py\s+--port|app\.py.*--port"),
     ("backend", "sqlite-migration", r"migrate\.py|legacy SQLite|backfill"),
     ("blender", "build-script", r"build\.py"),
     ("game", "godot-project", r"project\.godot"),

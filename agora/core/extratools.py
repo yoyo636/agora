@@ -14,7 +14,6 @@ import base64
 import json
 import os
 import re
-import shlex
 import shutil
 import struct
 import subprocess
@@ -26,6 +25,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 from .devtools import DevTool, ToolContext, _test_file_protected, tool_bash
+from .proc import PYTHON_CMD, shell_env_prefix, text_run
 from .runtime import detect_checks
 
 
@@ -100,15 +100,13 @@ def tool_test_run(args: Dict[str, Any], ctx: ToolContext) -> str:
     cmd = str(args.get("command") or "").strip()
     used = [cmd] if cmd else detect_checks(ctx.working_dir)
     if not used or not used[0]:
-        return "Error: could not detect a project test command; pass command explicitly (e.g. 'python3 -m unittest discover -v')."
+        return "Error: could not detect a project test command; pass command explicitly (e.g. '%s -m unittest discover -v')." % PYTHON_CMD
     timeout = max(5.0, min(600.0, float(args.get("timeout_s") or 180)))
     # Never serve stale same-second/same-size .pyc files after rapid edits: point Python's
     # bytecode cache prefix at an uncreatable path under os.devnull and disable .pyc writes.
-    # Pure env vars keep tool_bash's timeout/[exit N] contract and avoid creating temp files.
+    # Env prefix keeps tool_bash's timeout/[exit N] contract and avoids creating temp files.
     pyc_prefix = os.path.join(os.devnull, "agora-test-run-pyc")
-    wrapped = "export PYTHONDONTWRITEBYTECODE=1 PYTHONPYCACHEPREFIX=%s; %s" % (
-        shlex.quote(pyc_prefix), used[0],
-    )
+    wrapped = shell_env_prefix({"PYTHONDONTWRITEBYTECODE": "1", "PYTHONPYCACHEPREFIX": pyc_prefix}) + used[0]
     raw = tool_bash({"command": wrapped, "timeout": int(timeout * 1000)}, ctx)
     if raw.startswith("Error:"):
         return raw
@@ -137,7 +135,7 @@ def tool_syntax_check(args: Dict[str, Any], ctx: ToolContext) -> str:
         elif p.suffix in (".js", ".mjs", ".cjs"):
             node = shutil.which("node")
             if node:
-                proc = subprocess.run([node, "--check", str(p)], capture_output=True, text=True, timeout=20)
+                proc = text_run([node, "--check", str(p)], capture_output=True, text=True, timeout=20)
                 if proc.returncode != 0:
                     problems.append("%s: %s" % (p, (proc.stderr or "").strip()[:200]))
             else:
@@ -220,7 +218,7 @@ def tool_git_diff(args: Dict[str, Any], ctx: ToolContext) -> str:
             argv += ["--", str(target)]
     env = dict(os.environ, GIT_TERMINAL_PROMPT="0")
     try:
-        proc = subprocess.run(argv, cwd=str(ctx.working_dir), env=env, capture_output=True, text=True, timeout=20)
+        proc = text_run(argv, cwd=str(ctx.working_dir), env=env, capture_output=True, text=True, timeout=20)
     except (OSError, subprocess.TimeoutExpired) as exc:
         return "Error: git failed to run: %s" % exc
     out = (proc.stdout or "").strip()

@@ -155,13 +155,21 @@ TPL_FS_MOVE = _wrap('''
 ''')
 
 TPL_SHELL_RUN = _wrap('''
-    import subprocess
+    import sys, shutil, subprocess
     command = args.get("command")
     if not command:
         raise ValueError("missing command")
     cwd = args.get("cwd")
-    proc = subprocess.run(command, shell=True, cwd=cwd, capture_output=True, text=True,
-                          timeout=int(args.get("timeout") or 60))
+    if sys.platform == "win32":
+        bash = shutil.which("bash") or shutil.which("bash.exe")
+        argv = [bash, "-lc", command] if bash else command
+        proc = subprocess.run(argv, shell=not bash, cwd=cwd, capture_output=True, text=True,
+                              encoding="utf-8", errors="replace",
+                              timeout=int(args.get("timeout") or 60))
+    else:
+        proc = subprocess.run(command, shell=True, cwd=cwd, capture_output=True, text=True,
+                              encoding="utf-8", errors="replace",
+                              timeout=int(args.get("timeout") or 60))
     return {"stdout": proc.stdout[:20000], "stderr": proc.stderr[:5000], "returncode": proc.returncode,
             "command": command}
 ''')
@@ -170,7 +178,8 @@ TPL_GIT = _wrap('''
     import subprocess
     args_list = ["git"] + (args.get("args") or [])
     cwd = args.get("path") or "."
-    proc = subprocess.run(args_list, cwd=cwd, capture_output=True, text=True, timeout=30)
+    proc = subprocess.run(args_list, cwd=cwd, capture_output=True, text=True,
+                          encoding="utf-8", errors="replace", timeout=30)
     return {"stdout": proc.stdout[:20000], "stderr": proc.stderr[:5000], "returncode": proc.returncode,
             "command": " ".join(args_list)}
 ''')
