@@ -17,7 +17,7 @@ LAUREL = "#93c47d"
 TERRA = "#e0765b"
 MARBLE = "#e8e1d2"
 DIM = "#949bb0"
-MUTED = "#636b80"
+MUTED = "#7c859b"
 ORACLE = "#b9a5ea"
 
 SPINNER = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"]
