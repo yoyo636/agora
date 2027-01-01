@@ -400,3 +400,19 @@ Follow-up to §14: the pass-rate split there came from a single task, so the two
 Aggregate over the 6 pairs: both pass 6, only-Agora 0, only-Claude 0 — **k20 and b15 are at ceiling for this model in both arms**. Efficiency still separates them: Agora mean wall 74.9 s vs 136.5 s (1.8× faster; faster in 5 of 6 pairs) and ¥0.069 vs ¥0.3756 per passing task (≈5.4× cheaper).
 
 **Combined non-ceiling standing (3 tasks × 3 seeds per arm, 9 pairs):** Agora 9/9 pass vs Claude Code 8/9, pair-splits only-Agora 1 (g13 seed 1) / only-Claude 0; Wilson 9/9 = 70.1%–100% vs 8/9 = 56.5%–98.0% — intervals still overlap, so this remains **supporting evidence, not statistical proof**. The honest reading: on the hardest tasks in the arena Agora does not lose a single pair across 9 paired runs, wins the only pair that split, and is 1.8–3.2× faster and ≈5–6× cheaper per pass throughout. Widening further needs either harder variants of k20/b15 or new non-ceiling tasks (more seeds of the same ceiling tasks add little information).
+
+## 16. `g13` seeds 4,5,6 — doubling the non-ceiling sample (2027-01-02)
+
+§14's pass-rate split rested on 3 seeds, so `g13_game_loop` was extended to seeds 4,5,6 under the identical protocol (`benchmarks/ab_compare.py`, shim, same model/budgets/prices, `--order-seed 0`). Raw results: `benchmarks/results/2027-01-02-g13-ab-seeds456/`.
+
+| Seed | Agora | Claude Code |
+|---:|---|---|
+| 4 | PASS 163.2 s / 26 tools / ¥0.152 | PASS 409.2 s / 19 tools / ¥0.478 |
+| 5 | PASS 140.9 s / 17 tools / ¥0.165 | PASS 342.1 s / 22 tools / ¥0.672 |
+| 6 | PASS 211.5 s / 24 tools / ¥0.158 | PASS-at-wall **timed out at 900 s** (53 tools; usage n/a, not a clean finish) |
+
+Batch aggregate: Agora 3/3 clean, mean wall 171.9 s, ¥0.1583/pass; Claude 3/3 oracle (2 clean), mean wall 550.4 s, ¥0.5604/pass over the 2 clean runs.
+
+**Combined `g13` standing over 6 seeds per arm:** Agora **6/6, all clean**, mean wall 180.6 s, ≈¥0.154/pass; Claude Code 6/6 oracle but only 4/6 clean finishes (seed 3 and seed 6 both hit the 900 s wall), mean wall 579.8 s, ≈¥0.698/pass over clean runs — 3.2× slower, ≈4.5× cheaper for Agora. The pair-level split stays at **only-Agora 1 / only-Claude 0** (seed 1: Claude "success" with no game-over immunity).
+
+**Honest bottom line.** Doubling the sample did **not** strengthen pass-rate significance: 12/12 vs 11/12 over the three non-ceiling tasks is Fisher p = 1.0, and the Wilson intervals still overlap. What the extra seeds did sharpen is the *reliability* asymmetry — across 12 paired runs Agora never approached a wall, while 2 of Claude Code's 6 `g13` sessions were killed at the 900 s cap (one of which the oracle still accepted). The measured claim remains: on non-ceiling tasks Agora is 1.8–3.2× faster and ≈4.5–6× cheaper per pass with no observed pass-rate disadvantage. Pass-rate superiority is still only *supported* (one pair-split in 12), not proven; tightening it requires harder task variants, not more seeds of the same task.

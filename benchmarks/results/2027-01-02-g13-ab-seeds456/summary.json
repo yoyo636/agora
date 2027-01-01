@@ -1,0 +1,169 @@
+{
+  "schema": "agora-ab-summary-v1",
+  "runs": 3,
+  "tasks": [
+    "g13_game_loop"
+  ],
+  "prices_cny_per_1m_tokens": [
+    1.0,
+    0.1,
+    4.0
+  ],
+  "arms": {
+    "agora": {
+      "label": "Agora",
+      "runs": 3,
+      "tasks": 1,
+      "oracle_pass": 3,
+      "pass_rate": 1.0,
+      "wilson_95": [
+        0.4385,
+        1.0
+      ],
+      "clean_finish": 3,
+      "clean_rate": 1.0,
+      "mean_wall_s": 171.9,
+      "tool_calls": 67,
+      "input_tokens": 257931,
+      "cache_read_tokens": 317440,
+      "output_tokens": 46294,
+      "cost_cny": 0.4749,
+      "cost_runs": 3,
+      "cost_per_passing_task_cny": 0.1583
+    },
+    "claude": {
+      "label": "Claude Code",
+      "runs": 3,
+      "tasks": 1,
+      "oracle_pass": 3,
+      "pass_rate": 1.0,
+      "wilson_95": [
+        0.4385,
+        1.0
+      ],
+      "clean_finish": 2,
+      "clean_rate": 0.6666666666666666,
+      "mean_wall_s": 550.4,
+      "tool_calls": 94,
+      "input_tokens": 1424648,
+      "cache_read_tokens": 0,
+      "output_tokens": 64160,
+      "cost_cny": 1.6813,
+      "cost_runs": 2,
+      "cost_per_passing_task_cny": 0.5604
+    }
+  },
+  "paired": {
+    "agora_vs_claude": {
+      "both_pass": 3,
+      "only_agora": 0,
+      "only_claude": 0,
+      "neither": 0,
+      "n": 3
+    }
+  },
+  "records": [
+    {
+      "task": "g13_game_loop",
+      "seed": 4,
+      "arm": "agora",
+      "oracle": true,
+      "clean": true,
+      "iters": 18,
+      "tools": 26,
+      "wall": 163.2,
+      "tokens": [
+        87810,
+        123392,
+        15787
+      ],
+      "reason": "model finished",
+      "cost": 0.1633
+    },
+    {
+      "task": "g13_game_loop",
+      "seed": 4,
+      "arm": "claude",
+      "oracle": true,
+      "clean": true,
+      "iters": 20,
+      "tools": 19,
+      "wall": 409.2,
+      "tokens": [
+        642868,
+        0,
+        31271
+      ],
+      "reason": "success",
+      "cost": 0.768
+    },
+    {
+      "task": "g13_game_loop",
+      "seed": 5,
+      "arm": "agora",
+      "oracle": true,
+      "clean": true,
+      "iters": 12,
+      "tools": 17,
+      "wall": 140.9,
+      "tokens": [
+        57880,
+        72704,
+        13734
+      ],
+      "reason": "model finished",
+      "cost": 0.1201
+    },
+    {
+      "task": "g13_game_loop",
+      "seed": 5,
+      "arm": "claude",
+      "oracle": true,
+      "clean": true,
+      "iters": 23,
+      "tools": 22,
+      "wall": 342.1,
+      "tokens": [
+        781780,
+        0,
+        32889
+      ],
+      "reason": "success",
+      "cost": 0.9133
+    },
+    {
+      "task": "g13_game_loop",
+      "seed": 6,
+      "arm": "agora",
+      "oracle": true,
+      "clean": true,
+      "iters": 20,
+      "tools": 24,
+      "wall": 211.5,
+      "tokens": [
+        112241,
+        121344,
+        16773
+      ],
+      "reason": "model finished",
+      "cost": 0.1915
+    },
+    {
+      "task": "g13_game_loop",
+      "seed": 6,
+      "arm": "claude",
+      "oracle": true,
+      "clean": false,
+      "iters": null,
+      "tools": 53,
+      "wall": 900.0,
+      "tokens": [
+        null,
+        null,
+        null
+      ],
+      "reason": "timed_out",
+      "cost": null
+    }
+  ]
+}
