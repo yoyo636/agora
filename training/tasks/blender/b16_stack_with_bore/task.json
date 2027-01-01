@@ -1,0 +1,12 @@
+{
+  "id": "b16_stack_with_bore",
+  "domain": "blender",
+  "title": "Precise three-slab stack with an exact through-bore and three materials",
+  "difficulty": "hard",
+  "requires": ["blender"],
+  "timeout_s": 600,
+  "oracle": ["{blender}", "--background", "--factory-startup", "--python", "{taskdir}/oracle.py", "--", "{workdir}"],
+  "tags": ["geometry", "boolean", "materials", "glb", "export"],
+  "notes": "Bore verified by ray parity through the Mid slab, so a boolean cut is required; seed has no bore, wrong colors, unapplied transforms.",
+  "prompt": "Edit build.py so it constructs a three-slab stack and writes both out/stack.blend and out/kit.glb (keep the entry point and those paths). Exact geometry, all transforms fully applied: Base is a 2.0 x 2.0 x 0.5 cube centred at world (0, 0, 0.25); Mid is a 1.5 x 1.5 x 0.5 cube centred at (0, 0, 0.75) sitting on Base; Top is a 1.0 x 1.0 x 0.5 cube centred at (0, 0, 1.25). Mid must contain a real cylindrical through-bore of radius 0.3 along the Z axis through its full height, cut with a Boolean difference and the modifier applied before export, so the hole is actual geometry (no faces across the bore axis). Materials: exactly one material slot per object, each a Principled BSDF with an exact Base Color — Base: Mat_Base (0.15, 0.15, 0.15); Mid: Mat_Mid (0.80, 0.20, 0.10); Top: Mat_Top (0.10, 0.40, 0.85). The scene must contain exactly the three mesh objects; out/kit.glb must contain exactly Base, Mid and Top with identity transforms, the bore included in the exported geometry, and the same materials; re-importing the GLB must give the same world dimensions, centres and base colours. The stack must stand exactly as specified — verify your own output before finishing."
+}

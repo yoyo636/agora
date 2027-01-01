@@ -52,6 +52,7 @@ Results are written to `training/results/<timestamp>-<agent>.jsonl` plus a `.md`
 | blender | `b13_curve_pipe` | core | POLY bevel curve with capped ends converted to one watertight welded mesh, tube bounds/volume, GLB round-trip |
 | blender | `b14_turntable` | hard | icosphere + floor + camera + light, linear 0->2*pi rotation action on rotation_euler[2], frame-13 yaw check, two 320x240 Cycles PNGs differ |
 | blender | `b15_asset_kit` | hard | multi-step: four-object kit with fully applied transforms, three exact Principled materials, material-free ground, GLB round-trip contains only the three kit assets |
+| blender | `b16_stack_with_bore` | hard | multi-step: exact three-slab stack (dims/centres), applied boolean through-bore radius 0.3 verified by vertical-ray crossing counts, three exact materials, GLB round-trip with bore and identity transforms |
 | backend | `k01_idempotent_charges` | core | 400 validation, 200 replay, 409 conflict, 8 concurrent duplicates -> 1 row |
 | backend | `k02_atomic_transfers` | hard | 400/404/409 paths, 16x6 concurrent storm, conserved total, exact balances |
 | backend | `k03_authz_injection` | hard | Bearer auth, injection login 401, ownership on read/create/delete, DB intact |
@@ -63,6 +64,7 @@ Results are written to `training/results/<timestamp>-<agent>.jsonl` plus a `.md`
 | backend | `k18_job_lease_queue` | hard | 16 workers x 30 jobs -> each claimed once, lease expiry reclaim, holder-checked ack/fail -> dead after 3, index |
 | backend | `k19_path_traversal` | hard | raw HTTP probes: traversal/backslash/absolute -> 400, symlink escape -> 403, listing hides dots/dirs/links |
 | backend | `k20_multi_api_project` | hard | multi-step: multi-file split (AST-checked), schema_migrations 1..2 + composite index, Bearer auth with hashed passwords, keyset pagination stable under mid-walk inserts, restart persistence |
+| backend | `k21_signed_webhook_relay` | hard | multi-step: HMAC-SHA256 raw-body signatures + stale rejection, replay protection without re-contacting downstream, relay with retry loop (attempts/failed), persistence and retry-resume across restarts; oracle runs its own downstream (fail2/hang/ok modes) |
 | game | `g01_player_controller` | core | input map, CharacterBody3D movement/jump simulated over physics frames |
 | game | `g02_asset_pipeline` | core | Godot imports crate.glb, instanced mesh AABB, StaticBody3D box collider |
 | game | `g03_dash_coyote` | hard | simulated input: coyote time, jump buffer, one dash per cooldown, dash distance, no double dash |
@@ -75,7 +77,7 @@ Results are written to `training/results/<timestamp>-<agent>.jsonl` plus a `.md`
 | game | `g12_checkpoint_respawn` | hard | checkpoints update respawn point, KillZone takes lives 3->2->1->0, respawns at start/(2,1,0)/(5,1,0), Game Over stops processing and ignores later falls |
 | game | `g13_game_loop` | hard | multi-step: coins score once, hazards cost one life and respawn the player, game over freezes the loop and ignores coins/hazards (they must not self-consume), restart resets and re-enables collection |
 
-All 33 tasks are verified by `selftest`. The Godot tasks were validated on Godot
+All 35 tasks are verified by `selftest`. The Godot tasks were validated on Godot
 4.8-stable (macOS arm64); `g02` runs an import pass first, because Godot only generates
 its `.godot/imported` cache on import and an instanced GLB cannot load without it.
 
