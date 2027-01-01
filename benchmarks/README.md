@@ -72,6 +72,10 @@ For every paired task:
   Claude seed 3 hit the 900 s wall); Agora 3.2× faster on every pair, ≈6× cheaper per pass
   (¥0.1491 vs ¥0.9042); Wilson CIs overlap at n=3 — supporting evidence, not proof
   (see `docs/BENCHMARKS.md` section 14).
+- `results/2027-01-02-non-ceiling-ab/` — non-ceiling batch widened: `k20_multi_api_project` and
+  `b15_asset_kit` × seeds 1,2,3 × agora/claude — both arms 6/6 (ceiling for this model on these two),
+  but Agora 1.8× faster (74.9 s vs 136.5 s) and ≈5.4× cheaper per pass (¥0.069 vs ¥0.376);
+  combined with g13: Agora 9/9 vs Claude 8/9 over 9 paired runs (see `docs/BENCHMARKS.md` section 15).
 - `prompt_footprint.py` — zero-cost probe of the fixed per-turn `prompt footprint`: runs Agora and Claude Code
   once each against a local capture stub and splits the first request into system prompt, tool schemas and
   conversation, reporting exact byte/char counts plus a `ceil(chars/4)` token estimate. No model is called.

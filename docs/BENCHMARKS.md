@@ -387,3 +387,16 @@ python3 benchmarks/ab_compare.py --tasks g13_game_loop --seeds 1,2,3 --arms agor
   --protocol anthropic --think-budget 8000 --context-tokens 200000 --max-out 16384 --model-tier auto \
   --max-iterations 60 --prices 1,0.1,4 --order-seed 0 --out benchmarks/results/2027-01-02-g13-ab
 ```
+
+## 15. Non-ceiling batch widened — `k20_multi_api_project` + `b15_asset_kit` (2027-01-02)
+
+Follow-up to §14: the pass-rate split there came from a single task, so the two remaining multi-step M2 tasks were run under the identical protocol (same model/budgets/prices/shim/`--order-seed 0`; k20 timeout 900 s, b15 600 s, `--max-iterations 60`). Raw results: `benchmarks/results/2027-01-02-non-ceiling-ab/`.
+
+| Task | Agora | Claude Code | Note |
+|---|---|---|---|
+| `k20_multi_api_project` × s1,s2,s3 | 3/3 (86.6–100.4 s) | 3/3 (150.0–227.1 s) | both arms solve the multi-file/migrations/auth/pagination stack |
+| `b15_asset_kit` × s1,s2,s3 | 3/3 (42.4–66.5 s) | 3/3 (49.3–120.6 s) | both arms solve the asset-kit/GLB contract |
+
+Aggregate over the 6 pairs: both pass 6, only-Agora 0, only-Claude 0 — **k20 and b15 are at ceiling for this model in both arms**. Efficiency still separates them: Agora mean wall 74.9 s vs 136.5 s (1.8× faster; faster in 5 of 6 pairs) and ¥0.069 vs ¥0.3756 per passing task (≈5.4× cheaper).
+
+**Combined non-ceiling standing (3 tasks × 3 seeds per arm, 9 pairs):** Agora 9/9 pass vs Claude Code 8/9, pair-splits only-Agora 1 (g13 seed 1) / only-Claude 0; Wilson 9/9 = 70.1%–100% vs 8/9 = 56.5%–98.0% — intervals still overlap, so this remains **supporting evidence, not statistical proof**. The honest reading: on the hardest tasks in the arena Agora does not lose a single pair across 9 paired runs, wins the only pair that split, and is 1.8–3.2× faster and ≈5–6× cheaper per pass throughout. Widening further needs either harder variants of k20/b15 or new non-ceiling tasks (more seeds of the same ceiling tasks add little information).

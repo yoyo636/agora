@@ -1,0 +1,272 @@
+{
+  "schema": "agora-ab-summary-v1",
+  "runs": 6,
+  "tasks": [
+    "b15_asset_kit",
+    "k20_multi_api_project"
+  ],
+  "prices_cny_per_1m_tokens": [
+    1.0,
+    0.1,
+    4.0
+  ],
+  "arms": {
+    "agora": {
+      "label": "Agora",
+      "runs": 6,
+      "tasks": 2,
+      "oracle_pass": 6,
+      "pass_rate": 1.0,
+      "wilson_95": [
+        0.6097,
+        1.0
+      ],
+      "clean_finish": 6,
+      "clean_rate": 1.0,
+      "mean_wall_s": 74.9,
+      "tool_calls": 48,
+      "input_tokens": 241174,
+      "cache_read_tokens": 93696,
+      "output_tokens": 40868,
+      "cost_cny": 0.414,
+      "cost_runs": 6,
+      "cost_per_passing_task_cny": 0.069
+    },
+    "claude": {
+      "label": "Claude Code",
+      "runs": 6,
+      "tasks": 2,
+      "oracle_pass": 6,
+      "pass_rate": 1.0,
+      "wilson_95": [
+        0.6097,
+        1.0
+      ],
+      "clean_finish": 6,
+      "clean_rate": 1.0,
+      "mean_wall_s": 136.5,
+      "tool_calls": 62,
+      "input_tokens": 1951902,
+      "cache_read_tokens": 0,
+      "output_tokens": 75413,
+      "cost_cny": 2.2536,
+      "cost_runs": 6,
+      "cost_per_passing_task_cny": 0.3756
+    }
+  },
+  "paired": {
+    "agora_vs_claude": {
+      "both_pass": 6,
+      "only_agora": 0,
+      "only_claude": 0,
+      "neither": 0,
+      "n": 6
+    }
+  },
+  "records": [
+    {
+      "task": "b15_asset_kit",
+      "seed": 1,
+      "arm": "agora",
+      "oracle": true,
+      "clean": true,
+      "iters": 8,
+      "tools": 8,
+      "wall": 56.1,
+      "tokens": [
+        39008,
+        13824,
+        4611
+      ],
+      "reason": "model finished",
+      "cost": 0.0588
+    },
+    {
+      "task": "b15_asset_kit",
+      "seed": 1,
+      "arm": "claude",
+      "oracle": true,
+      "clean": true,
+      "iters": 13,
+      "tools": 12,
+      "wall": 120.6,
+      "tokens": [
+        354298,
+        0,
+        7308
+      ],
+      "reason": "success",
+      "cost": 0.3835
+    },
+    {
+      "task": "b15_asset_kit",
+      "seed": 2,
+      "arm": "agora",
+      "oracle": true,
+      "clean": true,
+      "iters": 5,
+      "tools": 6,
+      "wall": 42.4,
+      "tokens": [
+        27093,
+        3584,
+        3195
+      ],
+      "reason": "model finished",
+      "cost": 0.0402
+    },
+    {
+      "task": "b15_asset_kit",
+      "seed": 2,
+      "arm": "claude",
+      "oracle": true,
+      "clean": true,
+      "iters": 7,
+      "tools": 6,
+      "wall": 97.5,
+      "tokens": [
+        175437,
+        0,
+        6059
+      ],
+      "reason": "success",
+      "cost": 0.1997
+    },
+    {
+      "task": "b15_asset_kit",
+      "seed": 3,
+      "arm": "agora",
+      "oracle": true,
+      "clean": true,
+      "iters": 7,
+      "tools": 7,
+      "wall": 66.5,
+      "tokens": [
+        36832,
+        12800,
+        5661
+      ],
+      "reason": "model finished",
+      "cost": 0.0608
+    },
+    {
+      "task": "b15_asset_kit",
+      "seed": 3,
+      "arm": "claude",
+      "oracle": true,
+      "clean": true,
+      "iters": 6,
+      "tools": 5,
+      "wall": 49.3,
+      "tokens": [
+        138717,
+        0,
+        3480
+      ],
+      "reason": "success",
+      "cost": 0.1526
+    },
+    {
+      "task": "k20_multi_api_project",
+      "seed": 1,
+      "arm": "agora",
+      "oracle": true,
+      "clean": true,
+      "iters": 7,
+      "tools": 9,
+      "wall": 100.4,
+      "tokens": [
+        41687,
+        18432,
+        9615
+      ],
+      "reason": "model finished",
+      "cost": 0.082
+    },
+    {
+      "task": "k20_multi_api_project",
+      "seed": 1,
+      "arm": "claude",
+      "oracle": true,
+      "clean": true,
+      "iters": 17,
+      "tools": 16,
+      "wall": 227.1,
+      "tokens": [
+        528997,
+        0,
+        23098
+      ],
+      "reason": "success",
+      "cost": 0.6214
+    },
+    {
+      "task": "k20_multi_api_project",
+      "seed": 2,
+      "arm": "agora",
+      "oracle": true,
+      "clean": true,
+      "iters": 8,
+      "tools": 8,
+      "wall": 86.6,
+      "tokens": [
+        48377,
+        21504,
+        8239
+      ],
+      "reason": "model finished",
+      "cost": 0.0835
+    },
+    {
+      "task": "k20_multi_api_project",
+      "seed": 2,
+      "arm": "claude",
+      "oracle": true,
+      "clean": true,
+      "iters": 12,
+      "tools": 11,
+      "wall": 150.0,
+      "tokens": [
+        330898,
+        0,
+        16708
+      ],
+      "reason": "success",
+      "cost": 0.3977
+    },
+    {
+      "task": "k20_multi_api_project",
+      "seed": 3,
+      "arm": "agora",
+      "oracle": true,
+      "clean": true,
+      "iters": 8,
+      "tools": 10,
+      "wall": 97.6,
+      "tokens": [
+        48177,
+        23552,
+        9547
+      ],
+      "reason": "verified (stopped after verification plateau)",
+      "cost": 0.0887
+    },
+    {
+      "task": "k20_multi_api_project",
+      "seed": 3,
+      "arm": "claude",
+      "oracle": true,
+      "clean": true,
+      "iters": 13,
+      "tools": 12,
+      "wall": 174.7,
+      "tokens": [
+        423555,
+        0,
+        18760
+      ],
+      "reason": "success",
+      "cost": 0.4986
+    }
+  ]
+}

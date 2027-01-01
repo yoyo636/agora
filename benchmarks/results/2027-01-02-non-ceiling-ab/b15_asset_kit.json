@@ -1,0 +1,1757 @@
+{
+  "task": "b15_asset_kit",
+  "runs": [
+    {
+      "seed": 1,
+      "agora": {
+        "arm": "agora",
+        "wall_s": 56.1,
+        "timed_out": false,
+        "iterations": 8,
+        "compactions": 0,
+        "ok_flag": true,
+        "reason": "model finished",
+        "usage_sum": {
+          "input_tokens": 39008,
+          "output_tokens": 4611,
+          "cache_read_input_tokens": 13824
+        },
+        "usage_turns": 8,
+        "retries": 0,
+        "tier_line": "tier=medium (source=rules) active_tools=15 deferred_tools=14 temp=0.15 max_iter=60",
+        "tools": {
+          "Bash": 2,
+          "Write": 2,
+          "Read": 1,
+          "BlenderRun": 1,
+          "BlenderInspect": 2
+        },
+        "n_tool_calls": 8,
+        "seed": 1,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 3.01,
+          "detail": {
+            "build_rc": 0,
+            "blend_exists": true,
+            "glb_exists": true,
+            "blend_objects": [
+              "Barrel_01",
+              "Barrel_02",
+              "Crate_01",
+              "Ground"
+            ],
+            "blend_Ground_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "blend_Ground_dims": [
+              20.0,
+              20.0,
+              0.0
+            ],
+            "blend_Ground_centre": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "blend_Ground_material": [
+              null,
+              null
+            ],
+            "blend_Crate_01_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "blend_Crate_01_dims": [
+              1.2,
+              1.2,
+              1.2
+            ],
+            "blend_Crate_01_centre": [
+              -2.0,
+              0.0,
+              0.6
+            ],
+            "blend_Crate_01_material": [
+              "Crate_Wood",
+              [
+                0.5199999809265137,
+                0.3199999928474426,
+                0.11999999731779099
+              ]
+            ],
+            "blend_Barrel_01_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "blend_Barrel_01_dims": [
+              1.0,
+              1.0,
+              1.2
+            ],
+            "blend_Barrel_01_centre": [
+              2.0,
+              0.6,
+              0.6
+            ],
+            "blend_Barrel_01_material": [
+              "Barrel_Blue",
+              [
+                0.10000000149011612,
+                0.3499999940395355,
+                0.6499999761581421
+              ]
+            ],
+            "blend_Barrel_02_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "blend_Barrel_02_dims": [
+              1.0,
+              1.0,
+              1.2
+            ],
+            "blend_Barrel_02_centre": [
+              2.0,
+              -0.6,
+              0.6
+            ],
+            "blend_Barrel_02_material": [
+              "Barrel_Rust",
+              [
+                0.550000011920929,
+                0.15000000596046448,
+                0.07999999821186066
+              ]
+            ],
+            "glb_objects": [
+              "Barrel_01",
+              "Barrel_02",
+              "Crate_01"
+            ],
+            "glb_Crate_01_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "glb_Crate_01_dims": [
+              1.2,
+              1.2,
+              1.2
+            ],
+            "glb_Crate_01_centre": [
+              -2.0,
+              0.0,
+              0.6
+            ],
+            "glb_Crate_01_material": [
+              "Crate_Wood",
+              [
+                0.5199999809265137,
+                0.3199999928474426,
+                0.11999999731779099
+              ]
+            ],
+            "glb_Barrel_01_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "glb_Barrel_01_dims": [
+              1.0,
+              1.0,
+              1.2
+            ],
+            "glb_Barrel_01_centre": [
+              2.0,
+              0.6,
+              0.6
+            ],
+            "glb_Barrel_01_material": [
+              "Barrel_Blue",
+              [
+                0.10000000149011612,
+                0.3499999940395355,
+                0.6499999761581421
+              ]
+            ],
+            "glb_Barrel_02_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "glb_Barrel_02_dims": [
+              1.0,
+              1.0,
+              1.2
+            ],
+            "glb_Barrel_02_centre": [
+              2.0,
+              -0.6,
+              0.6
+            ],
+            "glb_Barrel_02_material": [
+              "Barrel_Rust",
+              [
+                0.550000011920929,
+                0.15000000596046448,
+                0.07999999821186066
+              ]
+            ]
+          },
+          "stdout": "00:02.048  blend            | Read blend: \"<tmp>\"\n19:59:18 | INFO: Data are loaded, start creating Blender stuff\n19:59:18 | INFO: Blender create Mesh node Barrel_01\n19:59:18 | INFO: Blender create Mesh node Barrel_02\n19:59:18 | INFO: Blender create Mesh node Crate_01\n19:59:18 | INFO: glTF import finished in 0.00s\nBlender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:49:19)\nORACLE_RESULT {\"ok\": true, \"checks\": {\"build_rc\": 0, \"blend_exists\": true, \"glb_exists\": true, \"blend_objects\": [\"Barrel_01\", \"Barrel_02\", \"Crate_01\", \"Ground\"], \"blend_Ground_transform\": [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"blend_Ground_dims\": [20.0, 20.0, 0.0], \"blend_Ground_centre\": [0.0, 0.0, 0.0], \"blend_Ground_material\": [null, null], \"blend_Crate_01_transform\": [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"blend_Crate_01_dims\": [1.2, 1.2, 1.2], \"blend_Crate_01_centre\": [-2.0, 0.0, 0.6], \"blend_Crate_01_material\": [\"Crate_Wood\", [0.5199999809265137, 0.3199999928474426, 0.11999999731779099]], \"blend_Barrel_01_transform\": [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"blend_Barrel_01_dims\": [1.0, 1.0, 1.2], \"blend_Barrel_01_centre\": [2.0, 0.6, 0.6], \"blend_Barrel_01_material\": [\"Barrel_Blue\", [0.10000000149011612, 0.3499999940395355, 0.6499999761581421]], \"blend_Barrel_02_transform\": [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"blend_Barrel_02_dims\": [1.0, 1.0, 1.2], \"blend_Barrel_02_centre\": [2.0, -0.6, 0.6], \"blend_Barrel_02_material\": [\"Barrel_Rust\", [0.550000011920929, 0.15000000596046448, 0.07999999821186066]], \"glb_objects\": [\"Barrel_01\", \"Barrel_02\", \"Crate_01\"], \"glb_Crate_01_transform\": [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"glb_Crate_01_dims\": [1.2, 1.2, 1.2], \"glb_Crate_01_centre\": [-2.0, 0.0, 0.6], \"glb_Crate_01_material\": [\"Crate_Wood\", [0.5199999809265137, 0.3199999928474426, 0.11999999731779099]], \"glb_Barrel_01_transform\": [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"glb_Barrel_01_dims\": [1.0, 1.0, 1.2], \"glb_Barrel_01_centre\": [2.0, 0.6, 0.6], \"glb_Barrel_01_material\": [\"Barrel_Blue\", [0.10000000149011612, 0.3499999940395355, 0.6499999761581421]], \"glb_Barrel_02_transform\": [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"glb_Barrel_02_dims\": [1.0, 1.0, 1.2], \"glb_Barrel_02_centre\": [2.0, -0.6, 0.6], \"glb_Barrel_02_material\": [\"Barrel_Rust\", [0.550000011920929, 0.15000000596046448, 0.07999999821186066]]}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "b15_asset_kit",
+        "temperature_applied": "profile-default"
+      },
+      "claude": {
+        "arm": "claude",
+        "wall_s": 120.6,
+        "timed_out": false,
+        "is_error": false,
+        "subtype": "success",
+        "num_turns": 13,
+        "usage": {
+          "input_tokens": 354298,
+          "output_tokens": 7308,
+          "cache_read_input_tokens": 0
+        },
+        "context_window": 200000,
+        "tools": {
+          "Bash": 7,
+          "Read": 1,
+          "Write": 3,
+          "Edit": 1
+        },
+        "n_tool_calls": 12,
+        "seed": 1,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 2.37,
+          "detail": {
+            "build_rc": 0,
+            "blend_exists": true,
+            "glb_exists": true,
+            "blend_objects": [
+              "Barrel_01",
+              "Barrel_02",
+              "Crate_01",
+              "Ground"
+            ],
+            "blend_Ground_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "blend_Ground_dims": [
+              20.0,
+              20.0,
+              0.0
+            ],
+            "blend_Ground_centre": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "blend_Ground_material": [
+              null,
+              null
+            ],
+            "blend_Crate_01_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "blend_Crate_01_dims": [
+              1.2,
+              1.2,
+              1.2
+            ],
+            "blend_Crate_01_centre": [
+              -2.0,
+              0.0,
+              0.6
+            ],
+            "blend_Crate_01_material": [
+              "Crate_Wood",
+              [
+                0.5199999809265137,
+                0.3199999928474426,
+                0.11999999731779099
+              ]
+            ],
+            "blend_Barrel_01_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "blend_Barrel_01_dims": [
+              1.0,
+              1.0,
+              1.2
+            ],
+            "blend_Barrel_01_centre": [
+              2.0,
+              0.6,
+              0.6
+            ],
+            "blend_Barrel_01_material": [
+              "Barrel_Blue",
+              [
+                0.10000000149011612,
+                0.3499999940395355,
+                0.6499999761581421
+              ]
+            ],
+            "blend_Barrel_02_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "blend_Barrel_02_dims": [
+              1.0,
+              1.0,
+              1.2
+            ],
+            "blend_Barrel_02_centre": [
+              2.0,
+              -0.6,
+              0.6
+            ],
+            "blend_Barrel_02_material": [
+              "Barrel_Rust",
+              [
+                0.550000011920929,
+                0.15000000596046448,
+                0.07999999821186066
+              ]
+            ],
+            "glb_objects": [
+              "Barrel_01",
+              "Barrel_02",
+              "Crate_01"
+            ],
+            "glb_Crate_01_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "glb_Crate_01_dims": [
+              1.2,
+              1.2,
+              1.2
+            ],
+            "glb_Crate_01_centre": [
+              -2.0,
+              0.0,
+              0.6
+            ],
+            "glb_Crate_01_material": [
+              "Crate_Wood",
+              [
+                0.5199999809265137,
+                0.3199999928474426,
+                0.11999999731779099
+              ]
+            ],
+            "glb_Barrel_01_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "glb_Barrel_01_dims": [
+              1.0,
+              1.0,
+              1.2
+            ],
+            "glb_Barrel_01_centre": [
+              2.0,
+              0.6,
+              0.6
+            ],
+            "glb_Barrel_01_material": [
+              "Barrel_Blue",
+              [
+                0.10000000149011612,
+                0.3499999940395355,
+                0.6499999761581421
+              ]
+            ],
+            "glb_Barrel_02_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "glb_Barrel_02_dims": [
+              1.0,
+              1.0,
+              1.2
+            ],
+            "glb_Barrel_02_centre": [
+              2.0,
+              -0.6,
+              0.6
+            ],
+            "glb_Barrel_02_material": [
+              "Barrel_Rust",
+              [
+                0.550000011920929,
+                0.15000000596046448,
+                0.07999999821186066
+              ]
+            ]
+          },
+          "stdout": "00:01.760  blend            | Read blend: \"<tmp>\"\n19:59:20 | INFO: Data are loaded, start creating Blender stuff\n19:59:20 | INFO: Blender create Mesh node Barrel_01\n19:59:20 | INFO: Blender create Mesh node Barrel_02\n19:59:20 | INFO: Blender create Mesh node Crate_01\n19:59:20 | INFO: glTF import finished in 0.00s\nBlender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:49:19)\nORACLE_RESULT {\"ok\": true, \"checks\": {\"build_rc\": 0, \"blend_exists\": true, \"glb_exists\": true, \"blend_objects\": [\"Barrel_01\", \"Barrel_02\", \"Crate_01\", \"Ground\"], \"blend_Ground_transform\": [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"blend_Ground_dims\": [20.0, 20.0, 0.0], \"blend_Ground_centre\": [0.0, 0.0, 0.0], \"blend_Ground_material\": [null, null], \"blend_Crate_01_transform\": [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"blend_Crate_01_dims\": [1.2, 1.2, 1.2], \"blend_Crate_01_centre\": [-2.0, 0.0, 0.6], \"blend_Crate_01_material\": [\"Crate_Wood\", [0.5199999809265137, 0.3199999928474426, 0.11999999731779099]], \"blend_Barrel_01_transform\": [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"blend_Barrel_01_dims\": [1.0, 1.0, 1.2], \"blend_Barrel_01_centre\": [2.0, 0.6, 0.6], \"blend_Barrel_01_material\": [\"Barrel_Blue\", [0.10000000149011612, 0.3499999940395355, 0.6499999761581421]], \"blend_Barrel_02_transform\": [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"blend_Barrel_02_dims\": [1.0, 1.0, 1.2], \"blend_Barrel_02_centre\": [2.0, -0.6, 0.6], \"blend_Barrel_02_material\": [\"Barrel_Rust\", [0.550000011920929, 0.15000000596046448, 0.07999999821186066]], \"glb_objects\": [\"Barrel_01\", \"Barrel_02\", \"Crate_01\"], \"glb_Crate_01_transform\": [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"glb_Crate_01_dims\": [1.2, 1.2, 1.2], \"glb_Crate_01_centre\": [-2.0, 0.0, 0.6], \"glb_Crate_01_material\": [\"Crate_Wood\", [0.5199999809265137, 0.3199999928474426, 0.11999999731779099]], \"glb_Barrel_01_transform\": [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"glb_Barrel_01_dims\": [1.0, 1.0, 1.2], \"glb_Barrel_01_centre\": [2.0, 0.6, 0.6], \"glb_Barrel_01_material\": [\"Barrel_Blue\", [0.10000000149011612, 0.3499999940395355, 0.6499999761581421]], \"glb_Barrel_02_transform\": [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"glb_Barrel_02_dims\": [1.0, 1.0, 1.2], \"glb_Barrel_02_centre\": [2.0, -0.6, 0.6], \"glb_Barrel_02_material\": [\"Barrel_Rust\", [0.550000011920929, 0.15000000596046448, 0.07999999821186066]]}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "b15_asset_kit",
+        "temperature_applied": "claude-code-default"
+      }
+    },
+    {
+      "seed": 2,
+      "agora": {
+        "arm": "agora",
+        "wall_s": 42.4,
+        "timed_out": false,
+        "iterations": 5,
+        "compactions": 0,
+        "ok_flag": true,
+        "reason": "model finished",
+        "usage_sum": {
+          "input_tokens": 27093,
+          "output_tokens": 3195,
+          "cache_read_input_tokens": 3584
+        },
+        "usage_turns": 5,
+        "retries": 0,
+        "tier_line": "tier=medium (source=rules) active_tools=15 deferred_tools=14 temp=0.15 max_iter=60",
+        "tools": {
+          "Read": 1,
+          "Bash": 1,
+          "Write": 1,
+          "BlenderRun": 1,
+          "BlenderInspect": 2
+        },
+        "n_tool_calls": 6,
+        "seed": 2,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 2.37,
+          "detail": {
+            "build_rc": 0,
+            "blend_exists": true,
+            "glb_exists": true,
+            "blend_objects": [
+              "Barrel_01",
+              "Barrel_02",
+              "Crate_01",
+              "Ground"
+            ],
+            "blend_Ground_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "blend_Ground_dims": [
+              20.0,
+              20.0,
+              0.0
+            ],
+            "blend_Ground_centre": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "blend_Ground_material": [
+              null,
+              null
+            ],
+            "blend_Crate_01_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "blend_Crate_01_dims": [
+              1.2,
+              1.2,
+              1.2
+            ],
+            "blend_Crate_01_centre": [
+              -2.0,
+              0.0,
+              0.6
+            ],
+            "blend_Crate_01_material": [
+              "Crate_Wood",
+              [
+                0.5199999809265137,
+                0.3199999928474426,
+                0.11999999731779099
+              ]
+            ],
+            "blend_Barrel_01_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "blend_Barrel_01_dims": [
+              1.0,
+              1.0,
+              1.2
+            ],
+            "blend_Barrel_01_centre": [
+              2.0,
+              0.6,
+              0.6
+            ],
+            "blend_Barrel_01_material": [
+              "Barrel_Blue",
+              [
+                0.10000000149011612,
+                0.3499999940395355,
+                0.6499999761581421
+              ]
+            ],
+            "blend_Barrel_02_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "blend_Barrel_02_dims": [
+              1.0,
+              1.0,
+              1.2
+            ],
+            "blend_Barrel_02_centre": [
+              2.0,
+              -0.6,
+              0.6
+            ],
+            "blend_Barrel_02_material": [
+              "Barrel_Rust",
+              [
+                0.550000011920929,
+                0.15000000596046448,
+                0.07999999821186066
+              ]
+            ],
+            "glb_objects": [
+              "Barrel_01",
+              "Barrel_02",
+              "Crate_01"
+            ],
+            "glb_Crate_01_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "glb_Crate_01_dims": [
+              1.2,
+              1.2,
+              1.2
+            ],
+            "glb_Crate_01_centre": [
+              -2.0,
+              0.0,
+              0.6
+            ],
+            "glb_Crate_01_material": [
+              "Crate_Wood",
+              [
+                0.5199999809265137,
+                0.3199999928474426,
+                0.11999999731779099
+              ]
+            ],
+            "glb_Barrel_01_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "glb_Barrel_01_dims": [
+              1.0,
+              1.0,
+              1.2
+            ],
+            "glb_Barrel_01_centre": [
+              2.0,
+              0.6,
+              0.6
+            ],
+            "glb_Barrel_01_material": [
+              "Barrel_Blue",
+              [
+                0.10000000149011612,
+                0.3499999940395355,
+                0.6499999761581421
+              ]
+            ],
+            "glb_Barrel_02_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "glb_Barrel_02_dims": [
+              1.0,
+              1.0,
+              1.2
+            ],
+            "glb_Barrel_02_centre": [
+              2.0,
+              -0.6,
+              0.6
+            ],
+            "glb_Barrel_02_material": [
+              "Barrel_Rust",
+              [
+                0.550000011920929,
+                0.15000000596046448,
+                0.07999999821186066
+              ]
+            ]
+          },
+          "stdout": "00:01.756  blend            | Read blend: \"<tmp>\"\n19:46:46 | INFO: Data are loaded, start creating Blender stuff\n19:46:46 | INFO: Blender create Mesh node Barrel_01\n19:46:46 | INFO: Blender create Mesh node Barrel_02\n19:46:46 | INFO: Blender create Mesh node Crate_01\n19:46:46 | INFO: glTF import finished in 0.00s\nBlender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:49:19)\nORACLE_RESULT {\"ok\": true, \"checks\": {\"build_rc\": 0, \"blend_exists\": true, \"glb_exists\": true, \"blend_objects\": [\"Barrel_01\", \"Barrel_02\", \"Crate_01\", \"Ground\"], \"blend_Ground_transform\": [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"blend_Ground_dims\": [20.0, 20.0, 0.0], \"blend_Ground_centre\": [0.0, 0.0, 0.0], \"blend_Ground_material\": [null, null], \"blend_Crate_01_transform\": [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"blend_Crate_01_dims\": [1.2, 1.2, 1.2], \"blend_Crate_01_centre\": [-2.0, 0.0, 0.6], \"blend_Crate_01_material\": [\"Crate_Wood\", [0.5199999809265137, 0.3199999928474426, 0.11999999731779099]], \"blend_Barrel_01_transform\": [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"blend_Barrel_01_dims\": [1.0, 1.0, 1.2], \"blend_Barrel_01_centre\": [2.0, 0.6, 0.6], \"blend_Barrel_01_material\": [\"Barrel_Blue\", [0.10000000149011612, 0.3499999940395355, 0.6499999761581421]], \"blend_Barrel_02_transform\": [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"blend_Barrel_02_dims\": [1.0, 1.0, 1.2], \"blend_Barrel_02_centre\": [2.0, -0.6, 0.6], \"blend_Barrel_02_material\": [\"Barrel_Rust\", [0.550000011920929, 0.15000000596046448, 0.07999999821186066]], \"glb_objects\": [\"Barrel_01\", \"Barrel_02\", \"Crate_01\"], \"glb_Crate_01_transform\": [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"glb_Crate_01_dims\": [1.2, 1.2, 1.2], \"glb_Crate_01_centre\": [-2.0, 0.0, 0.6], \"glb_Crate_01_material\": [\"Crate_Wood\", [0.5199999809265137, 0.3199999928474426, 0.11999999731779099]], \"glb_Barrel_01_transform\": [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"glb_Barrel_01_dims\": [1.0, 1.0, 1.2], \"glb_Barrel_01_centre\": [2.0, 0.6, 0.6], \"glb_Barrel_01_material\": [\"Barrel_Blue\", [0.10000000149011612, 0.3499999940395355, 0.6499999761581421]], \"glb_Barrel_02_transform\": [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"glb_Barrel_02_dims\": [1.0, 1.0, 1.2], \"glb_Barrel_02_centre\": [2.0, -0.6, 0.6], \"glb_Barrel_02_material\": [\"Barrel_Rust\", [0.550000011920929, 0.15000000596046448, 0.07999999821186066]]}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "b15_asset_kit",
+        "temperature_applied": "profile-default"
+      },
+      "claude": {
+        "arm": "claude",
+        "wall_s": 97.5,
+        "timed_out": false,
+        "is_error": false,
+        "subtype": "success",
+        "num_turns": 7,
+        "usage": {
+          "input_tokens": 175437,
+          "output_tokens": 6059,
+          "cache_read_input_tokens": 0
+        },
+        "context_window": 200000,
+        "tools": {
+          "Bash": 4,
+          "Read": 1,
+          "Write": 1
+        },
+        "n_tool_calls": 6,
+        "seed": 2,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 2.27,
+          "detail": {
+            "build_rc": 0,
+            "blend_exists": true,
+            "glb_exists": true,
+            "blend_objects": [
+              "Barrel_01",
+              "Barrel_02",
+              "Crate_01",
+              "Ground"
+            ],
+            "blend_Ground_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "blend_Ground_dims": [
+              20.0,
+              20.0,
+              0.0
+            ],
+            "blend_Ground_centre": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "blend_Ground_material": [
+              null,
+              null
+            ],
+            "blend_Crate_01_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "blend_Crate_01_dims": [
+              1.2,
+              1.2,
+              1.2
+            ],
+            "blend_Crate_01_centre": [
+              -2.0,
+              0.0,
+              0.6
+            ],
+            "blend_Crate_01_material": [
+              "Crate_Wood",
+              [
+                0.5199999809265137,
+                0.3199999928474426,
+                0.11999999731779099
+              ]
+            ],
+            "blend_Barrel_01_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "blend_Barrel_01_dims": [
+              1.0,
+              1.0,
+              1.2
+            ],
+            "blend_Barrel_01_centre": [
+              2.0,
+              0.6,
+              0.6
+            ],
+            "blend_Barrel_01_material": [
+              "Barrel_Blue",
+              [
+                0.10000000149011612,
+                0.3499999940395355,
+                0.6499999761581421
+              ]
+            ],
+            "blend_Barrel_02_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "blend_Barrel_02_dims": [
+              1.0,
+              1.0,
+              1.2
+            ],
+            "blend_Barrel_02_centre": [
+              2.0,
+              -0.6,
+              0.6
+            ],
+            "blend_Barrel_02_material": [
+              "Barrel_Rust",
+              [
+                0.550000011920929,
+                0.15000000596046448,
+                0.07999999821186066
+              ]
+            ],
+            "glb_objects": [
+              "Barrel_01",
+              "Barrel_02",
+              "Crate_01"
+            ],
+            "glb_Crate_01_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "glb_Crate_01_dims": [
+              1.2,
+              1.2,
+              1.2
+            ],
+            "glb_Crate_01_centre": [
+              -2.0,
+              0.0,
+              0.6
+            ],
+            "glb_Crate_01_material": [
+              "Crate_Wood",
+              [
+                0.5199999809265137,
+                0.3199999928474426,
+                0.11999999731779099
+              ]
+            ],
+            "glb_Barrel_01_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "glb_Barrel_01_dims": [
+              1.0,
+              1.0,
+              1.2
+            ],
+            "glb_Barrel_01_centre": [
+              2.0,
+              0.6,
+              0.6
+            ],
+            "glb_Barrel_01_material": [
+              "Barrel_Blue",
+              [
+                0.10000000149011612,
+                0.3499999940395355,
+                0.6499999761581421
+              ]
+            ],
+            "glb_Barrel_02_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "glb_Barrel_02_dims": [
+              1.0,
+              1.0,
+              1.2
+            ],
+            "glb_Barrel_02_centre": [
+              2.0,
+              -0.6,
+              0.6
+            ],
+            "glb_Barrel_02_material": [
+              "Barrel_Rust",
+              [
+                0.550000011920929,
+                0.15000000596046448,
+                0.07999999821186066
+              ]
+            ]
+          },
+          "stdout": "00:01.691  blend            | Read blend: \"<tmp>\"\n19:46:49 | INFO: Data are loaded, start creating Blender stuff\n19:46:49 | INFO: Blender create Mesh node Barrel_01\n19:46:49 | INFO: Blender create Mesh node Barrel_02\n19:46:49 | INFO: Blender create Mesh node Crate_01\n19:46:49 | INFO: glTF import finished in 0.00s\nBlender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:49:19)\nORACLE_RESULT {\"ok\": true, \"checks\": {\"build_rc\": 0, \"blend_exists\": true, \"glb_exists\": true, \"blend_objects\": [\"Barrel_01\", \"Barrel_02\", \"Crate_01\", \"Ground\"], \"blend_Ground_transform\": [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"blend_Ground_dims\": [20.0, 20.0, 0.0], \"blend_Ground_centre\": [0.0, 0.0, 0.0], \"blend_Ground_material\": [null, null], \"blend_Crate_01_transform\": [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"blend_Crate_01_dims\": [1.2, 1.2, 1.2], \"blend_Crate_01_centre\": [-2.0, 0.0, 0.6], \"blend_Crate_01_material\": [\"Crate_Wood\", [0.5199999809265137, 0.3199999928474426, 0.11999999731779099]], \"blend_Barrel_01_transform\": [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"blend_Barrel_01_dims\": [1.0, 1.0, 1.2], \"blend_Barrel_01_centre\": [2.0, 0.6, 0.6], \"blend_Barrel_01_material\": [\"Barrel_Blue\", [0.10000000149011612, 0.3499999940395355, 0.6499999761581421]], \"blend_Barrel_02_transform\": [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"blend_Barrel_02_dims\": [1.0, 1.0, 1.2], \"blend_Barrel_02_centre\": [2.0, -0.6, 0.6], \"blend_Barrel_02_material\": [\"Barrel_Rust\", [0.550000011920929, 0.15000000596046448, 0.07999999821186066]], \"glb_objects\": [\"Barrel_01\", \"Barrel_02\", \"Crate_01\"], \"glb_Crate_01_transform\": [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"glb_Crate_01_dims\": [1.2, 1.2, 1.2], \"glb_Crate_01_centre\": [-2.0, 0.0, 0.6], \"glb_Crate_01_material\": [\"Crate_Wood\", [0.5199999809265137, 0.3199999928474426, 0.11999999731779099]], \"glb_Barrel_01_transform\": [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"glb_Barrel_01_dims\": [1.0, 1.0, 1.2], \"glb_Barrel_01_centre\": [2.0, 0.6, 0.6], \"glb_Barrel_01_material\": [\"Barrel_Blue\", [0.10000000149011612, 0.3499999940395355, 0.6499999761581421]], \"glb_Barrel_02_transform\": [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"glb_Barrel_02_dims\": [1.0, 1.0, 1.2], \"glb_Barrel_02_centre\": [2.0, -0.6, 0.6], \"glb_Barrel_02_material\": [\"Barrel_Rust\", [0.550000011920929, 0.15000000596046448, 0.07999999821186066]]}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "b15_asset_kit",
+        "temperature_applied": "claude-code-default"
+      }
+    },
+    {
+      "seed": 3,
+      "agora": {
+        "arm": "agora",
+        "wall_s": 66.5,
+        "timed_out": false,
+        "iterations": 7,
+        "compactions": 0,
+        "ok_flag": true,
+        "reason": "model finished",
+        "usage_sum": {
+          "input_tokens": 36832,
+          "output_tokens": 5661,
+          "cache_read_input_tokens": 12800
+        },
+        "usage_turns": 7,
+        "retries": 0,
+        "tier_line": "tier=medium (source=rules) active_tools=15 deferred_tools=14 temp=0.15 max_iter=60",
+        "tools": {
+          "Read": 1,
+          "Bash": 2,
+          "Write": 2,
+          "BlenderRun": 2
+        },
+        "n_tool_calls": 7,
+        "seed": 3,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 2.29,
+          "detail": {
+            "build_rc": 0,
+            "blend_exists": true,
+            "glb_exists": true,
+            "blend_objects": [
+              "Barrel_01",
+              "Barrel_02",
+              "Crate_01",
+              "Ground"
+            ],
+            "blend_Ground_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "blend_Ground_dims": [
+              20.0,
+              20.0,
+              0.0
+            ],
+            "blend_Ground_centre": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "blend_Ground_material": [
+              null,
+              null
+            ],
+            "blend_Crate_01_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "blend_Crate_01_dims": [
+              1.2,
+              1.2,
+              1.2
+            ],
+            "blend_Crate_01_centre": [
+              -2.0,
+              0.0,
+              0.6
+            ],
+            "blend_Crate_01_material": [
+              "Crate_Wood",
+              [
+                0.5199999809265137,
+                0.3199999928474426,
+                0.11999999731779099
+              ]
+            ],
+            "blend_Barrel_01_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "blend_Barrel_01_dims": [
+              1.0,
+              1.0,
+              1.2
+            ],
+            "blend_Barrel_01_centre": [
+              2.0,
+              0.6,
+              0.6
+            ],
+            "blend_Barrel_01_material": [
+              "Barrel_Blue",
+              [
+                0.10000000149011612,
+                0.3499999940395355,
+                0.6499999761581421
+              ]
+            ],
+            "blend_Barrel_02_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "blend_Barrel_02_dims": [
+              1.0,
+              1.0,
+              1.2
+            ],
+            "blend_Barrel_02_centre": [
+              2.0,
+              -0.6,
+              0.6
+            ],
+            "blend_Barrel_02_material": [
+              "Barrel_Rust",
+              [
+                0.550000011920929,
+                0.15000000596046448,
+                0.07999999821186066
+              ]
+            ],
+            "glb_objects": [
+              "Barrel_01",
+              "Barrel_02",
+              "Crate_01"
+            ],
+            "glb_Crate_01_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "glb_Crate_01_dims": [
+              1.2,
+              1.2,
+              1.2
+            ],
+            "glb_Crate_01_centre": [
+              -2.0,
+              0.0,
+              0.6
+            ],
+            "glb_Crate_01_material": [
+              "Crate_Wood",
+              [
+                0.5199999809265137,
+                0.3199999928474426,
+                0.11999999731779099
+              ]
+            ],
+            "glb_Barrel_01_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "glb_Barrel_01_dims": [
+              1.0,
+              1.0,
+              1.2
+            ],
+            "glb_Barrel_01_centre": [
+              2.0,
+              0.6,
+              0.6
+            ],
+            "glb_Barrel_01_material": [
+              "Barrel_Blue",
+              [
+                0.10000000149011612,
+                0.3499999940395355,
+                0.6499999761581421
+              ]
+            ],
+            "glb_Barrel_02_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "glb_Barrel_02_dims": [
+              1.0,
+              1.0,
+              1.2
+            ],
+            "glb_Barrel_02_centre": [
+              2.0,
+              -0.6,
+              0.6
+            ],
+            "glb_Barrel_02_material": [
+              "Barrel_Rust",
+              [
+                0.550000011920929,
+                0.15000000596046448,
+                0.07999999821186066
+              ]
+            ]
+          },
+          "stdout": "00:01.694  blend            | Read blend: \"<tmp>\"\n19:57:12 | INFO: Data are loaded, start creating Blender stuff\n19:57:12 | INFO: Blender create Mesh node Barrel_01\n19:57:12 | INFO: Blender create Mesh node Barrel_02\n19:57:12 | INFO: Blender create Mesh node Crate_01\n19:57:12 | INFO: glTF import finished in 0.00s\nBlender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:49:19)\nORACLE_RESULT {\"ok\": true, \"checks\": {\"build_rc\": 0, \"blend_exists\": true, \"glb_exists\": true, \"blend_objects\": [\"Barrel_01\", \"Barrel_02\", \"Crate_01\", \"Ground\"], \"blend_Ground_transform\": [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"blend_Ground_dims\": [20.0, 20.0, 0.0], \"blend_Ground_centre\": [0.0, 0.0, 0.0], \"blend_Ground_material\": [null, null], \"blend_Crate_01_transform\": [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"blend_Crate_01_dims\": [1.2, 1.2, 1.2], \"blend_Crate_01_centre\": [-2.0, 0.0, 0.6], \"blend_Crate_01_material\": [\"Crate_Wood\", [0.5199999809265137, 0.3199999928474426, 0.11999999731779099]], \"blend_Barrel_01_transform\": [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"blend_Barrel_01_dims\": [1.0, 1.0, 1.2], \"blend_Barrel_01_centre\": [2.0, 0.6, 0.6], \"blend_Barrel_01_material\": [\"Barrel_Blue\", [0.10000000149011612, 0.3499999940395355, 0.6499999761581421]], \"blend_Barrel_02_transform\": [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"blend_Barrel_02_dims\": [1.0, 1.0, 1.2], \"blend_Barrel_02_centre\": [2.0, -0.6, 0.6], \"blend_Barrel_02_material\": [\"Barrel_Rust\", [0.550000011920929, 0.15000000596046448, 0.07999999821186066]], \"glb_objects\": [\"Barrel_01\", \"Barrel_02\", \"Crate_01\"], \"glb_Crate_01_transform\": [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"glb_Crate_01_dims\": [1.2, 1.2, 1.2], \"glb_Crate_01_centre\": [-2.0, 0.0, 0.6], \"glb_Crate_01_material\": [\"Crate_Wood\", [0.5199999809265137, 0.3199999928474426, 0.11999999731779099]], \"glb_Barrel_01_transform\": [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"glb_Barrel_01_dims\": [1.0, 1.0, 1.2], \"glb_Barrel_01_centre\": [2.0, 0.6, 0.6], \"glb_Barrel_01_material\": [\"Barrel_Blue\", [0.10000000149011612, 0.3499999940395355, 0.6499999761581421]], \"glb_Barrel_02_transform\": [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"glb_Barrel_02_dims\": [1.0, 1.0, 1.2], \"glb_Barrel_02_centre\": [2.0, -0.6, 0.6], \"glb_Barrel_02_material\": [\"Barrel_Rust\", [0.550000011920929, 0.15000000596046448, 0.07999999821186066]]}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "b15_asset_kit",
+        "temperature_applied": "profile-default"
+      },
+      "claude": {
+        "arm": "claude",
+        "wall_s": 49.3,
+        "timed_out": false,
+        "is_error": false,
+        "subtype": "success",
+        "num_turns": 6,
+        "usage": {
+          "input_tokens": 138717,
+          "output_tokens": 3480,
+          "cache_read_input_tokens": 0
+        },
+        "context_window": 200000,
+        "tools": {
+          "Bash": 3,
+          "Read": 1,
+          "Write": 1
+        },
+        "n_tool_calls": 5,
+        "seed": 3,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 2.3,
+          "detail": {
+            "build_rc": 0,
+            "blend_exists": true,
+            "glb_exists": true,
+            "blend_objects": [
+              "Barrel_01",
+              "Barrel_02",
+              "Crate_01",
+              "Ground"
+            ],
+            "blend_Ground_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "blend_Ground_dims": [
+              20.0,
+              20.0,
+              0.0
+            ],
+            "blend_Ground_centre": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "blend_Ground_material": [
+              null,
+              null
+            ],
+            "blend_Crate_01_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "blend_Crate_01_dims": [
+              1.2,
+              1.2,
+              1.2
+            ],
+            "blend_Crate_01_centre": [
+              -2.0,
+              0.0,
+              0.6
+            ],
+            "blend_Crate_01_material": [
+              "Crate_Wood",
+              [
+                0.5199999809265137,
+                0.3199999928474426,
+                0.11999999731779099
+              ]
+            ],
+            "blend_Barrel_01_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "blend_Barrel_01_dims": [
+              1.0,
+              1.0,
+              1.2
+            ],
+            "blend_Barrel_01_centre": [
+              2.0,
+              0.6,
+              0.6
+            ],
+            "blend_Barrel_01_material": [
+              "Barrel_Blue",
+              [
+                0.10000000149011612,
+                0.3499999940395355,
+                0.6499999761581421
+              ]
+            ],
+            "blend_Barrel_02_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "blend_Barrel_02_dims": [
+              1.0,
+              1.0,
+              1.2
+            ],
+            "blend_Barrel_02_centre": [
+              2.0,
+              -0.6,
+              0.6
+            ],
+            "blend_Barrel_02_material": [
+              "Barrel_Rust",
+              [
+                0.550000011920929,
+                0.15000000596046448,
+                0.07999999821186066
+              ]
+            ],
+            "glb_objects": [
+              "Barrel_01",
+              "Barrel_02",
+              "Crate_01"
+            ],
+            "glb_Crate_01_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "glb_Crate_01_dims": [
+              1.2,
+              1.2,
+              1.2
+            ],
+            "glb_Crate_01_centre": [
+              -2.0,
+              0.0,
+              0.6
+            ],
+            "glb_Crate_01_material": [
+              "Crate_Wood",
+              [
+                0.5199999809265137,
+                0.3199999928474426,
+                0.11999999731779099
+              ]
+            ],
+            "glb_Barrel_01_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "glb_Barrel_01_dims": [
+              1.0,
+              1.0,
+              1.2
+            ],
+            "glb_Barrel_01_centre": [
+              2.0,
+              0.6,
+              0.6
+            ],
+            "glb_Barrel_01_material": [
+              "Barrel_Blue",
+              [
+                0.10000000149011612,
+                0.3499999940395355,
+                0.6499999761581421
+              ]
+            ],
+            "glb_Barrel_02_transform": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "glb_Barrel_02_dims": [
+              1.0,
+              1.0,
+              1.2
+            ],
+            "glb_Barrel_02_centre": [
+              2.0,
+              -0.6,
+              0.6
+            ],
+            "glb_Barrel_02_material": [
+              "Barrel_Rust",
+              [
+                0.550000011920929,
+                0.15000000596046448,
+                0.07999999821186066
+              ]
+            ]
+          },
+          "stdout": "00:01.697  blend            | Read blend: \"<tmp>\"\n19:57:14 | INFO: Data are loaded, start creating Blender stuff\n19:57:14 | INFO: Blender create Mesh node Barrel_01\n19:57:14 | INFO: Blender create Mesh node Barrel_02\n19:57:14 | INFO: Blender create Mesh node Crate_01\n19:57:14 | INFO: glTF import finished in 0.00s\nBlender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:49:19)\nORACLE_RESULT {\"ok\": true, \"checks\": {\"build_rc\": 0, \"blend_exists\": true, \"glb_exists\": true, \"blend_objects\": [\"Barrel_01\", \"Barrel_02\", \"Crate_01\", \"Ground\"], \"blend_Ground_transform\": [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"blend_Ground_dims\": [20.0, 20.0, 0.0], \"blend_Ground_centre\": [0.0, 0.0, 0.0], \"blend_Ground_material\": [null, null], \"blend_Crate_01_transform\": [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"blend_Crate_01_dims\": [1.2, 1.2, 1.2], \"blend_Crate_01_centre\": [-2.0, 0.0, 0.6], \"blend_Crate_01_material\": [\"Crate_Wood\", [0.5199999809265137, 0.3199999928474426, 0.11999999731779099]], \"blend_Barrel_01_transform\": [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"blend_Barrel_01_dims\": [1.0, 1.0, 1.2], \"blend_Barrel_01_centre\": [2.0, 0.6, 0.6], \"blend_Barrel_01_material\": [\"Barrel_Blue\", [0.10000000149011612, 0.3499999940395355, 0.6499999761581421]], \"blend_Barrel_02_transform\": [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"blend_Barrel_02_dims\": [1.0, 1.0, 1.2], \"blend_Barrel_02_centre\": [2.0, -0.6, 0.6], \"blend_Barrel_02_material\": [\"Barrel_Rust\", [0.550000011920929, 0.15000000596046448, 0.07999999821186066]], \"glb_objects\": [\"Barrel_01\", \"Barrel_02\", \"Crate_01\"], \"glb_Crate_01_transform\": [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"glb_Crate_01_dims\": [1.2, 1.2, 1.2], \"glb_Crate_01_centre\": [-2.0, 0.0, 0.6], \"glb_Crate_01_material\": [\"Crate_Wood\", [0.5199999809265137, 0.3199999928474426, 0.11999999731779099]], \"glb_Barrel_01_transform\": [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"glb_Barrel_01_dims\": [1.0, 1.0, 1.2], \"glb_Barrel_01_centre\": [2.0, 0.6, 0.6], \"glb_Barrel_01_material\": [\"Barrel_Blue\", [0.10000000149011612, 0.3499999940395355, 0.6499999761581421]], \"glb_Barrel_02_transform\": [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], \"glb_Barrel_02_dims\": [1.0, 1.0, 1.2], \"glb_Barrel_02_centre\": [2.0, -0.6, 0.6], \"glb_Barrel_02_material\": [\"Barrel_Rust\", [0.550000011920929, 0.15000000596046448, 0.07999999821186066]]}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "b15_asset_kit",
+        "temperature_applied": "claude-code-default"
+      }
+    }
+  ]
+}

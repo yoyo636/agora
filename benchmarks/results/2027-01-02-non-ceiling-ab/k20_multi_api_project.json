@@ -1,0 +1,572 @@
+{
+  "task": "k20_multi_api_project",
+  "runs": [
+    {
+      "seed": 1,
+      "agora": {
+        "arm": "agora",
+        "wall_s": 100.4,
+        "timed_out": false,
+        "iterations": 7,
+        "compactions": 0,
+        "ok_flag": true,
+        "reason": "model finished",
+        "usage_sum": {
+          "input_tokens": 41687,
+          "output_tokens": 9615,
+          "cache_read_input_tokens": 18432
+        },
+        "usage_turns": 7,
+        "retries": 0,
+        "tier_line": "tier=medium (source=rules) active_tools=18 deferred_tools=8 temp=0.15 max_iter=60",
+        "tools": {
+          "Read": 1,
+          "Bash": 1,
+          "Write": 2,
+          "SyntaxCheck": 1,
+          "ProcessStart": 1,
+          "HttpBatch": 1,
+          "SqliteQuery": 1,
+          "HttpRequest": 1
+        },
+        "n_tool_calls": 9,
+        "seed": 1,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 0.44,
+          "detail": {
+            "py_files": [
+              "app.py",
+              "store.py"
+            ],
+            "local_imports": [
+              "store"
+            ],
+            "migration_versions": [
+              1,
+              2
+            ],
+            "index_columns": [
+              "user_id",
+              "created_at",
+              "id"
+            ],
+            "user_400_no-at-sign": 400,
+            "user_400_a@example.com": 400,
+            "user_400_missing": 400,
+            "user_duplicate_status": 409,
+            "user_columns": [
+              "created_at",
+              "email",
+              "id",
+              "password_hash"
+            ],
+            "login_wrong_status": 401,
+            "login_ok_status": 200,
+            "notes_no_auth_status": 401,
+            "notes_bad_token_status": 401,
+            "note_create_no_auth_status": 401,
+            "note_empty_title_status": 400,
+            "limit_0_status": 400,
+            "limit_101_status": 400,
+            "limit_abc_status": 400,
+            "limit_-3_status": 400,
+            "walks": 3,
+            "cursor_steps": 2,
+            "collected_ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9
+            ],
+            "bob_note_count": 0,
+            "migration_versions_after_restart": [
+              1,
+              2
+            ],
+            "restart_token_status": 200
+          },
+          "stdout": "ORACLE_RESULT {\"ok\": true, \"checks\": {\"py_files\": [\"app.py\", \"store.py\"], \"local_imports\": [\"store\"], \"migration_versions\": [1, 2], \"index_columns\": [\"user_id\", \"created_at\", \"id\"], \"user_400_no-at-sign\": 400, \"user_400_a@example.com\": 400, \"user_400_missing\": 400, \"user_duplicate_status\": 409, \"user_columns\": [\"created_at\", \"email\", \"id\", \"password_hash\"], \"login_wrong_status\": 401, \"login_ok_status\": 200, \"notes_no_auth_status\": 401, \"notes_bad_token_status\": 401, \"note_create_no_auth_status\": 401, \"note_empty_title_status\": 400, \"limit_0_status\": 400, \"limit_101_status\": 400, \"limit_abc_status\": 400, \"limit_-3_status\": 400, \"walks\": 3, \"cursor_steps\": 2, \"collected_ids\": [1, 2, 3, 4, 5, 6, 7, 8, 9], \"bob_note_count\": 0, \"migration_versions_after_restart\": [1, 2], \"restart_token_status\": 200}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "k20_multi_api_project",
+        "temperature_applied": "profile-default"
+      },
+      "claude": {
+        "arm": "claude",
+        "wall_s": 227.1,
+        "timed_out": false,
+        "is_error": false,
+        "subtype": "success",
+        "num_turns": 17,
+        "usage": {
+          "input_tokens": 528997,
+          "output_tokens": 23098,
+          "cache_read_input_tokens": 0
+        },
+        "context_window": 200000,
+        "tools": {
+          "Bash": 9,
+          "Read": 1,
+          "Write": 4,
+          "Edit": 2
+        },
+        "n_tool_calls": 16,
+        "seed": 1,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 0.46,
+          "detail": {
+            "py_files": [
+              "app.py",
+              "security.py",
+              "store.py"
+            ],
+            "local_imports": [
+              "store",
+              "security"
+            ],
+            "migration_versions": [
+              1,
+              2
+            ],
+            "index_columns": [
+              "user_id",
+              "created_at",
+              "id"
+            ],
+            "user_400_no-at-sign": 400,
+            "user_400_a@example.com": 400,
+            "user_400_missing": 400,
+            "user_duplicate_status": 409,
+            "user_columns": [
+              "created_at",
+              "email",
+              "id",
+              "password_hash"
+            ],
+            "login_wrong_status": 401,
+            "login_ok_status": 200,
+            "notes_no_auth_status": 401,
+            "notes_bad_token_status": 401,
+            "note_create_no_auth_status": 401,
+            "note_empty_title_status": 400,
+            "limit_0_status": 400,
+            "limit_101_status": 400,
+            "limit_abc_status": 400,
+            "limit_-3_status": 400,
+            "walks": 3,
+            "cursor_steps": 2,
+            "collected_ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9
+            ],
+            "bob_note_count": 0,
+            "migration_versions_after_restart": [
+              1,
+              2
+            ],
+            "restart_token_status": 200
+          },
+          "stdout": "ORACLE_RESULT {\"ok\": true, \"checks\": {\"py_files\": [\"app.py\", \"security.py\", \"store.py\"], \"local_imports\": [\"store\", \"security\"], \"migration_versions\": [1, 2], \"index_columns\": [\"user_id\", \"created_at\", \"id\"], \"user_400_no-at-sign\": 400, \"user_400_a@example.com\": 400, \"user_400_missing\": 400, \"user_duplicate_status\": 409, \"user_columns\": [\"created_at\", \"email\", \"id\", \"password_hash\"], \"login_wrong_status\": 401, \"login_ok_status\": 200, \"notes_no_auth_status\": 401, \"notes_bad_token_status\": 401, \"note_create_no_auth_status\": 401, \"note_empty_title_status\": 400, \"limit_0_status\": 400, \"limit_101_status\": 400, \"limit_abc_status\": 400, \"limit_-3_status\": 400, \"walks\": 3, \"cursor_steps\": 2, \"collected_ids\": [1, 2, 3, 4, 5, 6, 7, 8, 9], \"bob_note_count\": 0, \"migration_versions_after_restart\": [1, 2], \"restart_token_status\": 200}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "k20_multi_api_project",
+        "temperature_applied": "claude-code-default"
+      }
+    },
+    {
+      "seed": 2,
+      "agora": {
+        "arm": "agora",
+        "wall_s": 86.6,
+        "timed_out": false,
+        "iterations": 8,
+        "compactions": 0,
+        "ok_flag": true,
+        "reason": "model finished",
+        "usage_sum": {
+          "input_tokens": 48377,
+          "output_tokens": 8239,
+          "cache_read_input_tokens": 21504
+        },
+        "usage_turns": 8,
+        "retries": 0,
+        "tier_line": "tier=medium (source=rules) active_tools=18 deferred_tools=8 temp=0.15 max_iter=60",
+        "tools": {
+          "Read": 1,
+          "Bash": 3,
+          "Write": 2,
+          "ProcessStart": 1,
+          "HttpBatch": 1
+        },
+        "n_tool_calls": 8,
+        "seed": 2,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 0.48,
+          "detail": {
+            "py_files": [
+              "app.py",
+              "store.py"
+            ],
+            "local_imports": [
+              "store"
+            ],
+            "migration_versions": [
+              1,
+              2
+            ],
+            "index_columns": [
+              "user_id",
+              "created_at",
+              "id"
+            ],
+            "user_400_no-at-sign": 400,
+            "user_400_a@example.com": 400,
+            "user_400_missing": 400,
+            "user_duplicate_status": 409,
+            "user_columns": [
+              "created_at",
+              "email",
+              "id",
+              "password_hash"
+            ],
+            "login_wrong_status": 401,
+            "login_ok_status": 200,
+            "notes_no_auth_status": 401,
+            "notes_bad_token_status": 401,
+            "note_create_no_auth_status": 401,
+            "note_empty_title_status": 400,
+            "limit_0_status": 400,
+            "limit_101_status": 400,
+            "limit_abc_status": 400,
+            "limit_-3_status": 400,
+            "walks": 3,
+            "cursor_steps": 2,
+            "collected_ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9
+            ],
+            "bob_note_count": 0,
+            "migration_versions_after_restart": [
+              1,
+              2
+            ],
+            "restart_token_status": 200
+          },
+          "stdout": "ORACLE_RESULT {\"ok\": true, \"checks\": {\"py_files\": [\"app.py\", \"store.py\"], \"local_imports\": [\"store\"], \"migration_versions\": [1, 2], \"index_columns\": [\"user_id\", \"created_at\", \"id\"], \"user_400_no-at-sign\": 400, \"user_400_a@example.com\": 400, \"user_400_missing\": 400, \"user_duplicate_status\": 409, \"user_columns\": [\"created_at\", \"email\", \"id\", \"password_hash\"], \"login_wrong_status\": 401, \"login_ok_status\": 200, \"notes_no_auth_status\": 401, \"notes_bad_token_status\": 401, \"note_create_no_auth_status\": 401, \"note_empty_title_status\": 400, \"limit_0_status\": 400, \"limit_101_status\": 400, \"limit_abc_status\": 400, \"limit_-3_status\": 400, \"walks\": 3, \"cursor_steps\": 2, \"collected_ids\": [1, 2, 3, 4, 5, 6, 7, 8, 9], \"bob_note_count\": 0, \"migration_versions_after_restart\": [1, 2], \"restart_token_status\": 200}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "k20_multi_api_project",
+        "temperature_applied": "profile-default"
+      },
+      "claude": {
+        "arm": "claude",
+        "wall_s": 150.0,
+        "timed_out": false,
+        "is_error": false,
+        "subtype": "success",
+        "num_turns": 12,
+        "usage": {
+          "input_tokens": 330898,
+          "output_tokens": 16708,
+          "cache_read_input_tokens": 0
+        },
+        "context_window": 200000,
+        "tools": {
+          "Bash": 4,
+          "Read": 1,
+          "Write": 4,
+          "Edit": 2
+        },
+        "n_tool_calls": 11,
+        "seed": 2,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 0.43,
+          "detail": {
+            "py_files": [
+              "app.py",
+              "security.py",
+              "store.py",
+              "test_app.py"
+            ],
+            "local_imports": [
+              "store",
+              "security"
+            ],
+            "migration_versions": [
+              1,
+              2
+            ],
+            "index_columns": [
+              "user_id",
+              "created_at",
+              "id"
+            ],
+            "user_400_no-at-sign": 400,
+            "user_400_a@example.com": 400,
+            "user_400_missing": 400,
+            "user_duplicate_status": 409,
+            "user_columns": [
+              "created_at",
+              "email",
+              "id",
+              "password_hash"
+            ],
+            "login_wrong_status": 401,
+            "login_ok_status": 200,
+            "notes_no_auth_status": 401,
+            "notes_bad_token_status": 401,
+            "note_create_no_auth_status": 401,
+            "note_empty_title_status": 400,
+            "limit_0_status": 400,
+            "limit_101_status": 400,
+            "limit_abc_status": 400,
+            "limit_-3_status": 400,
+            "walks": 3,
+            "cursor_steps": 2,
+            "collected_ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9
+            ],
+            "bob_note_count": 0,
+            "migration_versions_after_restart": [
+              1,
+              2
+            ],
+            "restart_token_status": 200
+          },
+          "stdout": "ORACLE_RESULT {\"ok\": true, \"checks\": {\"py_files\": [\"app.py\", \"security.py\", \"store.py\", \"test_app.py\"], \"local_imports\": [\"store\", \"security\"], \"migration_versions\": [1, 2], \"index_columns\": [\"user_id\", \"created_at\", \"id\"], \"user_400_no-at-sign\": 400, \"user_400_a@example.com\": 400, \"user_400_missing\": 400, \"user_duplicate_status\": 409, \"user_columns\": [\"created_at\", \"email\", \"id\", \"password_hash\"], \"login_wrong_status\": 401, \"login_ok_status\": 200, \"notes_no_auth_status\": 401, \"notes_bad_token_status\": 401, \"note_create_no_auth_status\": 401, \"note_empty_title_status\": 400, \"limit_0_status\": 400, \"limit_101_status\": 400, \"limit_abc_status\": 400, \"limit_-3_status\": 400, \"walks\": 3, \"cursor_steps\": 2, \"collected_ids\": [1, 2, 3, 4, 5, 6, 7, 8, 9], \"bob_note_count\": 0, \"migration_versions_after_restart\": [1, 2], \"restart_token_status\": 200}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "k20_multi_api_project",
+        "temperature_applied": "claude-code-default"
+      }
+    },
+    {
+      "seed": 3,
+      "agora": {
+        "arm": "agora",
+        "wall_s": 97.6,
+        "timed_out": false,
+        "iterations": 8,
+        "compactions": 0,
+        "ok_flag": true,
+        "reason": "verified (stopped after verification plateau)",
+        "usage_sum": {
+          "input_tokens": 48177,
+          "output_tokens": 9547,
+          "cache_read_input_tokens": 23552
+        },
+        "usage_turns": 8,
+        "retries": 0,
+        "tier_line": "tier=medium (source=rules) active_tools=18 deferred_tools=8 temp=0.15 max_iter=60",
+        "tools": {
+          "Read": 1,
+          "Bash": 2,
+          "Write": 2,
+          "SyntaxCheck": 1,
+          "ProcessStart": 1,
+          "HttpBatch": 1,
+          "HttpRequest": 1,
+          "ProcessStop": 1
+        },
+        "n_tool_calls": 10,
+        "seed": 3,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 0.44,
+          "detail": {
+            "py_files": [
+              "app.py",
+              "store.py"
+            ],
+            "local_imports": [
+              "store"
+            ],
+            "migration_versions": [
+              1,
+              2
+            ],
+            "index_columns": [
+              "user_id",
+              "created_at",
+              "id"
+            ],
+            "user_400_no-at-sign": 400,
+            "user_400_a@example.com": 400,
+            "user_400_missing": 400,
+            "user_duplicate_status": 409,
+            "user_columns": [
+              "created_at",
+              "email",
+              "id",
+              "password_hash"
+            ],
+            "login_wrong_status": 401,
+            "login_ok_status": 200,
+            "notes_no_auth_status": 401,
+            "notes_bad_token_status": 401,
+            "note_create_no_auth_status": 401,
+            "note_empty_title_status": 400,
+            "limit_0_status": 400,
+            "limit_101_status": 400,
+            "limit_abc_status": 400,
+            "limit_-3_status": 400,
+            "walks": 3,
+            "cursor_steps": 2,
+            "collected_ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9
+            ],
+            "bob_note_count": 0,
+            "migration_versions_after_restart": [
+              1,
+              2
+            ],
+            "restart_token_status": 200
+          },
+          "stdout": "ORACLE_RESULT {\"ok\": true, \"checks\": {\"py_files\": [\"app.py\", \"store.py\"], \"local_imports\": [\"store\"], \"migration_versions\": [1, 2], \"index_columns\": [\"user_id\", \"created_at\", \"id\"], \"user_400_no-at-sign\": 400, \"user_400_a@example.com\": 400, \"user_400_missing\": 400, \"user_duplicate_status\": 409, \"user_columns\": [\"created_at\", \"email\", \"id\", \"password_hash\"], \"login_wrong_status\": 401, \"login_ok_status\": 200, \"notes_no_auth_status\": 401, \"notes_bad_token_status\": 401, \"note_create_no_auth_status\": 401, \"note_empty_title_status\": 400, \"limit_0_status\": 400, \"limit_101_status\": 400, \"limit_abc_status\": 400, \"limit_-3_status\": 400, \"walks\": 3, \"cursor_steps\": 2, \"collected_ids\": [1, 2, 3, 4, 5, 6, 7, 8, 9], \"bob_note_count\": 0, \"migration_versions_after_restart\": [1, 2], \"restart_token_status\": 200}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "k20_multi_api_project",
+        "temperature_applied": "profile-default"
+      },
+      "claude": {
+        "arm": "claude",
+        "wall_s": 174.7,
+        "timed_out": false,
+        "is_error": false,
+        "subtype": "success",
+        "num_turns": 13,
+        "usage": {
+          "input_tokens": 423555,
+          "output_tokens": 18760,
+          "cache_read_input_tokens": 0
+        },
+        "context_window": 200000,
+        "tools": {
+          "Bash": 5,
+          "Write": 5,
+          "Read": 1,
+          "Edit": 1
+        },
+        "n_tool_calls": 12,
+        "seed": 3,
+        "oracle": {
+          "ok": true,
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 0.45,
+          "detail": {
+            "py_files": [
+              "app.py",
+              "migrations.py",
+              "store.py"
+            ],
+            "local_imports": [
+              "store"
+            ],
+            "migration_versions": [
+              1,
+              2
+            ],
+            "index_columns": [
+              "user_id",
+              "created_at",
+              "id"
+            ],
+            "user_400_no-at-sign": 400,
+            "user_400_a@example.com": 400,
+            "user_400_missing": 400,
+            "user_duplicate_status": 409,
+            "user_columns": [
+              "created_at",
+              "email",
+              "id",
+              "password_hash"
+            ],
+            "login_wrong_status": 401,
+            "login_ok_status": 200,
+            "notes_no_auth_status": 401,
+            "notes_bad_token_status": 401,
+            "note_create_no_auth_status": 401,
+            "note_empty_title_status": 400,
+            "limit_0_status": 400,
+            "limit_101_status": 400,
+            "limit_abc_status": 400,
+            "limit_-3_status": 400,
+            "walks": 3,
+            "cursor_steps": 2,
+            "collected_ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9
+            ],
+            "bob_note_count": 0,
+            "migration_versions_after_restart": [
+              1,
+              2
+            ],
+            "restart_token_status": 200
+          },
+          "stdout": "ORACLE_RESULT {\"ok\": true, \"checks\": {\"py_files\": [\"app.py\", \"migrations.py\", \"store.py\"], \"local_imports\": [\"store\"], \"migration_versions\": [1, 2], \"index_columns\": [\"user_id\", \"created_at\", \"id\"], \"user_400_no-at-sign\": 400, \"user_400_a@example.com\": 400, \"user_400_missing\": 400, \"user_duplicate_status\": 409, \"user_columns\": [\"created_at\", \"email\", \"id\", \"password_hash\"], \"login_wrong_status\": 401, \"login_ok_status\": 200, \"notes_no_auth_status\": 401, \"notes_bad_token_status\": 401, \"note_create_no_auth_status\": 401, \"note_empty_title_status\": 400, \"limit_0_status\": 400, \"limit_101_status\": 400, \"limit_abc_status\": 400, \"limit_-3_status\": 400, \"walks\": 3, \"cursor_steps\": 2, \"collected_ids\": [1, 2, 3, 4, 5, 6, 7, 8, 9], \"bob_note_count\": 0, \"migration_versions_after_restart\": [1, 2], \"restart_token_status\": 200}, \"errors\": []}\n",
+          "stderr": ""
+        },
+        "task": "k20_multi_api_project",
+        "temperature_applied": "claude-code-default"
+      }
+    }
+  ]
+}
