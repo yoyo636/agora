@@ -67,6 +67,11 @@ For every paired task:
   (`v01_match_reference`, task/oracle/seed files under `vision_live/`) run with `--vision on` vs `--vision off`.
   Both arms pass 3/3; vision-on uses 44.7% fewer iterations, 39.3% fewer tool calls and 43.9% less estimated
   cost (see `docs/BENCHMARKS.md` section 13). Results: `results/2027-01-02-vision-live/`.
+- `results/2027-01-02-g13-ab/` — first pass-rate win: paired A/B on the non-ceiling task `g13_game_loop`
+  (seeds 1,2,3 × agora/claude): Agora 3/3 pass vs Claude Code 2/3 (seed 1 pair-split in Agora's favour,
+  Claude seed 3 hit the 900 s wall); Agora 3.2× faster on every pair, ≈6× cheaper per pass
+  (¥0.1491 vs ¥0.9042); Wilson CIs overlap at n=3 — supporting evidence, not proof
+  (see `docs/BENCHMARKS.md` section 14).
 - `prompt_footprint.py` — zero-cost probe of the fixed per-turn `prompt footprint`: runs Agora and Claude Code
   once each against a local capture stub and splits the first request into system prompt, tool schemas and
   conversation, reporting exact byte/char counts plus a `ceil(chars/4)` token estimate. No model is called.

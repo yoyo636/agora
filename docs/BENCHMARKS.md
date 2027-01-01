@@ -356,3 +356,34 @@ python3 benchmarks/vision_live.py --out benchmarks/results/2027-01-02-vision-liv
 python3 benchmarks/vision_live.py --out benchmarks/results/2027-01-02-vision-live --seeds 1,2,3 --arms on,off --resume --max-runs 2
 python3 benchmarks/vision_live/oracle.py --workspace <dir> --reference benchmarks/vision_live/seed/reference.png
 ```
+
+## 14. First pass-rate win — paired A/B on a non-ceiling task, `g13_game_loop` (2027-01-02)
+
+Question: every paired A/B so far (§7, §8, §10–§13) landed on ceiling samples — both arms passed everything, so **pass rate never separated the arms**. The three multi-step tasks added for ROADMAP M2 (33 tasks total in `training/tasks/`) exist to break that ceiling; `g13_game_loop` already failed a single-seed Agora probe. Does Agora beat Claude Code **on pass rate** when the task is hard enough to fail? Script: `benchmarks/ab_compare.py`; raw results: `benchmarks/results/2027-01-02-g13-ab/` (`SUMMARY.md`, `summary.json`, `g13_game_loop.json`).
+
+**Protocol.** 1 task × seeds 1,2,3 × 2 arms = 3 paired runs per arm (6 runs), deterministic shuffled order (`--order-seed 0`), fresh home + fresh workspace per run, identical oracle and 900 s wall-clock timeout for both arms. Same model/budgets/prices as §8/§12/§13 (`sensenova-6.9-flash`, anthropic protocol, think budget 8000, context 200000, max out 16384, `--model-tier auto`, prices ¥1 / ¥0.1 / ¥4 per 1M; Claude Code through the compat shim on `127.0.0.1:18999`, Agora directly, `--max-iterations 60`).
+
+| Arm | Oracle pass (95% Wilson CI) | Clean finish | Mean wall (s) | Tool calls | In / cache / out tokens (3 runs) | Est. cost, passing runs (CNY) | Cost per pass (CNY) |
+|---|---:|---:|---:|---:|---|---:|---:|
+| Agora | **3/3 (100%, CI 43.9%–100%)** | 3/3 | 189.3 | 52 | 212,583 / 228,864 / 52,934 | 0.4472 | **0.1491** |
+| Claude Code | 2/3 (66.7%, CI 20.8%–93.8%) | 2/3 | 609.1 | 75 | 1,550,672 / 0 / 64,420 | 1.8084 (2 runs) | 0.9042 |
+
+Paired outcomes over the 3 same-seed pairs: both pass 2, **only Agora 1**, only Claude Code 0, neither 0.
+
+| Seed | Agora | Claude Code |
+|---:|---|---|
+| 1 | PASS 137.0 s / 17 tools / ¥0.109 | **FAIL** 294.4 s / 20 tools / ¥0.620 |
+| 2 | PASS 177.5 s / 19 tools / ¥0.180 | PASS 632.9 s / 18 tools / ¥1.188 |
+| 3 | PASS 253.4 s / 16 tools / ¥0.158 | PASS but **timed out at the 900 s wall** (37 tools; usage n/a) |
+
+**Honest bottom line.** This is the first paired A/B where pass rate separates the arms: Agora 3/3 vs Claude Code 2/3, with the one pair-split in Agora's favour (seed 1: Agora passed in 137 s while Claude Code finished "successfully" but its game had no game-over immunity — the exact contract the oracle measures). Agora was also faster on all three pairs (3.2× mean wall) and ≈ 6× cheaper per passing task. **But n=3 on a single task cannot establish significance** — the Wilson intervals overlap (43.9–100% vs 20.8–93.8%), and one task was chosen because a probe already failed it, which is a selection effect in Agora's favour to be aware of (both arms ran the same unmodified task though, and Claude Code still failed a seed Agora passed). Treating this as **first supporting evidence, not proof**; the instrument now exists, and widening to more non-ceiling tasks/seeds is the way to tighten it.
+
+Reproduce (export `AGORA_LLM_API_KEY`; start the shim first for the Claude arm):
+
+```bash
+python3 benchmarks/anthropic_compat_shim.py --port 18999 --upstream https://token.sensenova.cn --budget 8000 &
+python3 benchmarks/ab_compare.py --tasks g13_game_loop --seeds 1,2,3 --arms agora,claude \
+  --model sensenova-6.9-flash --base-url https://token.sensenova.cn --claude-base-url http://127.0.0.1:18999 \
+  --protocol anthropic --think-budget 8000 --context-tokens 200000 --max-out 16384 --model-tier auto \
+  --max-iterations 60 --prices 1,0.1,4 --order-seed 0 --out benchmarks/results/2027-01-02-g13-ab
+```
